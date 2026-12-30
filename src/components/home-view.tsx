@@ -36,6 +36,13 @@ const CLF_STEPS = [
   "Practice the question bank and review explanations",
 ];
 
+const SCS_STEPS = [
+  "Threat detection, incident response, and security logging",
+  "VPC boundaries, Network Firewall, WAF, Shield, and compute hardening",
+  "IAM policy logic, federation, KMS, CloudHSM, and data protection",
+  "Organizations, SCPs, Control Tower, Config, and compliance governance",
+];
+
 const STUDY_VIDEOS = [
   {
     title: "AWS Solutions Architect Associate (SAA-C03) full course",
@@ -56,6 +63,7 @@ function formatShortDate(ts: number) {
 }
 
 export function HomeView() {
+  const hydrated = useStudy((state) => state.hydrated);
   const selectedExam = useStudy((state) => state.selectedExam);
   const notesByQuestion = useStudy((state) => state.notesByQuestion);
   const setExam = useStudy((state) => state.setExam);
@@ -133,6 +141,19 @@ export function HomeView() {
   const module = examModule(selectedExam);
   const examQuestions = questionsForExam(selectedExam);
   const isSaa = selectedExam === "saa-c03";
+  const isScs = selectedExam === "scs-c02";
+  const primaryPracticeMode: Mode = isScs ? "practice" : "foundation";
+  const steps = isSaa ? STEPS : isScs ? SCS_STEPS : CLF_STEPS;
+  const heroTitle = isSaa
+    ? "From practitioner to architect."
+    : isScs
+      ? "Defend workloads at scale."
+      : "Build your cloud foundations.";
+  const heroBody = isSaa
+    ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
+    : isScs
+      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. This module currently offers practice sets, not a full timed mock."
+      : "Practice AWS cloud concepts and core services with explanations for every answer. This module currently offers foundation practice, not a full timed CLF-C02 mock.";
   const focus = isSaa ? climbFocus(lastByQuestion) : null;
   const ready = readiness(lastByQuestion, selectedExam);
   const answered = examQuestions.filter((question) => lastByQuestion[question.id]).length;
@@ -178,8 +199,12 @@ export function HomeView() {
     : [];
   const noteItems = Object.entries(notesByQuestion).flatMap(([id, note]) => {
     const question = questionById(id);
-    return question ? [{ id, note, question }] : [];
+    return question && question.examId === selectedExam ? [{ id, note, question }] : [];
   });
+
+  if (!hydrated) {
+    return <p>Loading your study progress…</p>;
+  }
 
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
@@ -188,13 +213,9 @@ export function HomeView() {
           {module.name} · {module.code}
         </p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-fg md:text-5xl">
-          {isSaa ? "From practitioner to architect." : "Build your cloud foundations."}
+          {heroTitle}
         </h1>
-        <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">
-          {isSaa
-            ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
-            : "Practice AWS cloud concepts and core services with explanations for every answer. This module currently offers foundation practice, not a full timed CLF-C02 mock."}
-        </p>
+        <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">{heroBody}</p>
 
         <section aria-labelledby="exam-modules-heading" className="mt-6">
           <h2 id="exam-modules-heading" className="text-sm font-medium text-fg">
@@ -213,7 +234,7 @@ export function HomeView() {
                     setArmed(null);
                     setHold(null);
                   }}
-                  className={`rounded-lg border px-3 py-3 text-left ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
+                  className={`rounded-lg border px-3 py-3 text-left last:odd:sm:col-span-2 ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
                 >
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-medium text-fg">{item.name}</span>
@@ -235,7 +256,7 @@ export function HomeView() {
         </section>
 
         <ol className="mt-6 grid gap-2">
-          {(isSaa ? STEPS : CLF_STEPS).map((step, index) => (
+          {steps.map((step, index) => (
             <li key={step} className="flex items-start gap-3 text-sm leading-relaxed">
               <span className="mt-0.5 w-5 shrink-0 font-medium tabular-nums text-brass">
                 {index + 1}
@@ -297,7 +318,7 @@ export function HomeView() {
               <button
                 type="button"
                 className={active ? "tap tap-ghost w-full" : "tap tap-primary w-full"}
-                onClick={() => launch("foundation")}
+                onClick={() => launch(primaryPracticeMode)}
               >
                 {active
                   ? "New practice set"
@@ -325,7 +346,9 @@ export function HomeView() {
           )}
           {missedCount > 0 && (
             <button type="button" className="tap tap-ghost w-full" onClick={() => launch("missed")}>
-              Missed {module.name} questions · {missedCount}
+              {missedCount > PRACTICE_COUNT
+                ? `Review next ${PRACTICE_COUNT} missed`
+                : `Missed ${module.name} questions · ${missedCount}`}
             </button>
           )}
           {armed && (
@@ -439,7 +462,7 @@ export function HomeView() {
           </div>
           <ReadinessRing
             value={ready}
-            label={isSaa ? "SAA-C03 readiness" : "Cloud Practitioner practice progress"}
+            label={isSaa ? "SAA-C03 readiness" : `${module.name} practice progress`}
           />
         </div>
         <label className="mt-4 block">
@@ -516,8 +539,8 @@ export function HomeView() {
             <h2 id="saved-notes-heading" className="font-display text-xl">
               Saved question notes
             </h2>
-            <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface px-3">
-              {noteItems.slice(0, 8).map(({ id, note, question }) => (
+            <ul className="mt-3 max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-surface px-3">
+              {noteItems.map(({ id, note, question }) => (
                 <li key={id}>
                   <button
                     type="button"
@@ -536,9 +559,6 @@ export function HomeView() {
                 </li>
               ))}
             </ul>
-            {noteItems.length > 8 && (
-              <p className="mt-2 text-xs text-muted">Showing 8 of {noteItems.length} notes.</p>
-            )}
           </section>
         )}
         {isSaa && (

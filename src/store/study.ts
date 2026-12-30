@@ -12,6 +12,7 @@ import {
   drawClimb,
   drawDomain,
   drawDue,
+  drawExamPractice,
   drawFoundation,
   drawMissed,
   drawTopic,
@@ -40,6 +41,7 @@ export const MAX_PROGRESS_IMPORT_BYTES = 2 * 1024 * 1024;
 const VALID_MODES = new Set<Mode>([
   "climb",
   "foundation",
+  "practice",
   "domain",
   "topic",
   "mini",
@@ -136,6 +138,7 @@ type StudyState = {
 };
 
 const memory = new Map<string, string>();
+let persistWritesEnabled = false;
 
 const storage = {
   getItem: (key: string) => {
@@ -147,6 +150,7 @@ const storage = {
       memory.set(key, value);
       return;
     }
+    if (!persistWritesEnabled) return;
     window.localStorage.setItem(key, value);
   },
   removeItem: (key: string) => {
@@ -267,11 +271,16 @@ export const useStudy = create<StudyState>()(
         else delete nextNotes[questionId];
         set({ notesByQuestion: nextNotes });
       },
-      openHome: () => set({ view: "home" }),
-      openResult: (id) => set({ view: "results", resultId: id }),
+      openHome: () => {
+        if (get().view !== "home") set({ view: "home" });
+      },
+      openResult: (id) => {
+        if (get().view !== "results" || get().resultId !== id)
+          set({ view: "results", resultId: id });
+      },
       resume: () => {
         const active = get().active;
-        if (active && !active.submitted) set({ view: "quiz" });
+        if (active && !active.submitted && get().view !== "quiz") set({ view: "quiz" });
       },
       start: (mode, domain, reviewIds, requestedExamId, topic) => {
         const seed = Date.now() % 2147483647;
@@ -287,6 +296,9 @@ export const useStudy = create<StudyState>()(
         if (mode === "climb" && examId === "saa-c03") ids = drawClimb(get().lastByQuestion, rng);
         if (mode === "foundation" && examId === "clf-c02") {
           ids = drawFoundation(get().lastByQuestion, rng);
+        }
+        if (mode === "practice") {
+          ids = drawExamPractice(examId, get().lastByQuestion, rng);
         }
         if (mode === "domain" && domain)
           ids = drawDomain(domain, get().lastByQuestion, rng, examId);
@@ -377,7 +389,7 @@ export const useStudy = create<StudyState>()(
       },
       goTo: (index) => {
         const active = get().active;
-        if (!active || active.learn || active.submitted) return;
+        if (!active || active.submitted) return;
         if (index < 0 || index >= active.questionIds.length) return;
         set({ active: { ...active, cursor: index } });
       },
@@ -736,7 +748,11 @@ export const useStudy = create<StudyState>()(
         active: state.active,
       }),
       onRehydrateStorage: () => (state) => {
-        if (!state) return;
+        persistWritesEnabled = true;
+        if (!state) {
+          useStudy.getState().setHydrated();
+          return;
+        }
         if (!isExamId(state.selectedExam)) state.selectedExam = "saa-c03";
         if (state.active) {
           const ids = state.active.questionIds.filter((id) => questionById(id));

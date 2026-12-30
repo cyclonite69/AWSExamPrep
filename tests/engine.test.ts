@@ -8,15 +8,21 @@ import {
   drawDomain,
   drawDue,
   drawFoundation,
+  drawMissed,
   drawWeighted,
+  dueQuestionIds,
+  isCorrectPick,
+  isDueForReview,
+  isPickComplete,
   mulberry32,
+  nextAnswerRecord,
   questionsForExam,
   readiness,
   type LastMap,
 } from "../src/data/engine";
 import { assertBank, QUESTIONS } from "../src/data/questions";
 import { QUESTION_MAP } from "../src/data/questions";
-import { answerIndices } from "../src/data/types";
+import { answerIndices, isMultiQuestion } from "../src/data/types";
 
 test("weighted allocation keeps the requested total and published proportions", () => {
   assert.deepEqual(allocatePillarCounts(65), {
@@ -117,10 +123,119 @@ test("question bank invariants accept the bank and reject duplicate IDs", () => 
   assert.throws(() => assertBank([QUESTIONS[0]!, QUESTIONS[0]!]), /Duplicate question id/);
 });
 
+test("question bank invariants reject exam mismatches and invalid references", () => {
+  const sample = QUESTIONS[0]!;
+  assert.throws(
+    () => assertBank([{ ...sample, examId: "saa-c03" }]),
+    /does not match its exam module/,
+  );
+  assert.throws(
+    () =>
+      assertBank([
+        {
+          ...sample,
+          references: [{ title: "Unofficial notes", url: "https://example.com/aws-notes" }],
+        },
+      ]),
+    /invalid reference/,
+  );
+});
+
+test("multi-select scoring requires the exact answer set", () => {
+  const question = QUESTIONS.find((item) => item.id === "ct23");
+  assert.ok(question && isMultiQuestion(question));
+  assert.equal(isPickComplete(question, [0]), false);
+  assert.equal(isPickComplete(question, [0, 1]), true);
+  assert.equal(isCorrectPick(question, [1, 0]), true);
+  assert.equal(isCorrectPick(question, [0, 2]), false);
+  assert.equal(isCorrectPick(question, [0]), false);
+});
+
+test("spaced review schedules longer intervals after correct streaks", () => {
+  const now = 1_800_000_000_000;
+  const day = 24 * 60 * 60 * 1000;
+  const firstWrong = nextAnswerRecord(undefined, 1, false, now);
+  assert.deepEqual(firstWrong, {
+    choice: 1,
+    correct: false,
+    at: now,
+    attempts: 1,
+    streak: 0,
+    nextDueAt: now,
+  });
+  assert.equal(isDueForReview(firstWrong, now), true);
+
+  const firstCorrect = nextAnswerRecord(firstWrong, 1, true, now);
+  assert.equal(firstCorrect.streak, 1);
+  assert.equal(firstCorrect.attempts, 2);
+  assert.equal(firstCorrect.nextDueAt, now + day);
+  assert.equal(isDueForReview(firstCorrect, now + day - 1), false);
+  assert.equal(isDueForReview(firstCorrect, now + day), true);
+
+  const secondCorrect = nextAnswerRecord(firstCorrect, 1, true, now + day);
+  assert.equal(secondCorrect.streak, 2);
+  assert.equal(secondCorrect.nextDueAt, now + day + 3 * day);
+
+  let record = secondCorrect;
+  for (let streak = 3; streak <= 6; streak += 1) {
+    record = nextAnswerRecord(record, 1, true, now);
+  }
+  assert.equal(record.streak, 6);
+  assert.equal(record.nextDueAt, now + 30 * day);
+
+  const reset = nextAnswerRecord(record, 0, false, now + 1);
+  assert.equal(reset.streak, 0);
+  assert.equal(reset.nextDueAt, now + 1);
+});
+
+test("due review is exam-scoped and includes missed answers", () => {
+  const now = 1_800_000_000_000;
+  const clf = questionsForExam("clf-c02")[0]!;
+  const saa = questionsForExam("saa-c03")[0]!;
+  const last: LastMap = {
+    [clf.id]: { choice: 0, correct: false, at: 1 },
+    [saa.id]: { choice: 0, correct: true, at: now, streak: 1, nextDueAt: now + 86_400_000 },
+  };
+  assert.deepEqual(dueQuestionIds(last, now, "clf-c02"), [clf.id]);
+  assert.deepEqual(dueQuestionIds(last, now, "saa-c03"), []);
+  assert.equal(isDueForReview(last[saa.id], now), false);
+});
+
+test("climb domain sets draw 4/3/3 questions from the weakest SAA domains", () => {
+  const ready: LastMap = {};
+  for (const domain of ["clf-concepts", "clf-security", "clf-services", "clf-billing"]) {
+    for (const question of QUESTIONS.filter(
+      (item) => item.examId === "clf-c02" && item.domain === domain,
+    ).slice(0, 3)) {
+      const answers = answerIndices(question);
+      ready[question.id] = {
+        choice: answers.length === 1 ? answers[0]! : answers,
+        correct: true,
+        at: 1,
+      };
+    }
+  }
+  const ids = drawClimb(ready, mulberry32(8), 1_800_000_000_000);
+  assert.equal(ids.length, 10);
+  assert.equal(new Set(ids).size, 10);
+  const counts = { compute: 0, network: 0, security: 0 };
+  for (const id of ids) {
+    const question = QUESTION_MAP.get(id);
+    assert.equal(question?.examId, "saa-c03");
+    assert.ok(
+      question?.domain === "compute" ||
+        question?.domain === "network" ||
+        question?.domain === "security",
+    );
+    counts[question.domain] += 1;
+  }
+  assert.deepEqual(counts, { compute: 4, network: 3, security: 3 });
+});
+
 test("exam modules own separate question pools and progress", () => {
   const cloudPractitioner = questionsForExam("clf-c02");
   const solutionsArchitect = questionsForExam("saa-c03");
-  assert.equal(cloudPractitioner.length, 90);
+  assert.equal(cloudPractitioner.length, 98);
   assert.equal(solutionsArchitect.length, 144);
   assert.ok(cloudPractitioner.every((question) => question.examId === "clf-c02"));
   assert.ok(solutionsArchitect.every((question) => question.examId === "saa-c03"));
@@ -130,7 +245,7 @@ test("exam modules own separate question pools and progress", () => {
     ["clf-concepts", "clf-security", "clf-services", "clf-billing"].map(
       (domain) => cloudPractitioner.filter((question) => question.domain === domain).length,
     ),
-    [22, 27, 30, 11],
+    [22, 27, 31, 18],
   );
   assert.equal(cloudPractitioner.filter((question) => question.kind === "multi").length, 12);
 
@@ -148,9 +263,70 @@ test("exam modules own separate question pools and progress", () => {
   assert.equal(readiness(conceptsReady, "clf-c02"), 0.24);
 });
 
+test("missed review draws at most one short practice set", () => {
+  const last: LastMap = {};
+  for (const question of questionsForExam("saa-c03").slice(0, 14)) {
+    last[question.id] = { choice: 0, correct: false, at: 1 };
+  }
+  const ids = drawMissed(last, mulberry32(11), "saa-c03");
+  assert.equal(ids.length, 10);
+  assert.ok(ids.every((id) => last[id]?.correct === false));
+});
+
 test("topic drills return only questions from the selected topic", () => {
   const ids = drawTopic("AWS Lambda", {}, mulberry32(31), "clf-c02");
-  assert.ok(ids.length > 0);
+  assert.ok(ids.length >= 2);
   assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.topic === "AWS Lambda"));
   assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.examId === "clf-c02"));
+
+  const saaIds = drawTopic(
+    "Serverless and containers",
+    {},
+    mulberry32(32),
+    "saa-c03",
+    Date.now(),
+    "compute",
+  );
+  assert.ok(saaIds.length >= 2);
+  assert.ok(saaIds.every((id) => QUESTION_MAP.get(id)?.topic === "Serverless and containers"));
+});
+
+test("Security Specialty (SCS-C02) owns a weighted practice pool and isolates progress", () => {
+  const security = questionsForExam("scs-c02");
+  assert.equal(security.length, 113);
+  assert.ok(security.every((question) => question.examId === "scs-c02"));
+  assert.ok(security.every((question) => question.level === "exam" && !question.pillar));
+  assert.equal(readiness({}, "scs-c02"), null);
+  assert.deepEqual(
+    [
+      "scs-threat",
+      "scs-logging",
+      "scs-infrastructure",
+      "scs-iam",
+      "scs-data",
+      "scs-governance",
+    ].map((domain) => security.filter((question) => question.domain === domain).length),
+    [18, 18, 23, 18, 18, 18],
+  );
+  assert.equal(security.filter((question) => question.kind === "multi").length, 12);
+
+  const infraReady: LastMap = {};
+  for (const question of security
+    .filter((item) => item.domain === "scs-infrastructure")
+    .slice(0, 6)) {
+    const answers = answerIndices(question);
+    infraReady[question.id] = {
+      choice: answers.length === 1 ? answers[0]! : answers,
+      correct: true,
+      at: 1,
+    };
+  }
+  assert.equal(readiness(infraReady, "scs-c02"), 0.2);
+  assert.equal(readiness(infraReady, "clf-c02"), null);
+  assert.equal(readiness(infraReady, "saa-c03"), null);
+
+  const topicIds = drawTopic("AWS Config and Audit Manager", {}, mulberry32(19), "scs-c02");
+  assert.ok(topicIds.length >= 2);
+  assert.ok(topicIds.every((id) => QUESTION_MAP.get(id)?.topic === "AWS Config and Audit Manager"));
+  assert.equal(QUESTION_MAP.get(topicIds[0]!)?.examId, "scs-c02");
 });

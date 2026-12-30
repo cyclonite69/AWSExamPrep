@@ -7,7 +7,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Multi-AZ web tier",
+    topic: "Highly available web tiers",
     stem: "A stateless web application must keep serving if one Availability Zone in the Region fails. Which compute design meets that?",
     choices: [
       "One large EC2 instance in the AZ with the lowest price",
@@ -31,7 +31,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "ELB health checks",
+    topic: "Highly available web tiers",
     stem: "Instances pass the EC2 system status check while the application process is dead. The load balancer has already stopped routing to them. Auto Scaling is not replacing them. What should the group use?",
     choices: [
       "EC2 health checks only",
@@ -55,7 +55,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "SQS",
+    topic: "Amazon SQS",
     stem: "The checkout API must accept orders while the fulfillment service is down for maintenance. Orders must not be lost, and fulfillment should drain them when it returns. What belongs between the two?",
     choices: [
       "An SQS queue that checkout sends to and fulfillment consumes from",
@@ -79,7 +79,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Dead-letter queue",
+    topic: "Amazon SQS",
     stem: "A consumer crashes on one malformed message, the visibility timeout expires, and the same message is delivered again. This has repeated for hours and is blocking progress. What should be added?",
     choices: [
       "A dead-letter queue with a max receive count",
@@ -103,7 +103,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Route 53 failover",
+    topic: "Disaster recovery",
     stem: "A company runs an active site in one Region and a smaller standby in another. DNS should send users to the standby only when health checks show the primary is down. Which routing policy is this?",
     choices: [
       "Failover routing",
@@ -127,7 +127,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "cost",
-    topic: "Backup and restore",
+    topic: "Disaster recovery",
     stem: "A workload can tolerate several hours of data loss and most of a business day to recover. Cost should be as low as possible. Which disaster-recovery strategy fits?",
     choices: [
       "Backup and restore",
@@ -151,7 +151,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Warm standby",
+    topic: "Disaster recovery",
     stem: "A second Region runs the full application at a fraction of production capacity and can take real traffic after a scale-out. Data is already replicating. Which strategy is this?",
     choices: [
       "Backup and restore",
@@ -175,7 +175,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Stateless instances",
+    topic: "Highly available web tiers",
     stem: "A web tier behind a load balancer must scale horizontally. Users currently lose their session when a request lands on another instance. What is the durable fix?",
     choices: [
       "Store session state in ElastiCache or DynamoDB instead of on the instance",
@@ -199,7 +199,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Visibility timeout",
+    topic: "Amazon SQS",
     stem: "Workers process SQS messages by writing a result to a database. The work often takes four minutes. The visibility timeout is 30 seconds, and the same order is being handled by two workers at once. What change stops the overlap?",
     choices: [
       "Raise the visibility timeout above the real processing time, and extend it from the worker if a job runs long",
@@ -223,7 +223,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Fan-out",
+    topic: "Event-driven integration",
     stem: "Placing an order must notify billing, inventory, and email. Each of those systems fails independently and must be able to retry without the others reprocessing the order. What is the least coupled design?",
     choices: [
       "One SQS queue, with all three systems competing as consumers",
@@ -247,7 +247,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "performant",
-    topic: "Queue depth scaling",
+    topic: "Amazon SQS",
     stem: "An image-processing fleet reads from SQS. CPU on the workers stays low while the backlog grows, because each job is waiting on a remote API. The backlog should drain faster when it builds. Which scaling signal fits?",
     choices: [
       "Target tracking on the queue backlog, so the Auto Scaling group adds workers as visible messages grow",
@@ -271,7 +271,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Pilot light DR",
+    topic: "Disaster recovery",
     stem: "A financial app requires an RTO of roughly 15–30 minutes and a very low RPO after a full Region outage. Database data is continuously replicated to the DR Region, while application servers stay powered off until failover. Which DR strategy is this?",
     choices: [
       "Pilot light",
@@ -295,7 +295,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Amazon EventBridge",
+    topic: "Event-driven integration",
     stem: "Several independent microservices need to react to different JSON order events (such as region='eu' or priority='high') published by an order service—plus run a nightly reconciliation trigger at 01:00 UTC. Which service handles content-based event routing and schedules natively?",
     choices: [
       "Amazon EventBridge",
@@ -319,7 +319,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "AWS Step Functions",
+    topic: "Event-driven integration",
     stem: "An order fulfillment workflow coordinates payment authorization, inventory reservation, shipping label creation, and compensating refunds if any step fails. It can wait hours for warehouse confirmation. What should orchestrate this workflow?",
     choices: [
       "AWS Step Functions with state machine retries and compensating catch branches",
@@ -343,7 +343,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "performant",
-    topic: "Kinesis Data Streams vs SQS",
+    topic: "Event-driven integration",
     stem: "An IoT platform ingests 50 MB/s of telemetry events. Three separate analytics consumers must each read the full ordered stream independently and replay events from 24 hours ago after a bug fix. Which service fits?",
     choices: [
       "Amazon Kinesis Data Streams",
@@ -367,7 +367,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "SQS FIFO",
+    topic: "Amazon SQS",
     stem: "A banking ledger processes account debit and credit instructions asynchronously. Messages for the same account must be processed strictly in order, and duplicate submissions within 5 minutes must never execute twice. Which queue type fits?",
     choices: [
       "Amazon SQS FIFO queue with MessageGroupId and deduplication",
@@ -391,7 +391,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "SNS message filtering",
+    topic: "Event-driven integration",
     stem: "An e-commerce backend publishes all order events to one SNS topic subscribed by billing, warehouse, and fraud-check SQS queues. Fraud check should only receive orders flagged with risk='high' without writing filter code inside every consumer. What should you configure?",
     choices: [
       "SNS subscription filter policies",
@@ -415,7 +415,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "AWS Backup",
+    topic: "Backup and scaling",
     stem: "An enterprise wants one centralized policy to schedule, monitor, encrypt, and copy backups across EC2, EBS, RDS, DynamoDB, and EFS in multiple accounts, locked against accidental deletion or ransomware. Which service fits?",
     choices: [
       "AWS Backup with Backup Vault Lock",
@@ -439,7 +439,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "performant",
-    topic: "Predictive scaling",
+    topic: "Backup and scaling",
     stem: "An online learning platform experiences predictable weekday morning traffic surges every Monday through Friday at 08:30. Instances take 8 minutes to boot and warm caches, so reactive target-tracking scaling always lags behind the spike. What solves this?",
     choices: [
       "EC2 Auto Scaling predictive scaling alongside target tracking",
@@ -463,7 +463,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Route 53 health checks",
+    topic: "Disaster recovery",
     stem: "A web service runs in active-passive mode across us-east-1 (primary) and us-west-2 (secondary). The team wants DNS to switch clients automatically within minutes when the primary ALB endpoint stops returning HTTP 200. What must be configured?",
     choices: [
       "Route 53 failover routing paired with a Route 53 health check on the primary endpoint",
@@ -488,7 +488,7 @@ export const resilienceQuestions: Question[] = [
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Highly available web tier",
+    topic: "Highly available web tiers",
     stem: "A stateful legacy web app is refactored to store sessions in Amazon ElastiCache instead of local disk. The team now wants the web tier to survive both a single EC2 crash and an entire Availability Zone outage with zero manual action. Which TWO components should they put in front of and around the web servers?",
     choices: [
       "An Application Load Balancer spanning at least two Availability Zones",
@@ -515,7 +515,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Decoupled failure isolation",
+    topic: "Amazon SQS",
     stem: "A checkout service writes orders to a backend fulfillment worker. When the worker goes down briefly for deployments or encounters poison-pill payloads, orders must never be lost and bad messages must be isolated for debugging without blocking healthy orders. Which TWO SQS features solve this?",
     choices: [
       "Buffer orders in an Amazon SQS queue between checkout and the worker",
@@ -542,7 +542,7 @@ export const resilienceQuestions: Question[] = [
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
-    topic: "Active-active multi-Region",
+    topic: "Disaster recovery",
     stem: "A global ticket-booking platform must maintain near-zero RTO and RPO even if an entire AWS Region goes offline, while serving reads and writes locally in both us-east-1 and eu-west-1. Which TWO services form the core of this active-active design?",
     choices: [
       "Amazon Route 53 (latency or geolocation routing with health checks)",

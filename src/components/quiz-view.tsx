@@ -35,6 +35,7 @@ function selectWord(count: number) {
 }
 
 export function QuizView() {
+  const hydrated = useStudy((state) => state.hydrated);
   const active = useStudy((state) => state.active);
   const pick = useStudy((state) => state.pick);
   const reveal = useStudy((state) => state.reveal);
@@ -178,7 +179,11 @@ export function QuizView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [active, order, pick, prev, next, reveal, submit, toggleFlag]);
 
-  if (!active || !questionId) {
+  if (!hydrated) {
+    return <p>Loading this sitting…</p>;
+  }
+
+  if (!active || !questionId || !question) {
     return (
       <div>
         <p>This sitting is no longer available.</p>
@@ -188,8 +193,6 @@ export function QuizView() {
       </div>
     );
   }
-
-  if (!question) return null;
 
   const isMulti = isMultiQuestion(question);
   const requiredCount = requiredSelections(question);
@@ -444,7 +447,7 @@ export function QuizView() {
         </p>
       </div>
 
-      {!active.learn && (
+      {active.questionIds.length > 1 && (
         <aside className="rounded-lg border border-line bg-surface p-3">
           <button
             type="button"
@@ -461,7 +464,11 @@ export function QuizView() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted">
-                {unanswered === 0 ? "Every question has an answer." : `${unanswered} unanswered`}
+                {active.learn
+                  ? `${active.questionIds.filter((id) => active.revealed[id]).length} of ${active.questionIds.length} checked`
+                  : unanswered === 0
+                    ? "Every question has an answer."
+                    : `${unanswered} unanswered`}
               </p>
               {flaggedCount > 0 && (
                 <button
@@ -485,9 +492,18 @@ export function QuizView() {
             ) : (
               <div className="mt-3 grid grid-cols-5 gap-2">
                 {mapItems.map(({ id, index }) => {
-                  const answered = hasPick(active.picks[id]);
+                  const answered = active.learn
+                    ? Boolean(active.revealed[id])
+                    : hasPick(active.picks[id]);
                   const flagged = Boolean(active.flagged[id]);
                   const current = index === active.cursor;
+                  const progressLabel = active.learn
+                    ? answered
+                      ? ", checked"
+                      : ", not checked"
+                    : answered
+                      ? ", answered"
+                      : ", unanswered";
                   return (
                     <button
                       key={id}
@@ -499,7 +515,7 @@ export function QuizView() {
                         answered && !current && "bg-raised",
                       )}
                       aria-current={current ? "true" : undefined}
-                      aria-label={`Question ${index + 1}${answered ? ", answered" : ", unanswered"}${flagged ? ", flagged" : ""}`}
+                      aria-label={`Question ${index + 1}${progressLabel}${flagged ? ", flagged" : ""}`}
                     >
                       {index + 1}
                       {flagged && (

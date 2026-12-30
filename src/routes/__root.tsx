@@ -1,4 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { Shell } from "@/components/shell";
+import { StudyRouteSync } from "@/components/study-route-sync";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "AWS Exam Prep";
@@ -33,7 +35,10 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <StudyRouteSync />
+        <Shell>
+          <Outlet />
+        </Shell>
         <Scripts />
       </body>
     </html>

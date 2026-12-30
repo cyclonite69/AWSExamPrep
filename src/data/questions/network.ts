@@ -7,7 +7,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "Security groups and NACLs",
+    topic: "VPC security controls",
     stem: "Which statement correctly contrasts a security group with a network ACL?",
     choices: [
       "Security groups are stateless and support deny rules. NACLs are stateful and support only allow rules",
@@ -31,7 +31,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "Private subnets",
+    topic: "VPC security controls",
     stem: "What makes a subnet private?",
     choices: [
       "Its route table has no route to an internet gateway",
@@ -55,7 +55,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "NAT gateway",
+    topic: "Private subnet access",
     stem: "Instances in private subnets must download patches from the internet. Inbound connections from the internet must still be impossible. What belongs in the design?",
     choices: [
       "A route from the private subnets to the internet gateway",
@@ -79,7 +79,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "resilient",
-    topic: "NAT high availability",
+    topic: "Private subnet access",
     stem: "A VPC has private application subnets in two Availability Zones and one NAT gateway in a single public subnet. What is the failure mode, and the fix?",
     choices: [
       "There is no failure mode. One NAT gateway is automatically multi-AZ",
@@ -103,7 +103,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "cost",
-    topic: "S3 gateway endpoint",
+    topic: "Private subnet access",
     stem: "Private EC2 instances read and write a lot of data in S3. The team wants that traffic to stay on the AWS network and to stop paying NAT gateway data-processing charges for it. What should they add?",
     choices: [
       "An S3 gateway VPC endpoint, and a route to it in the private route tables",
@@ -127,7 +127,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "PrivateLink",
+    topic: "Private subnet access",
     stem: "Instances in a private subnet must call a partner service that is published with AWS PrivateLink. The traffic must not cross the public internet. What should the consumer VPC create?",
     choices: [
       "A gateway VPC endpoint, because every AWS and partner API uses gateway endpoints",
@@ -151,7 +151,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "resilient",
-    topic: "Peering",
+    topic: "VPC connectivity",
     stem: "VPC A is peered with VPC B, and VPC B is peered with VPC C. Instances in A cannot reach instances in C. Why, and what fixes it?",
     choices: [
       "Peering is transitive. The fix is a security group rule on B",
@@ -175,7 +175,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "NACL deny",
+    topic: "VPC security controls",
     stem: "A subnet should accept HTTPS from a corporate CIDR, except for one source address that is actively scanning the application. Where do you write the exception?",
     choices: [
       "A security group deny rule above the corporate allow rule",
@@ -199,7 +199,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "secure",
-    topic: "Session Manager",
+    topic: "Network operations",
     stem: "Operators need a shell on EC2 instances in private subnets. Security will not allow port 22 open to the internet, and they do not want another server to patch just so people can log in. What meets both constraints?",
     choices: [
       "A bastion host in a public subnet with SSH open to 0.0.0.0/0",
@@ -223,7 +223,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "secure",
-    topic: "ALB security groups",
+    topic: "VPC security controls",
     stem: "A web tier must accept HTTPS from the internet. The application instances must not be reachable from the internet, only from the load balancer, on port 443. Which design is the best fit?",
     choices: [
       "Instances in public subnets, with a security group allowing 443 from 0.0.0.0/0",
@@ -247,7 +247,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "secure",
-    topic: "Direct Connect",
+    topic: "Hybrid connectivity",
     stem: "A data center needs consistent, high bandwidth into a VPC. Compliance also requires the packets to be encrypted. Provisioning time of several weeks is acceptable. Which design meets both the network and the encryption requirements?",
     choices: [
       "AWS Direct Connect by itself, because Direct Connect is encrypted by default",
@@ -271,7 +271,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "performant",
-    topic: "Transit Gateway",
+    topic: "VPC connectivity",
     stem: "Forty VPCs must communicate, and several of them must stay isolated from each other. A full mesh of peering connections is already too hard to operate. What should replace it?",
     choices: [
       "AWS Transit Gateway, with separate route tables for the isolated groups",
@@ -295,7 +295,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "performant",
-    topic: "Global Accelerator",
+    topic: "Load balancing and DNS",
     stem: "A multiplayer game uses TCP, not HTTP. Players are far from the Region where the fleet runs. The publisher wants static anycast IP addresses and a path onto the AWS global network. Caching responses is not useful. Which service fits?",
     choices: [
       "Amazon CloudFront",
@@ -319,7 +319,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "performant",
-    topic: "Network Load Balancer",
+    topic: "Load balancing and DNS",
     stem: "A partner will allow-list your load balancer, so the address must be static. The traffic is TCP, at a very high connection rate, and the application needs the original source IP. Which load balancer fits?",
     choices: [
       "Application Load Balancer",
@@ -343,7 +343,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "VPC Flow Logs",
+    topic: "Network operations",
     stem: "An engineer wants to see whether packets between an application subnet and a database subnet are being accepted or rejected by security groups or NACLs, without capturing packet payloads. What should they enable?",
     choices: [
       "VPC Flow Logs",
@@ -367,7 +367,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "resilient",
-    topic: "Direct Connect backup",
+    topic: "Hybrid connectivity",
     stem: "A data center connects to AWS over a dedicated AWS Direct Connect circuit. The team wants a quick, low-cost, encrypted backup path in case the Direct Connect fiber is cut. What fits?",
     choices: [
       "AWS Site-to-Site VPN over the public internet using the same virtual private gateway or Transit Gateway",
@@ -391,7 +391,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "performant",
-    topic: "Route 53 routing policies",
+    topic: "Load balancing and DNS",
     stem: "A global web application runs in us-east-1, eu-central-1, and ap-southeast-1. Users should always reach the Region that gives them the fastest network round-trip time. Which Route 53 routing policy fits?",
     choices: [
       "Latency-based routing",
@@ -415,7 +415,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "resilient",
-    topic: "Route 53 Alias vs CNAME",
+    topic: "Load balancing and DNS",
     stem: "A company wants the zone apex domain example.com (not www.example.com) to point to an Application Load Balancer whose IP addresses change dynamically. Which DNS record type works in Route 53?",
     choices: [
       "A Route 53 Alias (A) record pointing to the ALB",
@@ -439,7 +439,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "CloudFront OAC",
+    topic: "Load balancing and DNS",
     stem: "Static assets are served worldwide through Amazon CloudFront from a private S3 bucket. Users must be blocked from bypassing CloudFront to read the S3 URL directly. What should you configure?",
     choices: [
       "CloudFront Origin Access Control (OAC) with an S3 bucket policy granting access only to that distribution",
@@ -463,7 +463,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "secure",
-    topic: "Gateway Load Balancer",
+    topic: "Load balancing and DNS",
     stem: "A security team must inspect all inbound and outbound traffic through a fleet of third-party virtual firewall appliances that scale horizontally and operate transparently at layer 3 (GENEVE). Which load balancer is built for that?",
     choices: [
       "Gateway Load Balancer",
@@ -487,7 +487,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "Interface vs Gateway VPC endpoints",
+    topic: "Private subnet access",
     stem: "Private EC2 instances must call Amazon SQS and AWS Secrets Manager without traversing the internet or a NAT gateway. Which VPC endpoint type serves both services?",
     choices: [
       "Interface VPC endpoints (powered by AWS PrivateLink)",
@@ -511,7 +511,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "secure",
-    topic: "IPv6 egress-only IGW",
+    topic: "Private subnet access",
     stem: "Dual-stack EC2 instances in a private subnet have IPv6 addresses and must initiate outbound connections to IPv6 patch servers on the internet, while blocking unsolicited inbound IPv6 connections. Which component provides this?",
     choices: [
       "An egress-only internet gateway referenced by the private subnet's ::/0 route",
@@ -535,7 +535,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "performant",
-    topic: "Non-transitive VPC peering",
+    topic: "VPC connectivity",
     stem: "VPC A is peered with VPC B, and VPC B is peered with VPC C. Instances in VPC A cannot reach instances in VPC C even though routes point toward VPC B. Why?",
     choices: [
       "VPC peering is non-transitive; A must peer directly with C or all three must connect via Transit Gateway",
@@ -559,7 +559,7 @@ export const networkQuestions: Question[] = [
     level: "associate",
     domain: "network",
     pillar: "performant",
-    topic: "ALB path-based routing",
+    topic: "Load balancing and DNS",
     stem: "One domain serves /api requests to a container fleet and /blog requests to a separate EC2 Auto Scaling group, with TLS terminated at the edge of the VPC. Which AWS load balancer handles this routing natively?",
     choices: [
       "Application Load Balancer with path-based listener rules",
@@ -584,7 +584,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "secure",
-    topic: "Private VPC troubleshooting",
+    topic: "Private subnet access",
     stem: "An EC2 instance in a private subnet cannot reach an Amazon S3 bucket through a newly created S3 Gateway VPC endpoint. The subnet has no NAT gateway. Which TWO settings should you verify?",
     choices: [
       "The private subnet's route table includes a prefix-list route pointing S3 traffic to the gateway endpoint",
@@ -611,7 +611,7 @@ export const networkQuestions: Question[] = [
     level: "exam",
     domain: "network",
     pillar: "performant",
-    topic: "Hybrid DNS and connectivity",
+    topic: "VPC connectivity",
     stem: "A company connects its on-premises data center to multiple AWS VPCs over a dedicated circuit. They want private routing to all VPCs from one hub and bidirectional DNS resolution between on-premises AD DNS and Route 53 private hosted zones. Which TWO components fit?",
     choices: [
       "AWS Transit Gateway attached to each VPC and the Direct Connect Gateway",

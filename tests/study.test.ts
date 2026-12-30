@@ -146,3 +146,162 @@ test("progress import rejects unsafe data without changing saved progress", () =
   assert.equal(store.getState().notesByQuestion.f01, "Keep this existing note.");
   store.getState().resetProgress();
 });
+
+test("multi-select picks stop at the required count and reveal only complete answers", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().start("review", undefined, ["ct23"]);
+  const question = questionById("ct23");
+  assert.ok(question);
+
+  store.getState().pick(0);
+  store.getState().reveal();
+  assert.equal(store.getState().active?.revealed.ct23, undefined);
+  assert.equal(store.getState().lastByQuestion.ct23, undefined);
+
+  store.getState().pick(1);
+  store.getState().pick(2);
+  assert.deepEqual(store.getState().active?.picks.ct23, [0, 1]);
+
+  store.getState().pick(0);
+  assert.deepEqual(store.getState().active?.picks.ct23, [1]);
+  store.getState().pick(0);
+  store.getState().reveal();
+  assert.equal(store.getState().active?.revealed.ct23, true);
+  assert.equal(store.getState().lastByQuestion.ct23?.correct, true);
+  store.getState().resetProgress();
+});
+
+test("timed exams score blank answers as missed and ignore learn-mode reveals", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("saa-c03");
+  store.getState().start("mini");
+  const active = store.getState().active;
+  assert.ok(active);
+  const firstId = active.questionIds[0]!;
+
+  store.getState().reveal();
+  assert.equal(store.getState().active?.revealed[firstId], undefined);
+
+  store.getState().submit();
+  const blankSession = store.getState().sessions[0];
+  assert.equal(blankSession?.total, 20);
+  assert.equal(blankSession?.correct, 0);
+  assert.equal(blankSession?.missedIds.length, 20);
+  assert.equal(Object.keys(store.getState().lastByQuestion).length, 0);
+
+  store.getState().start("mini");
+  const answeredId = answerCurrentCorrectly();
+  store.getState().reveal();
+  assert.equal(store.getState().active?.revealed[answeredId], undefined);
+  store.getState().submit();
+  assert.equal(store.getState().sessions[0]?.correct, 1);
+  assert.equal(store.getState().lastByQuestion[answeredId]?.correct, true);
+
+  store.getState().start("mini");
+  const timed = store.getState().active;
+  assert.ok(timed?.limitMs);
+  store.setState({
+    active: { ...timed, startedAt: Date.now() - timed.limitMs - 5_000 },
+  });
+  store.getState().submit(true);
+  assert.equal(store.getState().sessions[0]?.timedOut, true);
+  assert.equal(store.getState().sessions[0]?.durationMs, timed.limitMs);
+  store.getState().resetProgress();
+});
+
+test("learn sessions keep Next locked until reveal and still allow question-map jumps", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("clf-c02");
+  store.getState().start("foundation");
+  const active = store.getState().active;
+  assert.ok(active);
+  assert.ok(active.choiceOrders);
+  for (const id of active.questionIds) {
+    const question = questionById(id);
+    const order: number[] | undefined = active.choiceOrders?.[id];
+    assert.ok(question);
+    assert.ok(order);
+    assert.equal(order.length, question.choices.length);
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      Array.from({ length: question.choices.length }, (_, index) => index),
+    );
+  }
+
+  store.getState().next();
+  assert.equal(store.getState().active?.cursor, 0);
+  store.getState().goTo(3);
+  assert.equal(store.getState().active?.cursor, 3);
+
+  store.getState().start("review", undefined, ["c01", "missing", "c02"]);
+  assert.deepEqual(store.getState().active?.questionIds, ["c01", "c02"]);
+  store.getState().resetProgress();
+});
+
+test("progress import rejects score mismatches without changing saved progress", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setNote("f01", "Keep this existing note.");
+  store.getState().setExam("clf-c02");
+  store.getState().start("foundation");
+  answerCurrentCorrectly();
+  store.getState().reveal();
+  store.getState().submit();
+
+  const exported = store.getState().exportProgress();
+  const mismatchedScore = JSON.parse(exported) as {
+    sessions: Array<{ correct: number }>;
+  };
+  mismatchedScore.sessions[0]!.correct = 0;
+  assert.equal(store.getState().importProgress(JSON.stringify(mismatchedScore)).ok, false);
+
+  const mismatchedRecord = JSON.parse(exported) as {
+    lastByQuestion: Record<string, { correct: boolean }>;
+  };
+  const recordedId = Object.keys(mismatchedRecord.lastByQuestion)[0];
+  assert.ok(recordedId);
+  mismatchedRecord.lastByQuestion[recordedId]!.correct = false;
+  assert.equal(store.getState().importProgress(JSON.stringify(mismatchedRecord)).ok, false);
+
+  assert.equal(store.getState().notesByQuestion.f01, "Keep this existing note.");
+  assert.equal(store.getState().sessions.length, 1);
+  store.getState().resetProgress();
+});
+
+test("SCS-C02 runs as a practice-only module and round-trips progress", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("scs-c02");
+  store.getState().start("climb");
+  assert.equal(store.getState().active, null);
+  store.getState().start("mini");
+  assert.equal(store.getState().active, null);
+  store.getState().start("full");
+  assert.equal(store.getState().active, null);
+  store.getState().start("all-saa");
+  assert.equal(store.getState().active, null);
+
+  store.getState().start("practice");
+  const session = store.getState().active;
+  assert.equal(session?.examId, "scs-c02");
+  assert.equal(session?.learn, true);
+  assert.equal(session?.questionIds.length, 10);
+  assert.ok(session?.questionIds.every((id) => questionById(id)?.examId === "scs-c02"));
+
+  answerCurrentCorrectly();
+  store.getState().reveal();
+  store.getState().submit();
+  assert.equal(store.getState().sessions[0]?.examId, "scs-c02");
+  assert.equal(store.getState().sessions[0]?.mode, "practice");
+
+  const exported = store.getState().exportProgress();
+  store.getState().resetProgress();
+  const outcome = store.getState().importProgress(exported);
+  assert.equal(outcome.ok, true);
+  assert.equal(store.getState().selectedExam, "scs-c02");
+  assert.equal(store.getState().sessions[0]?.examId, "scs-c02");
+  store.getState().resetProgress();
+});

@@ -15,6 +15,7 @@ import {
 export type Mode =
   | "climb"
   | "foundation"
+  | "practice"
   | "domain"
   | "topic"
   | "mini"
@@ -131,6 +132,7 @@ export function modeLabel(
   if (mode === "climb") return "Climb";
   if (mode === "foundation")
     return examId === "clf-c02" ? "Cloud Practitioner practice" : "Foundations";
+  if (mode === "practice") return `${examModule(examId).name} practice`;
   if (mode === "mini") return "Mini exam";
   if (mode === "full") return "Full mock";
   if (mode === "all-saa") return "All SAA";
@@ -441,6 +443,15 @@ export function drawFoundation(last: LastMap, rng: () => number, now = Date.now(
   return drawPractice(questionsForExam("clf-c02"), last, rng, now);
 }
 
+export function drawExamPractice(
+  examId: ExamId,
+  last: LastMap,
+  rng: () => number,
+  now = Date.now(),
+): string[] {
+  return drawPractice(questionsForExam(examId), last, rng, now);
+}
+
 export function drawDue(
   last: LastMap,
   rng: () => number,
@@ -457,7 +468,7 @@ export function missedQuestionIds(last: LastMap, examId: ExamId = "saa-c03"): st
 }
 
 export function drawMissed(last: LastMap, rng: () => number, examId: ExamId = "saa-c03"): string[] {
-  return shuffle(missedQuestionIds(last, examId), rng);
+  return shuffle(missedQuestionIds(last, examId), rng).slice(0, PRACTICE_COUNT);
 }
 
 export function questionById(id: string): Question | undefined {

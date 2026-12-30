@@ -11,12 +11,19 @@ import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices } from "@/data/types";
 import { QuestionReferences } from "@/components/question-references";
 import { sessionExamId, useStudy, type SessionResult } from "@/store/study";
 
-export function ResultsView() {
+export function ResultsView({ sessionId }: { sessionId?: string }) {
+  const hydrated = useStudy((state) => state.hydrated);
   const resultId = useStudy((state) => state.resultId);
   const sessions = useStudy((state) => state.sessions);
   const start = useStudy((state) => state.start);
   const openHome = useStudy((state) => state.openHome);
-  const result = sessions.find((item) => item.id === resultId) ?? sessions[0];
+  const result =
+    sessions.find((item) => item.id === (sessionId ?? resultId)) ??
+    (sessionId ? undefined : sessions[0]);
+
+  if (!hydrated) {
+    return <p>Loading this sitting…</p>;
+  }
 
   if (!result) {
     return (
@@ -116,7 +123,7 @@ export function ResultsView() {
         )}
 
       <section>
-        <h2 className="font-display text-2xl">This sitting by topic</h2>
+        <h2 className="font-display text-2xl">This sitting by domain</h2>
         <ul className="mt-4 grid gap-3">
           {domains.map((domain) => (
             <Bar

@@ -1,19 +1,23 @@
 # AWS Exam Prep
 
-AWS Exam Prep is a browser-based study app organized into certification modules. Choose Cloud Practitioner (CLF-C02) for foundation practice or Solutions Architect – Associate (SAA-C03) for adaptive study, domain drills, missed-question review, and timed practice exams.
+AWS Exam Prep is a browser-based study app organized into certification modules. Choose Cloud Practitioner (CLF-C02) for foundation practice, Solutions Architect – Associate (SAA-C03) for adaptive study and timed practice exams, or Security – Specialty (SCS-C02) for specialty security scenarios.
 
 ## Features
 
-- Study SAA-C03 topics in 10-question domain drills or use Climb for adaptive practice.
-- Practice Cloud Practitioner questions 10 at a time, review due or missed questions, or sit the full SAA question pool.
+- Study shared topics and domains in sets of up to 10, or use Climb for adaptive SAA-C03 practice.
+- Practice Cloud Practitioner and Security Specialty questions 10 at a time, review due or missed questions in short sets, or start the full-bank All SAA drill.
 - Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains.
 - Practice both single-answer and multi-select questions with explanations for each option.
-- Work in short 10-question practice sets, launch due reviews, and drill a searched topic directly.
 - Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
-- Track readiness and session history, revisit saved question notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
+- Track module-scoped readiness and session history, compare score trends within the same mode, revisit saved notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
 - Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls and timed-exam status.
+- Resume an unfinished sitting from home. Sittings live at `/quiz`, and saved results live at `/results/<sessionId>`.
 
-The Cloud Practitioner module has 90 foundation practice questions across all four CLF-C02 domains, including multi-select questions. Practice runs in sets of 10, with missed and unseen questions first. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions and the existing 20-question mini and 65-question full mock modes.
+The Cloud Practitioner module has 98 foundation practice questions across all four CLF-C02 domains, including 12 multi-select questions. Practice and domain drills run in sets of up to 10, prioritizing missed, unseen, and due questions. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions, a full-bank All SAA learn mode, and the 20-question mini and 65-question timed full mock modes. The Security Specialty module has 113 practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, and does not claim to provide a timed SCS-C02 mock.
+
+Sittings with more than one question show a question map. In learn mode, Next stays locked until the current answer is checked. Due review includes questions whose latest answer was wrong, plus previously correct questions whose review date has arrived. Correct answers return after 1, 3, 7, 14, then 30 days.
+
+Timed exams keep running if you leave the tab or refresh. Starting another set while a timed exam is active asks you to confirm abandoning it. Keyboard shortcuts are ignored while a note field is focused: number keys select or toggle answers, `F` flags the current question, Enter checks or advances in learn mode, and arrow keys move between questions when Next is allowed.
 
 ## Requirements
 
@@ -51,13 +55,13 @@ npm run typecheck
 npm run lint
 ```
 
-Playwright browser tests need Chromium installed locally (`npx playwright install chromium`). CI installs Chromium automatically.
+Playwright browser tests start a Vite server on port 4179. Local runs launch `/usr/bin/chromium`; CI installs Playwright Chromium with `npx playwright install --with-deps chromium`.
 
 `npm run format` formats the project with Prettier.
 
 ## Project Layout
 
-- `src/routes/` — TanStack Start document shell and app route.
+- `src/routes/` — TanStack Start document shell plus home, quiz, and results routes.
 - `src/components/` — Home, quiz, and results views.
 - `src/data/` — Question types, study engine, and question bank grouped by domain.
 - `src/store/` — Zustand study state and persistence.
@@ -66,4 +70,6 @@ Playwright browser tests need Chromium installed locally (`npx playwright instal
 
 ## Data and Deployment
 
-Study progress is stored in the browser’s `localStorage`; the app has no backend or user account. The Vite build uses Nitro’s Vercel preset. Deployment requires access to the target Vercel account and project.
+Study progress is stored in the browser’s `localStorage` under `meridian-saa-c03`; the app has no backend or user account. Export writes completed question history, notes, streak, and up to 20 saved sittings. It does not include an unfinished sitting. Import replaces saved progress and clears any active sitting. Rejected imports leave the current state unchanged.
+
+The Vite build uses Nitro’s Vercel preset. Deployment requires access to the target Vercel account and project.

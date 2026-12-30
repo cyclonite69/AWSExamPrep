@@ -46,7 +46,7 @@ const multi = (
 export const securityComplianceQuestions: Question[] = [
   single(
     "cs01",
-    "Shared responsibility by service",
+    "Shared responsibility",
     "A company stores files in Amazon S3 and runs an application on Amazon EC2. Which responsibility stays with the company for both services?",
     [
       "Maintaining the physical data-center access controls",
@@ -65,7 +65,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs02",
-    "Root user protection",
+    "IAM",
     "An administrator uses the AWS account root user only for tasks that require it. Which additional safeguard most directly protects that sign-in?",
     [
       "Enable multi-factor authentication and store the root credentials securely",
@@ -84,7 +84,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs03",
-    "Least privilege",
+    "IAM",
     "A support analyst only needs to view billing dashboards. What is the best way to grant that access?",
     [
       "Give the analyst the root user credentials",
@@ -103,7 +103,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   multi(
     "cs04",
-    "IAM user sign-in safeguards",
+    "IAM",
     "A small company has human administrators who sign in to the AWS console. Which TWO steps strengthen those human sign-ins? (Select TWO.)",
     [
       "Require MFA for console users",
@@ -124,7 +124,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs05",
-    "IAM roles for workloads",
+    "IAM",
     "An application on an EC2 instance needs to read objects from one S3 bucket. Which approach avoids storing long-lived credentials on the instance?",
     [
       "Add an IAM role to the instance and grant it the required bucket access",
@@ -143,7 +143,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs06",
-    "IAM policies",
+    "IAM",
     "A team needs to let a role read objects from a specific S3 bucket but not write or delete them. What controls the actions the role may perform?",
     [
       "An IAM policy that allows only the needed S3 read actions and resource",
@@ -162,7 +162,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   multi(
     "cs07",
-    "Data encryption choices",
+    "Encryption and secrets",
     "A company wants to protect sensitive data stored in AWS. Which TWO statements describe useful encryption controls? (Select TWO.)",
     [
       "Encryption at rest can protect stored data if storage media is accessed outside the authorized service path",
@@ -183,7 +183,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs08",
-    "AWS KMS",
+    "Encryption and secrets",
     "A team wants to centrally manage encryption keys used by several AWS services and control key usage through policies. Which service is designed for this?",
     [
       "AWS Key Management Service (AWS KMS)",
@@ -202,7 +202,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs09",
-    "Security groups and network ACLs",
+    "Network protection",
     "A learner is comparing security groups with network ACLs in a VPC. Which statement is accurate?",
     [
       "Security groups are stateful and are associated with network interfaces; network ACLs are stateless and apply at subnet boundaries",
@@ -221,7 +221,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs10",
-    "AWS CloudTrail",
+    "Detective controls",
     "A security team wants a record of who called an AWS API, when the call happened, and which service was invoked. Which service provides this event history?",
     ["AWS CloudTrail", "Amazon CloudFront", "AWS Budgets", "Amazon EFS"],
     0,
@@ -235,7 +235,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs11",
-    "AWS Config",
+    "Detective controls",
     "An auditor needs to review how an AWS resource's configuration changed over time and whether it complied with a rule. Which service is the best fit?",
     ["AWS Config", "Amazon Inspector", "AWS Artifact", "AWS Shield"],
     0,
@@ -249,7 +249,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs12",
-    "AWS Artifact",
+    "Governance and compliance",
     "A procurement team needs AWS compliance reports for its own audit evidence. Which service should it use to access those reports?",
     ["AWS Artifact", "AWS CloudFormation", "Amazon GuardDuty", "AWS Backup"],
     0,
@@ -263,7 +263,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs13",
-    "Amazon GuardDuty",
+    "Detective controls",
     "A company wants a managed service to analyze AWS activity for signs of compromised credentials or malicious behavior. Which service is designed for threat detection?",
     ["Amazon GuardDuty", "AWS Cost and Usage Reports", "Amazon RDS", "AWS CloudFormation"],
     0,
@@ -277,7 +277,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs14",
-    "Amazon Inspector",
+    "Detective controls",
     "A security team wants to identify known software vulnerabilities in supported EC2 instances and container images. Which service should it consider?",
     ["Amazon Inspector", "Amazon Macie", "AWS Artifact", "Amazon Route 53"],
     0,
@@ -291,7 +291,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs15",
-    "Amazon Macie",
+    "Detective controls",
     "A company needs to discover sensitive information, such as personally identifiable data, in its Amazon S3 buckets. Which service can help?",
     ["Amazon Macie", "Amazon Inspector", "AWS Shield", "AWS IAM Identity Center"],
     0,
@@ -305,7 +305,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs16",
-    "AWS WAF",
+    "Network protection",
     "A web application needs a managed way to filter HTTP requests using rules such as IP addresses, request patterns, and rate limits. Which service is the best fit?",
     ["AWS WAF", "AWS KMS", "AWS Artifact", "Amazon EBS"],
     0,
@@ -319,7 +319,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs17",
-    "AWS Shield",
+    "Network protection",
     "A public website needs managed protection against distributed denial-of-service attacks. Which AWS service specifically provides DDoS protection?",
     ["AWS Shield", "AWS Config", "Amazon Macie", "AWS Systems Manager"],
     0,
@@ -333,7 +333,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   multi(
     "cs18",
-    "Data protection practices",
+    "Encryption and secrets",
     "A team is planning basic safeguards for confidential customer records in AWS. Which TWO practices directly help protect the records? (Select TWO.)",
     [
       "Apply least-privilege access permissions to the people and workloads that use the records",
@@ -354,7 +354,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs19",
-    "AWS Organizations service control policies",
+    "Governance and compliance",
     "A company wants to set the maximum permissions available to accounts in an AWS Organization, even when an account administrator grants broader IAM permissions. Which control can establish that boundary?",
     [
       "A service control policy (SCP) in AWS Organizations",
@@ -373,7 +373,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   multi(
     "cs20",
-    "Security monitoring services",
+    "Detective controls",
     "A security team wants to improve visibility into AWS activity. Which TWO statements correctly match a service to a security use? (Select TWO.)",
     [
       "CloudTrail records AWS API activity for auditing",
@@ -394,7 +394,7 @@ export const securityComplianceQuestions: Question[] = [
   ),
   single(
     "cs21",
-    "Secrets management",
+    "Encryption and secrets",
     "An application needs database credentials that administrators can rotate without rebuilding the application image. Which AWS service is designed to store and manage such secrets?",
     ["AWS Secrets Manager", "Amazon CloudFront", "AWS Trusted Advisor", "AWS CloudFormation"],
     0,
