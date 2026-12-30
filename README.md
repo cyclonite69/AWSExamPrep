@@ -7,7 +7,7 @@ AWS Exam Prep is a browser-based study app organized into certification modules.
 - Study shared topics and domains in sets of up to 10, or use Climb for adaptive SAA-C03 practice.
 - Practice Cloud Practitioner and Security Specialty questions 10 at a time, review due or missed questions in short sets, or start the full-bank All SAA drill.
 - Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains. Cloud Practitioner and Security Specialty also offer 20-question timed practice sets that are not full official mocks.
-- Review every question from a completed sitting, including correct answers, with filters for missed and flagged items.
+- Review every question from a completed sitting, including correct answers, with filters for missed and flagged items. Missed and flagged review sittings launch at most 10 questions at a time.
 - Practice both single-answer and multi-select questions with explanations for each option.
 - Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
 - Track module-scoped readiness and session history, compare score trends for a chosen mode, revisit saved notes, and safely export or import browser progress as JSON (imports are limited to 2 MB, confirmed before applying, and validated).
@@ -17,7 +17,7 @@ AWS Exam Prep is a browser-based study app organized into certification modules.
 
 The Cloud Practitioner module has 150 foundation practice questions across all four CLF-C02 domains, weighted 36 / 45 / 51 / 18 to match the official 24% / 30% / 34% / 12% split, including 18 multi-select questions. Practice and domain drills run in sets of up to 10, prioritizing missed, unseen, and due questions. Timed practice draws 20 questions in 30 minutes and is not a full official CLF-C02 mock. The SAA-C03 module has 156 questions, a full-bank All SAA learn mode, and the 20-question mini and 65-question timed full mock modes. The Security Specialty module has 113 practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains. Timed practice draws 20 questions in 50 minutes and is not a full official SCS-C02 mock.
 
-Sittings with more than one question show a question map. In learn mode, Next stays locked until the current answer is checked. Due review includes questions whose latest answer was wrong, plus previously correct questions whose review date has arrived. Correct answers return after 1, 3, 7, 14, then 30 days.
+Sittings with more than one question show a question map. In learn mode, Next stays locked until the current answer is checked. Due review includes questions whose latest answer was wrong, plus previously correct questions whose review date has arrived. Correct answers return after 1, 3, 7, 14, then 30 days. Domain search can launch a whole-domain drill or a matching topic drill. Reset progress asks for a second click before it erases browser data.
 
 Timed exams keep running if you leave the tab or refresh. Starting another set while a timed exam is active asks you to confirm abandoning it. Keyboard shortcuts are ignored while a note field is focused: number keys select or toggle answers, `F` flags the current question, Enter checks or advances in learn mode, and arrow keys move between questions when Next is allowed.
 
@@ -68,7 +68,7 @@ Playwright browser tests start a Vite server on port 4179. Local runs launch `/u
 - `src/data/` — Question types, study engine, and question bank grouped by domain.
 - `src/store/` — Zustand study state and persistence.
 - `tests/` — Node unit tests and Playwright browser tests for study flows.
-- `public/` — Static assets.
+- `public/` — Favicon, Open Graph image, web manifest, and the production service worker.
 
 ## Data and Deployment
 
