@@ -36,6 +36,13 @@ const CLF_STEPS = [
   "Practice the question bank and review explanations",
 ];
 
+const SCS_STEPS = [
+  "Threat detection, incident response, and security logging",
+  "VPC boundaries, Network Firewall, WAF, Shield, and compute hardening",
+  "IAM policy logic, federation, KMS, CloudHSM, and data protection",
+  "Organizations, SCPs, Control Tower, Config, and compliance governance",
+];
+
 const STUDY_VIDEOS = [
   {
     title: "AWS Solutions Architect Associate (SAA-C03) full course",
@@ -133,6 +140,19 @@ export function HomeView() {
   const module = examModule(selectedExam);
   const examQuestions = questionsForExam(selectedExam);
   const isSaa = selectedExam === "saa-c03";
+  const isScs = selectedExam === "scs-c02";
+  const primaryPracticeMode: Mode = isScs ? "practice" : "foundation";
+  const steps = isSaa ? STEPS : isScs ? SCS_STEPS : CLF_STEPS;
+  const heroTitle = isSaa
+    ? "From practitioner to architect."
+    : isScs
+      ? "Defend workloads at scale."
+      : "Build your cloud foundations.";
+  const heroBody = isSaa
+    ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
+    : isScs
+      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. This module currently offers practice sets, not a full timed mock."
+      : "Practice AWS cloud concepts and core services with explanations for every answer. This module currently offers foundation practice, not a full timed CLF-C02 mock.";
   const focus = isSaa ? climbFocus(lastByQuestion) : null;
   const ready = readiness(lastByQuestion, selectedExam);
   const answered = examQuestions.filter((question) => lastByQuestion[question.id]).length;
@@ -188,13 +208,9 @@ export function HomeView() {
           {module.name} · {module.code}
         </p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-fg md:text-5xl">
-          {isSaa ? "From practitioner to architect." : "Build your cloud foundations."}
+          {heroTitle}
         </h1>
-        <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">
-          {isSaa
-            ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
-            : "Practice AWS cloud concepts and core services with explanations for every answer. This module currently offers foundation practice, not a full timed CLF-C02 mock."}
-        </p>
+        <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">{heroBody}</p>
 
         <section aria-labelledby="exam-modules-heading" className="mt-6">
           <h2 id="exam-modules-heading" className="text-sm font-medium text-fg">
@@ -213,7 +229,7 @@ export function HomeView() {
                     setArmed(null);
                     setHold(null);
                   }}
-                  className={`rounded-lg border px-3 py-3 text-left ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
+                  className={`rounded-lg border px-3 py-3 text-left last:odd:sm:col-span-2 ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
                 >
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-medium text-fg">{item.name}</span>
@@ -235,7 +251,7 @@ export function HomeView() {
         </section>
 
         <ol className="mt-6 grid gap-2">
-          {(isSaa ? STEPS : CLF_STEPS).map((step, index) => (
+          {steps.map((step, index) => (
             <li key={step} className="flex items-start gap-3 text-sm leading-relaxed">
               <span className="mt-0.5 w-5 shrink-0 font-medium tabular-nums text-brass">
                 {index + 1}
@@ -297,7 +313,7 @@ export function HomeView() {
               <button
                 type="button"
                 className={active ? "tap tap-ghost w-full" : "tap tap-primary w-full"}
-                onClick={() => launch("foundation")}
+                onClick={() => launch(primaryPracticeMode)}
               >
                 {active
                   ? "New practice set"
@@ -439,7 +455,7 @@ export function HomeView() {
           </div>
           <ReadinessRing
             value={ready}
-            label={isSaa ? "SAA-C03 readiness" : "Cloud Practitioner practice progress"}
+            label={isSaa ? "SAA-C03 readiness" : `${module.name} practice progress`}
           />
         </div>
         <label className="mt-4 block">

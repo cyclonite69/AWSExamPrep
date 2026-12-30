@@ -10,11 +10,17 @@ export const DOMAIN_IDS = [
   "data",
   "resilience",
   "cost",
+  "scs-threat",
+  "scs-logging",
+  "scs-infrastructure",
+  "scs-iam",
+  "scs-data",
+  "scs-governance",
 ] as const;
 
 export type DomainId = (typeof DOMAIN_IDS)[number];
 
-export const EXAM_IDS = ["clf-c02", "saa-c03"] as const;
+export const EXAM_IDS = ["clf-c02", "saa-c03", "scs-c02"] as const;
 
 export type ExamId = (typeof EXAM_IDS)[number];
 
@@ -169,6 +175,60 @@ export const DOMAINS: DomainMeta[] = [
     blurb: "Right-sizing, Savings Plans, endpoints, storage economics, and tradeoffs.",
     saa: true,
   },
+  {
+    id: "scs-threat",
+    name: "Threat Detection and Incident Response",
+    short: "Threat & incident",
+    exam: "SCS-C02",
+    blurb: "GuardDuty, Detective, Security Hub, forensics, containment, and automated response.",
+    saa: false,
+    weight: 0.14,
+  },
+  {
+    id: "scs-logging",
+    name: "Security Logging and Monitoring",
+    short: "Logging & monitoring",
+    exam: "SCS-C02",
+    blurb: "CloudTrail, CloudWatch Logs, VPC Flow Logs, EventBridge, Athena, and alerting pipelines.",
+    saa: false,
+    weight: 0.18,
+  },
+  {
+    id: "scs-infrastructure",
+    name: "Infrastructure Security",
+    short: "Infrastructure security",
+    exam: "SCS-C02",
+    blurb: "VPC boundaries, Network Firewall, WAF, Shield, endpoint security, and compute hardening.",
+    saa: false,
+    weight: 0.2,
+  },
+  {
+    id: "scs-iam",
+    name: "Identity and Access Management",
+    short: "IAM & federation",
+    exam: "SCS-C02",
+    blurb: "Policy evaluation, boundaries, cross-account access, federation, and credential hygiene.",
+    saa: false,
+    weight: 0.16,
+  },
+  {
+    id: "scs-data",
+    name: "Data Protection",
+    short: "Data protection",
+    exam: "SCS-C02",
+    blurb: "KMS, CloudHSM, ACM, Secrets Manager, Macie, encryption at rest and in transit.",
+    saa: false,
+    weight: 0.18,
+  },
+  {
+    id: "scs-governance",
+    name: "Management and Security Governance",
+    short: "Security governance",
+    exam: "SCS-C02",
+    blurb: "Organizations, SCPs, Control Tower, Config, Audit Manager, and compliance automation.",
+    saa: false,
+    weight: 0.14,
+  },
 ];
 
 export type ExamModuleMeta = {
@@ -201,6 +261,23 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
     domainIds: ["compute", "network", "security", "data", "resilience", "cost"],
     timedExams: true,
     modes: ["climb", "domain", "mini", "full", "all-saa", "due", "missed", "review"],
+  },
+  {
+    id: "scs-c02",
+    code: "SCS-C02",
+    name: "Security – Specialty",
+    description:
+      "Practice threat detection, logging, infrastructure security, IAM, data protection, and governance.",
+    domainIds: [
+      "scs-threat",
+      "scs-logging",
+      "scs-infrastructure",
+      "scs-iam",
+      "scs-data",
+      "scs-governance",
+    ],
+    timedExams: false,
+    modes: ["practice", "domain", "due", "missed", "review"],
   },
 ];
 

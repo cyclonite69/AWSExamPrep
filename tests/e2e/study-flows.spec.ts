@@ -18,6 +18,18 @@ test("exam module selection scopes practice to Cloud Practitioner questions", as
   await expect(page.locator('[aria-label="Answers"]')).toBeVisible();
 });
 
+test("exam module selection scopes practice to Security Specialty questions", async ({ page }) => {
+  await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
+  await expect(page.locator("header").getByText("SCS-C02", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start with 10 questions" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mini exam" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Full mock" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Start with 10 questions" }).click();
+  await expect(page.getByText("1 / 10")).toBeVisible();
+  await expect(page.getByText("Security – Specialty practice")).toBeVisible();
+});
+
 test("topic search starts a focused practice set", async ({ page }) => {
   await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
   await page.getByRole("searchbox", { name: "Search domains and topics" }).fill("AWS Lambda");
@@ -78,7 +90,7 @@ test("keyboard shortcuts reveal and move through a learning session", async ({ p
   await expect(
     page
       .locator('section[aria-live="polite"]')
-      .getByText(/That is the best fit|A different option fits better/),
+      .getByText(/That is the best fit|A different (option|combination) fits better/),
   ).toBeVisible();
 
   await page.keyboard.press("ArrowRight");

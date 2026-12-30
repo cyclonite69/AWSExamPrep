@@ -12,6 +12,7 @@ import {
   drawClimb,
   drawDomain,
   drawDue,
+  drawExamPractice,
   drawFoundation,
   drawMissed,
   drawTopic,
@@ -40,6 +41,7 @@ export const MAX_PROGRESS_IMPORT_BYTES = 2 * 1024 * 1024;
 const VALID_MODES = new Set<Mode>([
   "climb",
   "foundation",
+  "practice",
   "domain",
   "topic",
   "mini",
@@ -287,6 +289,9 @@ export const useStudy = create<StudyState>()(
         if (mode === "climb" && examId === "saa-c03") ids = drawClimb(get().lastByQuestion, rng);
         if (mode === "foundation" && examId === "clf-c02") {
           ids = drawFoundation(get().lastByQuestion, rng);
+        }
+        if (mode === "practice") {
+          ids = drawExamPractice(examId, get().lastByQuestion, rng);
         }
         if (mode === "domain" && domain)
           ids = drawDomain(domain, get().lastByQuestion, rng, examId);

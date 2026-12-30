@@ -154,3 +154,42 @@ test("topic drills return only questions from the selected topic", () => {
   assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.topic === "AWS Lambda"));
   assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.examId === "clf-c02"));
 });
+
+test("Security Specialty (SCS-C02) owns a weighted practice pool and isolates progress", () => {
+  const security = questionsForExam("scs-c02");
+  assert.equal(security.length, 75);
+  assert.ok(security.every((question) => question.examId === "scs-c02"));
+  assert.ok(security.every((question) => question.level === "exam" && !question.pillar));
+  assert.equal(readiness({}, "scs-c02"), null);
+  assert.deepEqual(
+    [
+      "scs-threat",
+      "scs-logging",
+      "scs-infrastructure",
+      "scs-iam",
+      "scs-data",
+      "scs-governance",
+    ].map((domain) => security.filter((question) => question.domain === domain).length),
+    [11, 13, 15, 12, 13, 11],
+  );
+  assert.equal(security.filter((question) => question.kind === "multi").length, 12);
+
+  const infraReady: LastMap = {};
+  for (const question of security
+    .filter((item) => item.domain === "scs-infrastructure")
+    .slice(0, 6)) {
+    const answers = answerIndices(question);
+    infraReady[question.id] = {
+      choice: answers.length === 1 ? answers[0]! : answers,
+      correct: true,
+      at: 1,
+    };
+  }
+  assert.equal(readiness(infraReady, "scs-c02"), 0.2);
+  assert.equal(readiness(infraReady, "clf-c02"), null);
+  assert.equal(readiness(infraReady, "saa-c03"), null);
+
+  const topicIds = drawTopic("AWS Config auto-remediation", {}, mulberry32(19), "scs-c02");
+  assert.equal(topicIds.length, 1);
+  assert.equal(QUESTION_MAP.get(topicIds[0]!)?.examId, "scs-c02");
+});

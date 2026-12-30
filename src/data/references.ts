@@ -234,6 +234,46 @@ const references = {
     "Choosing an AWS database service",
     "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/database.html",
   ),
+  securityHub: guide(
+    "AWS Security Hub User Guide",
+    "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+  ),
+  detective: guide(
+    "Amazon Detective User Guide",
+    "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html",
+  ),
+  cloudhsm: guide(
+    "AWS CloudHSM User Guide",
+    "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+  ),
+  networkFirewall: guide(
+    "AWS Network Firewall Developer Guide",
+    "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html",
+  ),
+  controlTower: guide(
+    "AWS Control Tower User Guide",
+    "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+  ),
+  auditManager: guide(
+    "AWS Audit Manager User Guide",
+    "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html",
+  ),
+  cloudwatchLogs: guide(
+    "Amazon CloudWatch Logs User Guide",
+    "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html",
+  ),
+  ram: guide(
+    "AWS Resource Access Manager User Guide",
+    "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html",
+  ),
+  ecr: guide(
+    "Amazon ECR User Guide",
+    "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html",
+  ),
+  scsExam: guide(
+    "AWS Certified Security – Specialty",
+    "https://aws.amazon.com/certification/certified-security-specialty/",
+  ),
 } satisfies Record<string, QuestionReference>;
 
 function foundationReference(topic: string): QuestionReference {
@@ -279,6 +319,19 @@ function serviceReference(topic: string, domain: DomainId): QuestionReference {
   if (/certificate|acm|tls/i.test(topic)) return references.acm;
   if (/cognito/i.test(topic)) return references.cognito;
   if (/firewall manager/i.test(topic)) return references.firewallManager;
+  if (/network firewall|dns firewall/i.test(topic)) return references.networkFirewall;
+  if (/security hub/i.test(topic)) return references.securityHub;
+  if (/detective/i.test(topic)) return references.detective;
+  if (/cloudhsm/i.test(topic)) return references.cloudhsm;
+  if (/control tower|landing zone/i.test(topic)) return references.controlTower;
+  if (/audit manager/i.test(topic)) return references.auditManager;
+  if (/cloudwatch|metric filter|log group|subscription filter/i.test(topic))
+    return references.cloudwatchLogs;
+  if (/artifact/i.test(topic)) return references.artifact;
+  if (/identity center|federat|saml|oidc|sts|assume/i.test(topic))
+    return references.identityCenter;
+  if (/resource access manager|\bram\b/i.test(topic)) return references.ram;
+  if (/\becr\b|container image|image scan/i.test(topic)) return references.ecr;
   if (/aurora/i.test(topic)) return references.aurora;
   if (/rds/i.test(topic)) return references.rds;
   if (/dynamodb|dax/i.test(topic)) return references.dynamodb;
@@ -306,8 +359,12 @@ function serviceReference(topic: string, domain: DomainId): QuestionReference {
   if (/cost|finops|storage lens|transfer|billing|spend/i.test(topic)) return references.costs;
   if (domain === "data") return references.databaseChoice;
   if (domain === "resilience") return references.wellArchitected;
-  if (domain === "security") return references.iam;
-  if (domain === "network") return references.vpc;
+  if (domain === "security" || domain === "scs-iam") return references.iam;
+  if (domain === "scs-threat") return references.guardduty;
+  if (domain === "scs-logging") return references.cloudtrail;
+  if (domain === "scs-infrastructure" || domain === "network") return references.vpc;
+  if (domain === "scs-data") return references.kms;
+  if (domain === "scs-governance") return references.organizations;
   if (domain === "cost") return references.costs;
   return references.ec2;
 }
@@ -336,7 +393,8 @@ export function referencesForQuestion(question: Question): QuestionReference[] {
     specific.push(references.config, references.cloudtrail);
   }
   if (question.domain === "cost") specific.push(references.costs);
-  if (question.level !== "foundation") specific.push(references.exam);
+  if (question.examId === "scs-c02") specific.push(references.scsExam);
+  else if (question.level !== "foundation") specific.push(references.exam);
   return specific.filter(
     (reference, index, all) => all.findIndex((item) => item.url === reference.url) === index,
   );

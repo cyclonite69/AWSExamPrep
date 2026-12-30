@@ -146,3 +146,38 @@ test("progress import rejects unsafe data without changing saved progress", () =
   assert.equal(store.getState().notesByQuestion.f01, "Keep this existing note.");
   store.getState().resetProgress();
 });
+
+test("SCS-C02 runs as a practice-only module and round-trips progress", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("scs-c02");
+  store.getState().start("climb");
+  assert.equal(store.getState().active, null);
+  store.getState().start("mini");
+  assert.equal(store.getState().active, null);
+  store.getState().start("full");
+  assert.equal(store.getState().active, null);
+  store.getState().start("all-saa");
+  assert.equal(store.getState().active, null);
+
+  store.getState().start("practice");
+  const session = store.getState().active;
+  assert.equal(session?.examId, "scs-c02");
+  assert.equal(session?.learn, true);
+  assert.equal(session?.questionIds.length, 10);
+  assert.ok(session?.questionIds.every((id) => questionById(id)?.examId === "scs-c02"));
+
+  answerCurrentCorrectly();
+  store.getState().reveal();
+  store.getState().submit();
+  assert.equal(store.getState().sessions[0]?.examId, "scs-c02");
+  assert.equal(store.getState().sessions[0]?.mode, "practice");
+
+  const exported = store.getState().exportProgress();
+  store.getState().resetProgress();
+  const outcome = store.getState().importProgress(exported);
+  assert.equal(outcome.ok, true);
+  assert.equal(store.getState().selectedExam, "scs-c02");
+  assert.equal(store.getState().sessions[0]?.examId, "scs-c02");
+  store.getState().resetProgress();
+});

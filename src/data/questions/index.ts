@@ -11,6 +11,12 @@ import { resilienceQuestions } from "./resilience";
 import { securityQuestions } from "./security";
 import { securityComplianceQuestions } from "./security-compliance";
 import { technologyServiceQuestions } from "./technology-services";
+import { scsDataQuestions } from "./scs-data";
+import { scsGovernanceQuestions } from "./scs-governance";
+import { scsIamQuestions } from "./scs-iam";
+import { scsInfrastructureQuestions } from "./scs-infrastructure";
+import { scsLoggingQuestions } from "./scs-logging";
+import { scsThreatQuestions } from "./scs-threat";
 
 const questionBank: Question[] = [
   ...foundationQuestions,
@@ -24,6 +30,12 @@ const questionBank: Question[] = [
   ...dataQuestions,
   ...resilienceQuestions,
   ...costQuestions,
+  ...scsThreatQuestions,
+  ...scsLoggingQuestions,
+  ...scsInfrastructureQuestions,
+  ...scsIamQuestions,
+  ...scsDataQuestions,
+  ...scsGovernanceQuestions,
 ];
 
 export const QUESTIONS: Question[] = questionBank.map((question) => ({
@@ -42,8 +54,9 @@ export function assertBank(questions: Question[]) {
     if (!validDomains.has(q.domain)) throw new Error(`Question ${q.id} has an invalid domain`);
     if (
       !examModule(q.examId).domainIds.includes(q.domain) ||
-      (q.examId === "clf-c02" && q.level !== "foundation") ||
-      (q.examId === "saa-c03" && (q.level === "foundation" || !saaPillars.has(q.pillar ?? "")))
+      (q.examId === "clf-c02" && (q.level !== "foundation" || q.pillar !== undefined)) ||
+      (q.examId === "saa-c03" && (q.level === "foundation" || !saaPillars.has(q.pillar ?? ""))) ||
+      (q.examId === "scs-c02" && (q.level !== "exam" || q.pillar !== undefined))
     ) {
       throw new Error(`Question ${q.id} does not match its exam module`);
     }
