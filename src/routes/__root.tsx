@@ -1,18 +1,18 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Meridian";
+const APP_NAME = "AWS Exam Prep";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${APP_NAME} — SAA-C03` },
+      { title: APP_NAME },
       {
         name: "description",
         content:
-          "Study path from AWS Cloud Practitioner foundations to Solutions Architect – Associate (SAA-C03) practice questions.",
+          "Choose an AWS certification module, study with practice questions, and review exam results.",
       },
       { name: "theme-color", content: "#10161c" },
     ],

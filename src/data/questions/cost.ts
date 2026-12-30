@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const costQuestions: Question[] = [
   {
     id: "k01",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -26,6 +27,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k02",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -49,17 +51,13 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k03",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
     topic: "S3 Standard-IA",
     stem: "Objects are read about once a month. When they are read, the application needs them immediately. Losing an Availability Zone must not lose the objects. Which class fits?",
-    choices: [
-      "S3 Standard",
-      "S3 Standard-IA",
-      "S3 One Zone-IA",
-      "S3 Glacier Deep Archive",
-    ],
+    choices: ["S3 Standard", "S3 Standard-IA", "S3 One Zone-IA", "S3 Glacier Deep Archive"],
     answer: 1,
     explain:
       "Standard-IA is built for infrequent access with millisecond retrieval, and it stores objects across multiple AZs. You pay a retrieval fee and a minimum storage duration, which is still the right trade when reads are rare. Standard costs more for data you almost never touch. One Zone-IA fails the AZ requirement. Deep Archive fails the immediate-read requirement.",
@@ -72,6 +70,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k04",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -95,6 +94,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k05",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -118,6 +118,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k06",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -141,6 +142,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k07",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -164,6 +166,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k08",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -187,6 +190,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k09",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -210,6 +214,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k10",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -233,6 +238,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k11",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -256,6 +262,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k12",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -279,6 +286,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k13",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -302,6 +310,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k14",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -325,6 +334,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k15",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -348,6 +358,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k16",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -371,6 +382,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k17",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -394,6 +406,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k18",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -417,6 +430,7 @@ export const costQuestions: Question[] = [
   },
   {
     id: "k19",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -441,6 +455,7 @@ export const costQuestions: Question[] = [
   {
     id: "k20",
     kind: "multi",
+    examId: "saa-c03",
     level: "associate",
     domain: "cost",
     pillar: "cost",
@@ -467,6 +482,7 @@ export const costQuestions: Question[] = [
   {
     id: "k21",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",
@@ -493,6 +509,7 @@ export const costQuestions: Question[] = [
   {
     id: "k22",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "cost",
     pillar: "cost",

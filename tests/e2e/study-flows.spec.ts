@@ -8,17 +8,72 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
 });
 
+test("exam module selection scopes practice to Cloud Practitioner questions", async ({ page }) => {
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(page.getByRole("button", { name: "Start with 10 questions" })).toBeVisible();
+  await expect(page.locator("header").getByText("CLF-C02", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Start with 10 questions" }).click();
+  await expect(page.getByText("1 / 10")).toBeVisible();
+  await expect(page.locator('[aria-label="Answers"]')).toBeVisible();
+});
+
+test("topic search starts a focused practice set", async ({ page }) => {
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await page.getByRole("searchbox", { name: "Search domains and topics" }).fill("AWS Lambda");
+  await page.getByRole("button", { name: "Practice AWS Lambda" }).click();
+  await expect(page.getByText("1 / 1")).toBeVisible();
+  await expect(page.getByText("Topic · AWS Lambda")).toBeVisible();
+});
+
+test("domain drills and due review start short sets", async ({ page }) => {
+  await page.getByRole("button", { name: /Compute & storage/ }).click();
+  await expect(page.getByText("1 / 10")).toBeVisible();
+  await page.getByRole("button", { name: "AWS Exam Prep" }).click();
+
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "meridian-saa-c03",
+      JSON.stringify({
+        state: {
+          selectedExam: "clf-c02",
+          lastByQuestion: {
+            f01: { choice: 0, correct: false, at: 1, attempts: 1, streak: 0, nextDueAt: 1 },
+          },
+          notesByQuestion: {},
+          sessions: [],
+          streak: { count: 0, lastDay: "" },
+          active: null,
+        },
+        version: 1,
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await page.getByRole("button", { name: "Review due · 1" }).click();
+  await expect(page.getByText("1 / 1")).toBeVisible();
+});
+
 test("keyboard shortcuts reveal and move through a learning session", async ({ page }) => {
   await page.getByRole("button", { name: "Start the climb" }).click();
-  await expect(page.getByRole("radiogroup", { name: "Answers" })).toBeVisible();
+  await expect(page.locator('[aria-label="Answers"]')).toBeVisible();
 
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("radio").nth(0)).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio").nth(1)).toHaveAttribute("aria-checked", "true");
-
-  await page.keyboard.press("1");
-  await expect(page.getByRole("radio").nth(0)).toHaveAttribute("aria-checked", "true");
+  const radios = page.getByRole("radio");
+  const checkboxes = page.getByRole("checkbox");
+  if ((await radios.count()) > 0) {
+    await page.keyboard.press("Tab");
+    await expect(radios.nth(0)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(radios.nth(1)).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("1");
+    await expect(radios.nth(0)).toHaveAttribute("aria-checked", "true");
+  } else {
+    await page.keyboard.press("1");
+    await page.keyboard.press("2");
+    await expect(checkboxes.nth(0)).toHaveAttribute("aria-checked", "true");
+    await expect(checkboxes.nth(1)).toHaveAttribute("aria-checked", "true");
+  }
   await page.keyboard.press("Enter");
   await expect(
     page
@@ -45,7 +100,8 @@ test("question notes persist after reloading", async ({ page }) => {
   await note.fill("Review the tradeoffs before the exam.");
   await page.reload();
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
-  await page.getByRole("button", { name: "Resume sitting" }).click();
+  await expect(page.getByRole("heading", { name: "Saved question notes" })).toBeVisible();
+  await page.getByRole("button", { name: "Open this question" }).click();
   await expect(page.getByRole("textbox", { name: /^Personal note for / })).toHaveValue(
     "Review the tradeoffs before the exam.",
   );

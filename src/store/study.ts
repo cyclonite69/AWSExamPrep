@@ -11,9 +11,12 @@ import {
   drawAllSaa,
   drawClimb,
   drawDomain,
+  drawDue,
   drawFoundation,
   drawMissed,
+  drawTopic,
   drawWeighted,
+  examIdForQuestionIds,
   examLength,
   hasPick,
   isCorrectPick,
@@ -23,7 +26,14 @@ import {
   pickList,
   questionById,
 } from "@/data/engine";
-import { DOMAIN_IDS, isMultiQuestion, type DomainId, type Question } from "@/data/types";
+import {
+  DOMAIN_IDS,
+  isExamId,
+  isMultiQuestion,
+  type DomainId,
+  type ExamId,
+  type Question,
+} from "@/data/types";
 
 const MAX_SESSIONS = 20;
 export const MAX_PROGRESS_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -31,18 +41,22 @@ const VALID_MODES = new Set<Mode>([
   "climb",
   "foundation",
   "domain",
+  "topic",
   "mini",
   "full",
   "all-saa",
   "review",
   "missed",
+  "due",
 ]);
 const VALID_DOMAINS = new Set<string>(DOMAIN_IDS);
 
 export type SessionResult = {
   id: string;
+  examId?: ExamId;
   mode: Mode;
   domain?: DomainId;
+  topic?: string;
   at: number;
   correct: number;
   total: number;
@@ -54,13 +68,24 @@ export type SessionResult = {
   picks: Record<string, ChoicePick | null>;
 };
 
+export function sessionExamId(session: SessionResult): ExamId {
+  return (
+    session.examId ??
+    (session.mode === "climb" ? "saa-c03" : undefined) ??
+    examIdForQuestionIds(session.questionIds) ??
+    "saa-c03"
+  );
+}
+
 export type ImportOutcome =
   { ok: true; questions: number; sessions: number } | { ok: false; error: string };
 
 export type ActiveSession = {
   id: string;
+  examId?: ExamId;
   mode: Mode;
   domain?: DomainId;
+  topic?: string;
   learn: boolean;
   questionIds: string[];
   choiceOrders?: Record<string, ChoiceOrder>;
@@ -77,6 +102,7 @@ type Streak = { count: number; lastDay: string };
 
 type StudyState = {
   hydrated: boolean;
+  selectedExam: ExamId;
   lastByQuestion: LastMap;
   notesByQuestion: Record<string, string>;
   sessions: SessionResult[];
@@ -85,11 +111,18 @@ type StudyState = {
   view: "home" | "quiz" | "results";
   resultId: string | null;
   setHydrated: () => void;
+  setExam: (examId: ExamId) => void;
   setNote: (questionId: string, note: string) => void;
   openHome: () => void;
   openResult: (id: string) => void;
   resume: () => void;
-  start: (mode: Mode, domain?: DomainId, reviewIds?: string[]) => void;
+  start: (
+    mode: Mode,
+    domain?: DomainId,
+    reviewIds?: string[],
+    examId?: ExamId,
+    topic?: string,
+  ) => void;
   pick: (choice: Choice) => void;
   reveal: () => void;
   toggleFlag: () => void;
@@ -186,16 +219,20 @@ function touchStreak(streak: Streak, now: number): Streak {
 
 function newSession(
   mode: Mode,
+  examId: ExamId,
   questionIds: string[],
   learn: boolean,
   choiceOrders: Record<string, ChoiceOrder>,
   domain?: DomainId,
+  topic?: string,
 ): ActiveSession {
   const timing = examLength(mode);
   return {
     id: `${mode}-${Date.now()}`,
+    examId,
     mode,
     domain,
+    topic,
     learn,
     questionIds,
     choiceOrders,
@@ -213,6 +250,7 @@ export const useStudy = create<StudyState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      selectedExam: "saa-c03",
       lastByQuestion: {},
       notesByQuestion: {},
       sessions: [],
@@ -221,6 +259,7 @@ export const useStudy = create<StudyState>()(
       view: "home",
       resultId: null,
       setHydrated: () => set({ hydrated: true }),
+      setExam: (selectedExam) => set({ selectedExam }),
       setNote: (questionId, note) => {
         if (!questionById(questionId)) return;
         const nextNotes = { ...get().notesByQuestion };
@@ -234,35 +273,52 @@ export const useStudy = create<StudyState>()(
         const active = get().active;
         if (active && !active.submitted) set({ view: "quiz" });
       },
-      start: (mode, domain, reviewIds) => {
+      start: (mode, domain, reviewIds, requestedExamId, topic) => {
         const seed = Date.now() % 2147483647;
         const rng = mulberry32(seed || 1);
+        const examId =
+          mode === "foundation"
+            ? "clf-c02"
+            : (requestedExamId ??
+              (mode === "review" ? examIdForQuestionIds(reviewIds ?? []) : undefined) ??
+              get().selectedExam);
         let ids: string[] = [];
         let learn = true;
-        if (mode === "climb") ids = drawClimb(get().lastByQuestion, rng);
-        if (mode === "foundation") ids = drawFoundation(rng);
-        if (mode === "domain" && domain) ids = drawDomain(domain, rng);
-        if (mode === "mini") {
+        if (mode === "climb" && examId === "saa-c03") ids = drawClimb(get().lastByQuestion, rng);
+        if (mode === "foundation" && examId === "clf-c02") {
+          ids = drawFoundation(get().lastByQuestion, rng);
+        }
+        if (mode === "domain" && domain)
+          ids = drawDomain(domain, get().lastByQuestion, rng, examId);
+        if (mode === "topic" && topic) {
+          ids = drawTopic(topic, get().lastByQuestion, rng, examId, Date.now(), domain);
+        }
+        if (mode === "mini" && examId === "saa-c03") {
           ids = drawWeighted(20, rng);
           learn = false;
         }
-        if (mode === "full") {
+        if (mode === "full" && examId === "saa-c03") {
           ids = drawWeighted(65, rng);
           learn = false;
         }
-        if (mode === "all-saa") ids = drawAllSaa(rng);
+        if (mode === "all-saa" && examId === "saa-c03") ids = drawAllSaa(rng);
         if (mode === "review") {
           ids = (reviewIds ?? []).filter((id) => questionById(id));
           learn = true;
         }
         if (mode === "missed") {
-          ids = drawMissed(get().lastByQuestion, rng);
+          ids = drawMissed(get().lastByQuestion, rng, examId);
+          learn = true;
+        }
+        if (mode === "due") {
+          ids = drawDue(get().lastByQuestion, rng, examId);
           learn = true;
         }
         ids = ids.filter((id) => questionById(id));
         if (ids.length === 0) return;
         set({
-          active: newSession(mode, ids, learn, buildChoiceOrders(ids, rng), domain),
+          selectedExam: examId,
+          active: newSession(mode, examId, ids, learn, buildChoiceOrders(ids, rng), domain, topic),
           view: "quiz",
         });
       },
@@ -368,8 +424,10 @@ export const useStudy = create<StudyState>()(
         const elapsed = now - active.startedAt;
         const result: SessionResult = {
           id: active.id,
+          examId: active.examId ?? examIdForQuestionIds(active.questionIds) ?? "saa-c03",
           mode: active.mode,
           domain: active.domain,
+          topic: active.topic,
           at: now,
           correct,
           total: active.questionIds.length,
@@ -394,8 +452,9 @@ export const useStudy = create<StudyState>()(
         return JSON.stringify(
           {
             app: "meridian-saa-c03",
-            version: 1,
+            version: 2,
             exportedAt: Date.now(),
+            selectedExam: state.selectedExam,
             lastByQuestion: state.lastByQuestion,
             notesByQuestion: state.notesByQuestion,
             sessions: state.sessions,
@@ -418,11 +477,15 @@ export const useStudy = create<StudyState>()(
         if (!isRecord(parsed)) {
           return { ok: false, error: "Invalid progress file format." };
         }
-        if (parsed.app !== "meridian-saa-c03" || parsed.version !== 1) {
-          return { ok: false, error: "This file is not a supported Meridian progress export." };
+        if (parsed.app !== "meridian-saa-c03" || (parsed.version !== 1 && parsed.version !== 2)) {
+          return {
+            ok: false,
+            error: "This file is not a supported AWS Exam Prep progress export.",
+          };
         }
 
         const { lastByQuestion, notesByQuestion, sessions, streak, exportedAt } = parsed;
+        const selectedExam = parsed.selectedExam ?? "saa-c03";
         if (
           !isRecord(lastByQuestion) ||
           !isRecord(notesByQuestion) ||
@@ -430,7 +493,8 @@ export const useStudy = create<StudyState>()(
           !isRecord(streak) ||
           typeof exportedAt !== "number" ||
           !Number.isFinite(exportedAt) ||
-          exportedAt < 0
+          exportedAt < 0 ||
+          !isExamId(selectedExam)
         ) {
           return { ok: false, error: "Progress export data is incomplete or malformed." };
         }
@@ -508,6 +572,9 @@ export const useStudy = create<StudyState>()(
             s.id.length > 128 ||
             typeof s.mode !== "string" ||
             !VALID_MODES.has(s.mode as Mode) ||
+            (s.examId !== undefined && !isExamId(s.examId)) ||
+            (s.topic !== undefined &&
+              (typeof s.topic !== "string" || !s.topic.trim() || s.topic.length > 200)) ||
             typeof s.at !== "number" ||
             !Number.isFinite(s.at) ||
             s.at < 0 ||
@@ -537,6 +604,17 @@ export const useStudy = create<StudyState>()(
             return { ok: false, error: "A saved session references invalid questions." };
           }
           const validIds = new Set(questionIds as string[]);
+          if (
+            s.mode === "topic" &&
+            (typeof s.topic !== "string" ||
+              (questionIds as string[]).some(
+                (id) =>
+                  questionById(id)?.topic !== s.topic ||
+                  (s.domain !== undefined && questionById(id)?.domain !== s.domain),
+              ))
+          ) {
+            return { ok: false, error: "A saved topic drill contains unrelated questions." };
+          }
           const normalizeIdList = (value: unknown): string[] | null => {
             if (!Array.isArray(value)) return null;
             if (value.some((id) => typeof id !== "string" || !validIds.has(id))) return null;
@@ -585,8 +663,14 @@ export const useStudy = create<StudyState>()(
           }
           nextSessions.push({
             id: s.id,
+            examId:
+              (isExamId(s.examId) ? s.examId : undefined) ??
+              (s.mode === "climb"
+                ? "saa-c03"
+                : (examIdForQuestionIds(questionIds as string[]) ?? "saa-c03")),
             mode: s.mode as Mode,
             domain,
+            topic: typeof s.topic === "string" ? s.topic : undefined,
             at: s.at,
             correct: s.correct as number,
             total: s.total as number,
@@ -611,6 +695,7 @@ export const useStudy = create<StudyState>()(
         const nextStreak = { count: streak.count as number, lastDay: streak.lastDay };
 
         set({
+          selectedExam,
           lastByQuestion: nextLast,
           notesByQuestion: nextNotes,
           sessions: nextSessions.slice(0, MAX_SESSIONS),
@@ -627,6 +712,7 @@ export const useStudy = create<StudyState>()(
       },
       resetProgress: () =>
         set({
+          selectedExam: "saa-c03",
           lastByQuestion: {},
           notesByQuestion: {},
           sessions: [],
@@ -642,6 +728,7 @@ export const useStudy = create<StudyState>()(
       skipHydration: true,
       storage: createJSONStorage(() => storage),
       partialize: (state) => ({
+        selectedExam: state.selectedExam,
         lastByQuestion: state.lastByQuestion,
         notesByQuestion: state.notesByQuestion,
         sessions: state.sessions,
@@ -650,10 +737,20 @@ export const useStudy = create<StudyState>()(
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        if (!isExamId(state.selectedExam)) state.selectedExam = "saa-c03";
         if (state.active) {
           const ids = state.active.questionIds.filter((id) => questionById(id));
           if (ids.length === 0 || state.active.submitted) state.active = null;
-          else state.active = { ...state.active, questionIds: ids };
+          else
+            state.active = {
+              ...state.active,
+              examId:
+                state.active.examId ??
+                (state.active.mode === "climb"
+                  ? "saa-c03"
+                  : (examIdForQuestionIds(ids) ?? "saa-c03")),
+              questionIds: ids,
+            };
         }
         state.setHydrated();
       },

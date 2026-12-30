@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const resilienceQuestions: Question[] = [
   {
     id: "r01",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -26,6 +27,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r02",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -49,6 +51,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r03",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -72,6 +75,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r04",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -95,6 +99,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r05",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -118,6 +123,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r06",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "cost",
@@ -141,6 +147,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r07",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -164,6 +171,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r08",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -187,6 +195,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r09",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
@@ -210,6 +219,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r10",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
@@ -233,6 +243,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r11",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "performant",
@@ -256,6 +267,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r12",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
@@ -279,6 +291,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r13",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -302,6 +315,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r14",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
@@ -325,6 +339,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r15",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "performant",
@@ -348,6 +363,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r16",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -371,6 +387,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r17",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -394,6 +411,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r18",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -417,6 +435,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r19",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "performant",
@@ -440,6 +459,7 @@ export const resilienceQuestions: Question[] = [
   },
   {
     id: "r20",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -464,6 +484,7 @@ export const resilienceQuestions: Question[] = [
   {
     id: "r21",
     kind: "multi",
+    examId: "saa-c03",
     level: "associate",
     domain: "resilience",
     pillar: "resilient",
@@ -490,6 +511,7 @@ export const resilienceQuestions: Question[] = [
   {
     id: "r22",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",
@@ -516,6 +538,7 @@ export const resilienceQuestions: Question[] = [
   {
     id: "r23",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "resilience",
     pillar: "resilient",

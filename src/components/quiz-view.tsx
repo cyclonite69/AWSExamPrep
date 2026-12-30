@@ -78,6 +78,16 @@ export function QuizView() {
   }, [active?.id, active?.limitMs, active?.startedAt, submit]);
 
   useEffect(() => {
+    if (!active?.limitMs) return;
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [active?.id, active?.limitMs]);
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
@@ -216,7 +226,9 @@ export function QuizView() {
           <p className="text-sm tabular-nums text-muted">
             {active.cursor + 1} / {active.questionIds.length}
             <span className="px-2 text-line">/</span>
-            {active.domain ? domainMeta(active.domain).name : modeLabel(active.mode)}
+            {active.domain && active.mode !== "topic"
+              ? domainMeta(active.domain).name
+              : modeLabel(active.mode, active.domain, active.examId ?? "saa-c03", active.topic)}
           </p>
           {remaining != null && (
             <p

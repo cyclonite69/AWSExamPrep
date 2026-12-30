@@ -1,5 +1,9 @@
 export const DOMAIN_IDS = [
   "foundations",
+  "clf-concepts",
+  "clf-security",
+  "clf-services",
+  "clf-billing",
   "compute",
   "network",
   "security",
@@ -10,6 +14,10 @@ export const DOMAIN_IDS = [
 
 export type DomainId = (typeof DOMAIN_IDS)[number];
 
+export const EXAM_IDS = ["clf-c02", "saa-c03"] as const;
+
+export type ExamId = (typeof EXAM_IDS)[number];
+
 export type Level = "foundation" | "associate" | "exam";
 
 /** Official SAA-C03 content domains, used to weight timed exams. */
@@ -17,9 +25,11 @@ export type Pillar = "secure" | "resilient" | "performant" | "cost";
 
 type QuestionBase = {
   id: string;
+  examId: ExamId;
   level: Level;
   domain: DomainId;
-  pillar: Pillar;
+  /** SAA-C03 pillar; CLF-C02 questions are tracked by their official content domain. */
+  pillar?: Pillar;
   topic: string;
   stem: string;
   explain: string;
@@ -63,16 +73,53 @@ export type DomainMeta = {
   exam: string;
   blurb: string;
   saa: boolean;
+  weight?: number;
 };
 
 export const DOMAINS: DomainMeta[] = [
   {
     id: "foundations",
-    name: "Cloud foundations",
+    name: "Cloud foundations (Climb)",
     short: "Foundations",
     exam: "CLF-C02",
-    blurb: "Shared responsibility, Regions, pricing, and the Well-Architected frame.",
+    blurb: "The Cloud Practitioner question pool used to open the SAA Climb path.",
     saa: false,
+  },
+  {
+    id: "clf-concepts",
+    name: "Cloud Concepts",
+    short: "Cloud concepts",
+    exam: "CLF-C02",
+    blurb: "Cloud value, Well-Architected principles, migration, and cloud economics.",
+    saa: false,
+    weight: 0.24,
+  },
+  {
+    id: "clf-security",
+    name: "Security and Compliance",
+    short: "Security & compliance",
+    exam: "CLF-C02",
+    blurb: "Shared responsibility, identity, data protection, governance, and threat detection.",
+    saa: false,
+    weight: 0.3,
+  },
+  {
+    id: "clf-services",
+    name: "Cloud Technology and Services",
+    short: "Cloud services",
+    exam: "CLF-C02",
+    blurb: "Recognize core AWS compute, storage, networking, database, and management services.",
+    saa: false,
+    weight: 0.34,
+  },
+  {
+    id: "clf-billing",
+    name: "Billing, Pricing, and Support",
+    short: "Billing & support",
+    exam: "CLF-C02",
+    blurb: "Understand AWS pricing tools, cost management, support plans, and billing choices.",
+    saa: false,
+    weight: 0.12,
   },
   {
     id: "compute",
@@ -123,6 +170,49 @@ export const DOMAINS: DomainMeta[] = [
     saa: true,
   },
 ];
+
+export type ExamModuleMeta = {
+  id: ExamId;
+  code: string;
+  name: string;
+  description: string;
+  domainIds: DomainId[];
+  timedExams: boolean;
+  modes: string[];
+};
+
+export const EXAM_MODULES: ExamModuleMeta[] = [
+  {
+    id: "clf-c02",
+    code: "CLF-C02",
+    name: "Cloud Practitioner",
+    description:
+      "Start with cloud concepts, AWS services, security, pricing, and support fundamentals.",
+    domainIds: ["clf-concepts", "clf-security", "clf-services", "clf-billing"],
+    timedExams: false,
+    modes: ["practice", "domain", "due", "missed", "review"],
+  },
+  {
+    id: "saa-c03",
+    code: "SAA-C03",
+    name: "Solutions Architect – Associate",
+    description:
+      "Practice secure, resilient, high-performing, and cost-optimized architecture decisions.",
+    domainIds: ["compute", "network", "security", "data", "resilience", "cost"],
+    timedExams: true,
+    modes: ["climb", "domain", "mini", "full", "all-saa", "due", "missed", "review"],
+  },
+];
+
+export function examModule(id: ExamId): ExamModuleMeta {
+  const found = EXAM_MODULES.find((module) => module.id === id);
+  if (!found) throw new Error(`Unknown exam module ${id}`);
+  return found;
+}
+
+export function isExamId(value: unknown): value is ExamId {
+  return typeof value === "string" && EXAM_IDS.includes(value as ExamId);
+}
 
 export const PILLARS: { id: Pillar; name: string; weight: number }[] = [
   { id: "secure", name: "Secure architectures", weight: 0.3 },

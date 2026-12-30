@@ -3,6 +3,22 @@ import type { DomainId, Question, QuestionReference } from "./types";
 const guide = (title: string, url: string): QuestionReference => ({ title, url });
 
 const references = {
+  clfConcepts: guide(
+    "CLF-C02 Cloud Concepts",
+    "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html",
+  ),
+  clfSecurity: guide(
+    "CLF-C02 Security and Compliance",
+    "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain2.html",
+  ),
+  clfServices: guide(
+    "CLF-C02 Cloud Technology and Services",
+    "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html",
+  ),
+  clfBilling: guide(
+    "CLF-C02 Billing, Pricing, and Support",
+    "https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain4.html",
+  ),
   s3: guide(
     "Amazon S3 User Guide",
     "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html",
@@ -297,8 +313,15 @@ function serviceReference(topic: string, domain: DomainId): QuestionReference {
 }
 
 export function referencesForQuestion(question: Question): QuestionReference[] {
-  const specific =
-    question.domain === "foundations"
+  const clfDomainReference = {
+    "clf-concepts": references.clfConcepts,
+    "clf-security": references.clfSecurity,
+    "clf-services": references.clfServices,
+    "clf-billing": references.clfBilling,
+  }[question.domain as "clf-concepts" | "clf-security" | "clf-services" | "clf-billing"];
+  const specific = clfDomainReference
+    ? [clfDomainReference]
+    : question.domain === "foundations"
       ? [foundationReference(question.topic)]
       : [serviceReference(question.topic, question.domain)];
   if (/rds vs dynamodb/i.test(question.topic)) {
