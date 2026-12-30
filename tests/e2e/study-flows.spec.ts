@@ -24,7 +24,7 @@ test("exam module selection scopes practice to Security Specialty questions", as
   await expect(page.locator("header").getByText("SCS-C02", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start with 10 questions" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Mini exam", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Timed practice", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Start with 10 questions" }).click();
@@ -36,10 +36,10 @@ test("topic search starts a focused practice set", async ({ page }) => {
   await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
   await page.getByRole("searchbox", { name: "Search domains and topics" }).fill("AWS Lambda");
   await page.getByRole("button", { name: "Practice AWS Lambda" }).click();
-  await expect(page.getByText("1 / 2")).toBeVisible();
+  await expect(page.getByText("1 / 3")).toBeVisible();
   await expect(page.getByText("Topic · AWS Lambda")).toBeVisible();
-  await page.getByRole("button", { name: /^Question 2/ }).click();
-  await expect(page.getByText("2 / 2")).toBeVisible();
+  await page.getByRole("button", { name: /^Question 3/ }).click();
+  await expect(page.getByText("3 / 3")).toBeVisible();
 });
 
 test("domain drills and due review start short sets", async ({ page }) => {
@@ -94,7 +94,9 @@ test("keyboard shortcuts reveal and move through a learning session", async ({ p
   await expect(
     page
       .locator('section[aria-live="polite"]')
-      .getByText(/That is the best fit|A different (option|combination) fits better/),
+      .getByText(
+        /That is the best fit|Those are the right choices|A different (option|combination) fits better/,
+      ),
   ).toBeVisible();
 
   await page.keyboard.press("ArrowRight");
@@ -440,18 +442,42 @@ test("domain score trends stay split by domain", async ({ page }) => {
 test("Cloud Practitioner timed practice starts a 20-question clock", async ({ page }) => {
   await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
   await page.getByRole("button", { name: "Timed practice", exact: true }).click();
-  await expect(page.getByText(/not a full official mock/)).toBeVisible();
+  await expect(page.getByText(/not a full mock/)).toBeVisible();
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page.getByText("1 / 20")).toBeVisible();
   await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
 });
 
-test("Security Specialty timed practice is not a full official mock", async ({ page }) => {
+test("Security Specialty timed practice is not a full mock", async ({ page }) => {
   await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
   await page.getByRole("button", { name: "Timed practice", exact: true }).click();
-  await expect(page.getByText(/not a full official mock/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toHaveCount(0);
+  await expect(page.getByText(/not a full mock/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page.getByText("1 / 20")).toBeVisible();
+  await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
+});
+
+test("Cloud Practitioner full mock starts a 65-question clock", async ({ page }) => {
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await page.getByRole("button", { name: "Full mock", exact: true }).click();
+  await expect(
+    page.getByText(/65 questions drawn from the 153-question CLF-C02 bank/),
+  ).toBeVisible();
+  await expect(page.getByText(/90 minutes/)).toBeVisible();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page.getByText("1 / 65")).toBeVisible();
+  await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
+});
+
+test("Security Specialty full mock starts a 65-question clock", async ({ page }) => {
+  await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
+  await page.getByRole("button", { name: "Full mock", exact: true }).click();
+  await expect(
+    page.getByText(/65 questions drawn from the 115-question SCS-C02 bank/),
+  ).toBeVisible();
+  await expect(page.getByText(/170 minutes/)).toBeVisible();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page.getByText("1 / 65")).toBeVisible();
   await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
 });

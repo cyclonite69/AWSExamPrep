@@ -33,14 +33,14 @@ const CLF_STEPS = [
   "Cloud concepts and shared responsibility",
   "Core AWS services and global infrastructure",
   "Security, pricing, billing, and support",
-  "Practice the question bank and review explanations",
+  "Timed practice, then a 65-question mock drawn from the CLF-C02 bank",
 ];
 
 const SCS_STEPS = [
   "Threat detection, incident response, and security logging",
   "VPC boundaries, Network Firewall, WAF, Shield, and compute hardening",
   "IAM policy logic, federation, KMS, CloudHSM, and data protection",
-  "Organizations, SCPs, Control Tower, Config, and compliance governance",
+  "Timed practice, then a 65-question mock drawn from the SCS-C02 bank",
 ];
 
 const STUDY_VIDEOS = [
@@ -168,8 +168,8 @@ export function HomeView() {
   const heroBody = isSaa
     ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
     : isScs
-      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. Timed practice is available; this module does not offer a full official SCS-C02 mock."
-      : "Practice AWS cloud concepts and core services with explanations for every answer. Timed practice is available; this module does not offer a full official CLF-C02 mock.";
+      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. Timed practice and a 65-question study mock are available."
+      : "Practice AWS cloud concepts and core services with explanations for every answer. Timed practice and a 65-question study mock are available.";
   const focus = isSaa ? climbFocus(lastByQuestion) : null;
   const ready = readiness(lastByQuestion, selectedExam);
   const answered = examQuestions.filter((question) => lastByQuestion[question.id]).length;
@@ -273,9 +273,7 @@ export function HomeView() {
                   </span>
                   <span className="mt-2 block text-xs text-brass">
                     {count} questions ·{" "}
-                    {item.timedExams
-                      ? "timed mocks available"
-                      : "practice bank · timed practice, no official mock"}
+                    {item.timedExams ? "timed mocks available" : "practice bank"}
                   </span>
                 </button>
               );
@@ -358,14 +356,24 @@ export function HomeView() {
                 {PRACTICE_COUNT} questions at a time, with missed and unseen items first.
                 {dueCount > 0 ? ` ${dueCount} due for review.` : ""}
               </p>
-              <button
-                type="button"
-                className="tap tap-ghost w-full"
-                onClick={() => setArmed(armed === "timed" ? null : "timed")}
-                aria-expanded={armed === "timed"}
-              >
-                Timed practice
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  className="tap tap-ghost"
+                  onClick={() => setArmed(armed === "timed" ? null : "timed")}
+                  aria-expanded={armed === "timed"}
+                >
+                  Timed practice
+                </button>
+                <button
+                  type="button"
+                  className="tap tap-ghost"
+                  onClick={() => setArmed(armed === "full" ? null : "full")}
+                  aria-expanded={armed === "full"}
+                >
+                  Full mock
+                </button>
+              </div>
             </>
           )}
           {hold && (
@@ -398,10 +406,14 @@ export function HomeView() {
                 {armed === "mini"
                   ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
                   : armed === "full"
-                    ? `65 questions drawn from the ${saaCount}-question SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave.`
+                    ? isSaa
+                      ? `65 questions drawn from the ${saaCount}-question SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave.`
+                      : isScs
+                        ? `65 questions drawn from the ${examQuestions.length}-question SCS-C02 bank, weighted to the official domains. 170 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam.`
+                        : `65 questions drawn from the ${examQuestions.length}-question CLF-C02 bank, weighted to the official domains. 90 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam.`
                     : isScs
-                      ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave."
-                      : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave."}
+                      ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave."
+                      : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button

@@ -15,6 +15,7 @@ import {
   drawExamPractice,
   drawFoundation,
   drawMissed,
+  drawDomainWeighted,
   drawTimed,
   drawTopic,
   drawWeighted,
@@ -552,10 +553,7 @@ function sanitizeActiveSession(value: unknown): ActiveSession | null {
   const examId =
     (isExamId(value.examId) ? value.examId : undefined) ??
     (mode === "climb" ? "saa-c03" : (examIdForQuestionIds(questionIds) ?? "saa-c03"));
-  if (
-    (mode === "mini" || mode === "full" || mode === "all-saa" || mode === "climb") &&
-    examId !== "saa-c03"
-  ) {
+  if ((mode === "mini" || mode === "all-saa" || mode === "climb") && examId !== "saa-c03") {
     return null;
   }
   if (mode === "timed" && examId !== "clf-c02" && examId !== "scs-c02") return null;
@@ -717,6 +715,10 @@ export const useStudy = create<StudyState>()(
         }
         if (mode === "full" && examId === "saa-c03") {
           ids = drawWeighted(65, rng);
+          learn = false;
+        }
+        if (mode === "full" && (examId === "clf-c02" || examId === "scs-c02")) {
+          ids = drawDomainWeighted(examId, 65, rng);
           learn = false;
         }
         if (mode === "timed" && (examId === "clf-c02" || examId === "scs-c02")) {

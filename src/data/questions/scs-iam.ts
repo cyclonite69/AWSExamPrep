@@ -411,4 +411,27 @@ export const scsIamQuestions: Question[] = [
       "NAT gateway traffic does not set `aws:SourceVpce` to a VPC endpoint ID.",
     ],
   },
+  {
+    id: "scsa19",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-iam",
+    topic: "Root user protection",
+    stem: "A newly created standalone AWS account still has root user access keys that a contractor created during setup. Daily administration already uses IAM Identity Center. What should the security team do with those root access keys?",
+    choices: [
+      "Delete the root user access keys and keep using federated identities for daily work.",
+      "Copy the keys into every application server so deployments can run as root.",
+      "Share the keys with the finance team so they can download invoices.",
+      "Rotate the keys monthly and store the current secret in a public wiki.",
+    ],
+    answer: 0,
+    explain:
+      "AWS recommends that root user access keys not exist. Delete them when they are no longer needed, and use IAM Identity Center or other IAM identities for everyday administration. Sharing, embedding, or rotating standing root keys leaves the highest-privilege credential exposed.",
+    why: [
+      "Correct. Root access keys should be deleted, and daily work should use federated or IAM identities.",
+      "Embedding root keys on servers creates standing, widely copied credentials.",
+      "Invoice access should use billing permissions for IAM identities, not root keys.",
+      "A public wiki is an unsafe secret store, and root keys should not remain in use.",
+    ],
+  },
 ];

@@ -77,6 +77,15 @@ test("exam modules scope sessions and prevent SAA mocks in the Cloud Practitione
   assert.equal(clfTimed?.learn, false);
   assert.equal(clfTimed?.questionIds.length, 20);
   assert.equal(clfTimed?.limitMs, 30 * 60 * 1000);
+  store.getState().start("full");
+  const clfFull = store.getState().active;
+  assert.equal(clfFull?.examId, "clf-c02");
+  assert.equal(clfFull?.mode, "full");
+  assert.equal(clfFull?.learn, false);
+  assert.equal(clfFull?.questionIds.length, 65);
+  assert.equal(new Set(clfFull?.questionIds).size, 65);
+  assert.equal(clfFull?.limitMs, 90 * 60 * 1000);
+  assert.ok(clfFull?.questionIds.every((id) => questionById(id)?.examId === "clf-c02"));
 
   store.getState().start("foundation");
   const clfSession = store.getState().active;
@@ -292,8 +301,6 @@ test("SCS-C02 rejects SAA mocks, offers timed practice, and round-trips progress
   assert.equal(store.getState().active, null);
   store.getState().start("mini");
   assert.equal(store.getState().active, null);
-  store.getState().start("full");
-  assert.equal(store.getState().active, null);
   store.getState().start("all-saa");
   assert.equal(store.getState().active, null);
   store.getState().start("timed");
@@ -302,6 +309,15 @@ test("SCS-C02 rejects SAA mocks, offers timed practice, and round-trips progress
   assert.equal(scsTimed?.questionIds.length, 20);
   assert.equal(scsTimed?.limitMs, 50 * 60 * 1000);
   assert.equal(scsTimed?.learn, false);
+  store.getState().start("full");
+  const scsFull = store.getState().active;
+  assert.equal(scsFull?.examId, "scs-c02");
+  assert.equal(scsFull?.mode, "full");
+  assert.equal(scsFull?.learn, false);
+  assert.equal(scsFull?.questionIds.length, 65);
+  assert.equal(new Set(scsFull?.questionIds).size, 65);
+  assert.equal(scsFull?.limitMs, 170 * 60 * 1000);
+  assert.ok(scsFull?.questionIds.every((id) => questionById(id)?.examId === "scs-c02"));
 
   store.getState().start("practice");
   const session = store.getState().active;
