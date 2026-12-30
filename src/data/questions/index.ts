@@ -1,15 +1,23 @@
-import { isMultiQuestion, type Question } from "../types";
+import { DOMAIN_IDS, examModule, isExamId, isMultiQuestion, type Question } from "../types";
 import { referencesForQuestion } from "../references";
 import { computeQuestions } from "./compute";
+import { billingSupportQuestions } from "./billing-support";
+import { cloudConceptQuestions } from "./cloud-concepts";
 import { costQuestions } from "./cost";
 import { dataQuestions } from "./data";
 import { foundationQuestions } from "./foundations";
 import { networkQuestions } from "./network";
 import { resilienceQuestions } from "./resilience";
 import { securityQuestions } from "./security";
+import { securityComplianceQuestions } from "./security-compliance";
+import { technologyServiceQuestions } from "./technology-services";
 
 const questionBank: Question[] = [
   ...foundationQuestions,
+  ...cloudConceptQuestions,
+  ...securityComplianceQuestions,
+  ...technologyServiceQuestions,
+  ...billingSupportQuestions,
   ...computeQuestions,
   ...networkQuestions,
   ...securityQuestions,
@@ -25,9 +33,20 @@ export const QUESTIONS: Question[] = questionBank.map((question) => ({
 
 export function assertBank(questions: Question[]) {
   const ids = new Set<string>();
+  const validDomains = new Set<string>(DOMAIN_IDS);
+  const saaPillars = new Set(["secure", "resilient", "performant", "cost"]);
   for (const q of questions) {
     if (ids.has(q.id)) throw new Error(`Duplicate question id ${q.id}`);
     ids.add(q.id);
+    if (!isExamId(q.examId)) throw new Error(`Question ${q.id} has an invalid exam module`);
+    if (!validDomains.has(q.domain)) throw new Error(`Question ${q.id} has an invalid domain`);
+    if (
+      !examModule(q.examId).domainIds.includes(q.domain) ||
+      (q.examId === "clf-c02" && q.level !== "foundation") ||
+      (q.examId === "saa-c03" && (q.level === "foundation" || !saaPillars.has(q.pillar ?? "")))
+    ) {
+      throw new Error(`Question ${q.id} does not match its exam module`);
+    }
     if (!q.stem.trim() || !q.explain.trim()) throw new Error(`Question ${q.id} is missing text`);
     if (!q.references?.length) throw new Error(`Question ${q.id} is missing references`);
     if (

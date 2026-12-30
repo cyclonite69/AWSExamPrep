@@ -1,6 +1,6 @@
-# Meridian — AWS Exam Prep (`AWSExamPrep`)
+# AWS Exam Prep (`AWSExamPrep`)
 
-**Meridian** is a standalone, client-side AWS certification study and practice-exam web app that guides learners from **Cloud Practitioner (CLF-C02)** foundations into **Solutions Architect – Associate (SAA-C03)** scenario questions.
+**AWS Exam Prep** is a standalone, client-side AWS certification study app organized into exam modules. The current modules are **Cloud Practitioner (CLF-C02)** and **Solutions Architect – Associate (SAA-C03)**; the latter can use Cloud Practitioner questions as the opening stage of Climb.
 
 All progress is stored in browser `localStorage` (`meridian-saa-c03`)—there is no backend database or authentication layer.
 
@@ -21,6 +21,7 @@ Run from the repository root:
 npm run dev        # Start Vite dev server on 0.0.0.0:8080 (override with: npm run dev -- --port 8082)
 npm run build      # Build production bundle (Nitro/Vercel preset)
 npm run preview    # Preview built output on 127.0.0.1:8081
+npm run serve:local # Build with Nitro's Node preset and start on port 3000
 npm test           # Node unit tests for the engine and study store
 npm run test:e2e   # Playwright browser tests (install Chromium locally first)
 npm run typecheck  # tsc --noEmit
@@ -40,21 +41,25 @@ npm run format     # prettier --write .
 
 ### UI Components (`src/components/`)
 
-- `shell.tsx` — Sticky header with brand mark (`Meridian`), home link, `SAA-C03` badge, and main container.
+- `shell.tsx` — Sticky AWS Exam Prep header, home link, selected exam-code badge, and main container.
 - `mark.tsx` — Inline SVG compass logo mark.
-- `home-view.tsx` — Study path overview, timed-exam resume/abandon controls, live countdown, stats, readiness ring, searchable domain/topic list, progress tools, and curated outbound YouTube study videos.
+- `home-view.tsx` — Exam module selector, module-scoped study actions/history/readiness, due-review launcher, topic search/drills, saved-note list, comparable same-mode score trends, timed-exam resume/abandon controls, progress tools, and SAA-specific YouTube study videos.
 - `quiz-view.tsx` — Question stem, shuffled single/multi-select controls, number and navigation shortcuts, accessible radio keyboard behavior, answer explanations with AWS references, personal notes, timed countdown/pacing hint, question map, and blank-answer confirmation.
 - `question-references.tsx` — Accessible outbound links to official AWS documentation, shown with question explanations and results.
 - `results-view.tsx` — Score vs. 72% study benchmark, official SAA-C03 pillar breakdown (for timed exams), per-topic breakdown, expandable missed questions with references, and review launcher.
 
 ### Data & Study Engine (`src/data/`)
 
-- `types.ts` — `DOMAIN_IDS`, `DOMAINS`, `PILLARS` (weights: Secure 30%, Resilient 26%, Performant 24%, Cost 20%), `PASS_BENCHMARK` (`0.72`), and `Question` union (`SingleQuestion | MultiQuestion`).
-- `engine.ts` — Seeded PRNG (`mulberry32`), per-session choice shuffling (`buildChoiceOrders`), single/multi pick helpers, weighted pillar allocation, `drawClimb`, `drawFoundation`, `drawDomain`, `drawWeighted`, `drawAllSaa`, `drawMissed`, `domainStat`, and readiness helpers.
-- `questions/index.ts` — Aggregates all question arrays, runs `assertBank()` validation for both single-choice and multi-select items, and exports `QUESTION_MAP`.
+- `types.ts` — `ExamId` (`clf-c02` / `saa-c03`), exam module registry, domains, SAA pillar weights, pass benchmark, and single/multi `Question` union. Every question declares its exam owner.
+- `engine.ts` — Seeded PRNG, choice shuffling, module-scoped question pools/progress/review selection, SAA weighted allocation, Climb, and study metrics.
+- `questions/index.ts` — Aggregates module-owned question arrays, validates exam ownership and question invariants, and exports `QUESTION_MAP`.
 - `references.ts` — Maps question topic/domain signals to official AWS learning and service documentation. Keep destinations on HTTPS `docs.aws.amazon.com` or `aws.amazon.com` hosts.
-- Question files (162 total: 18 foundation, 91 associate, 53 exam; 14 multi-select):
-  - `questions/foundations.ts` — 18 (`CLF-C02`, `foundation`)
+- Question files (234 total: 90 CLF-C02 foundation, 91 SAA associate, 53 SAA exam; 26 multi-select):
+  - `questions/foundations.ts` — 18 (`CLF-C02`, existing starter questions)
+  - `questions/cloud-concepts.ts` — 17 (`CLF-C02`, Cloud Concepts)
+  - `questions/security-compliance.ts` — 21 (`CLF-C02`, Security and Compliance)
+  - `questions/technology-services.ts` — 27 (`CLF-C02`, Cloud Technology and Services)
+  - `questions/billing-support.ts` — 7 (`CLF-C02`, Billing, Pricing, and Support)
   - `questions/compute.ts` — 25 (`associate` / `exam`, 2 multi)
   - `questions/network.ts` — 26 (`associate` / `exam`, 2 multi)
   - `questions/security.ts` — 24 (`associate` / `exam`, 2 multi)
@@ -62,11 +67,11 @@ npm run format     # prettier --write .
   - `questions/resilience.ts` — 23 (`associate` / `exam`, 3 multi)
   - `questions/cost.ts` — 22 (`associate` / `exam`, 3 multi)
 
-SAA-only pool (144 questions) pillar counts: `secure` 41, `resilient` 35, `performant` 37, `cost` 31.
+Module pools: CLF-C02 has 90 foundation practice questions across its four official domains: Cloud Concepts 22, Security and Compliance 27, Cloud Technology and Services 30, Billing/Pricing/Support 11. The pool follows the official domain weighting (24%/30%/34%/12%) and includes 12 multi-select items. SAA-C03 has 144 associate/professional scenario questions with pillar counts `secure` 41, `resilient` 35, `performant` 37, `cost` 31. CLF-C02 remains practice-only and has no timed full mock.
 
 ### State Store (`src/store/`)
 
-- `study.ts` — `useStudy` Zustand store managing question history, sessions (max 20), streak, notes, active sessions and choice orders, progress export/import, and views. Imports are size/schema/answer validated before state changes. Uses `skipHydration: true` with an SSR-safe storage wrapper.
+- `study.ts` — `useStudy` Zustand store managing the selected module, question history, module-tagged sessions (max 20), streak, notes, active sessions and choice orders, progress export/import, and views. Older saved sessions/imports remain supported. Imports are size/schema/answer validated before state changes. Uses `skipHydration: true` with an SSR-safe storage wrapper.
 
 ### Shared Helpers (`src/lib/`)
 
@@ -75,17 +80,20 @@ SAA-only pool (144 questions) pillar counts: `secure` 41, `resilient` 35, `perfo
 
 ## Study Modes & Scoring Rules
 
-- **Climb (`climb`, 10 questions, learn mode):** Stays on `foundations` until ≥ 8 foundation questions are answered with ≥ 75% accuracy. Then picks 4/3/3 questions across the 3 weakest SAA domains (missed first; prefers `exam` level once a domain has ≥ 6 seen and ≥ 80% accuracy).
-- **Foundations (`foundation`, 12 questions, learn mode):** Shuffled `foundation`-level items.
+- **Climb (`climb`, 10 questions, learn mode):** Starts with CLF-C02 warm-up sets that prioritize at least 3 answers in each official CLF domain and 75% overall accuracy before moving to SAA scenarios. Then picks 4/3/3 questions across the 3 weakest SAA domains (missed first; prefers `exam` level once a domain has ≥ 6 seen and ≥ 80% accuracy).
+- **Cloud Practitioner (`foundation`, 90 questions, learn mode):** Shuffled CLF-C02 practice bank, grouped by all four official domains. No timed mock is offered.
 - **Domain drill (`domain`, learn mode):** All questions in the chosen domain.
 - **Mini exam (`mini`, 20 questions, 40 min, timed):** Weighted by official SAA-C03 pillars; no reveals until submit.
 - **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost).
-- **All SAA (`all-saa`, all 144 SAA questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
+- **All SAA (`all-saa`, all 144 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
+- **Topic drill (`topic`, up to 10 questions, learn mode):** Search results launch only questions with the selected exact topic; recent sittings retain the topic label.
 - **Review (`review`, learn mode):** Replays `missedIds` from a completed sitting.
+- **Due (`due`, up to 10 questions, learn mode):** Starts questions whose `nextDueAt` has arrived, scoped to the selected exam.
 - **Progress transfer:** Home exports a dated JSON backup and imports validated JSON files up to 2 MB; rejected imports leave current progress intact.
 - **Study videos:** Home links to optional third-party YouTube lessons. Treat them as supplemental because service details can change; use the official AWS references for current behavior.
 - **Choice shuffling:** Every session generates a seeded permutation (`choiceOrders`) per question; `picks` and `lastByQuestion` store canonical indices (`0`–`3`).
-- **Readiness:** Each SAA domain earns `credit = accuracy * min(1, seen / 6)`; overall readiness averages `credit` across the 6 SAA domains (excluding `foundations`).
+- **Module-scoped progress:** History, missed/due counts, domain search, and readiness use the selected exam's explicit question pool. Climb remains an SAA mode and may begin with CLF questions; those answers remain owned by CLF.
+- **Readiness:** Each selected module domain earns `credit = accuracy * min(1, seen / 6)`; CLF-C02 readiness weights those credits by official domain percentages, while SAA readiness averages its domains.
 
 ## Tests
 

@@ -9,7 +9,7 @@ import {
 } from "@/data/engine";
 import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices } from "@/data/types";
 import { QuestionReferences } from "@/components/question-references";
-import { useStudy, type SessionResult } from "@/store/study";
+import { sessionExamId, useStudy, type SessionResult } from "@/store/study";
 
 export function ResultsView() {
   const resultId = useStudy((state) => state.resultId);
@@ -23,7 +23,7 @@ export function ResultsView() {
       <div>
         <p>No sitting to review yet.</p>
         <button type="button" className="tap tap-primary mt-4" onClick={openHome}>
-          Back to the path
+          Back to exam modules
         </button>
       </div>
     );
@@ -42,7 +42,7 @@ export function ResultsView() {
     <div className="grid gap-8">
       <div>
         <p className="text-sm font-medium tracking-wide text-brass">
-          {modeLabel(result.mode, result.domain)}
+          {modeLabel(result.mode, result.domain, sessionExamId(result), result.topic)}
         </p>
         <h1 className="mt-2 font-display text-5xl tabular-nums">{Math.round(score * 100)}%</h1>
         <p className="mt-2 text-lg">
@@ -61,7 +61,9 @@ export function ResultsView() {
           <button
             type="button"
             className="tap tap-primary"
-            onClick={() => start(result.mode, result.domain)}
+            onClick={() =>
+              start(result.mode, result.domain, undefined, sessionExamId(result), result.topic)
+            }
           >
             New set
           </button>
@@ -70,7 +72,7 @@ export function ResultsView() {
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, result.missedIds)}
+            onClick={() => start("review", result.domain, result.missedIds, sessionExamId(result))}
           >
             Review {result.missedIds.length} missed
           </button>
@@ -79,38 +81,39 @@ export function ResultsView() {
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, flaggedIds)}
+            onClick={() => start("review", result.domain, flaggedIds, sessionExamId(result))}
           >
             Review {flaggedIds.length} flagged
           </button>
         )}
         <button type="button" className="tap tap-ghost" onClick={openHome}>
-          Back to the path
+          Back to exam modules
         </button>
       </div>
 
-      {(result.mode === "mini" || result.mode === "full" || result.mode === "all-saa") && (
-        <section>
-          <h2 className="font-display text-2xl">
-            {result.mode === "all-saa" ? "SAA bank coverage" : "Official domains"}
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            {result.mode === "all-saa"
-              ? "Your results across the full question bank, grouped by exam domain."
-              : "Weighted the way SAA-C03 publishes them. This sitting only."}
-          </p>
-          <ul className="mt-4 grid gap-3">
-            {pillars.map((pillar) => (
-              <Bar
-                key={pillar.id}
-                label={pillar.name}
-                correct={pillar.correct}
-                total={pillar.total}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
+      {sessionExamId(result) === "saa-c03" &&
+        (result.mode === "mini" || result.mode === "full" || result.mode === "all-saa") && (
+          <section>
+            <h2 className="font-display text-2xl">
+              {result.mode === "all-saa" ? "SAA bank coverage" : "Official domains"}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {result.mode === "all-saa"
+                ? "Your results across the full question bank, grouped by exam domain."
+                : "Weighted the way SAA-C03 publishes them. This sitting only."}
+            </p>
+            <ul className="mt-4 grid gap-3">
+              {pillars.map((pillar) => (
+                <Bar
+                  key={pillar.id}
+                  label={pillar.name}
+                  correct={pillar.correct}
+                  total={pillar.total}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
 
       <section>
         <h2 className="font-display text-2xl">This sitting by topic</h2>

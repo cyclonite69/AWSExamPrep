@@ -4,14 +4,25 @@ import {
   PASS_BENCHMARK,
   PILLARS,
   answerIndices,
+  examModule,
   isMultiQuestion,
   type DomainId,
+  type ExamId,
   type Pillar,
   type Question,
 } from "./types";
 
 export type Mode =
-  "climb" | "foundation" | "domain" | "mini" | "full" | "all-saa" | "review" | "missed";
+  | "climb"
+  | "foundation"
+  | "domain"
+  | "topic"
+  | "mini"
+  | "full"
+  | "all-saa"
+  | "review"
+  | "missed"
+  | "due";
 
 export type Choice = number;
 
@@ -94,18 +105,39 @@ export function isDueForReview(record: AnswerRecord | undefined, now: number): b
   return now >= record.at + DAY_MS;
 }
 
-export function dueQuestionIds(last: LastMap, now: number): string[] {
-  return QUESTIONS.filter((q) => isDueForReview(last[q.id], now)).map((q) => q.id);
+export function questionsForExam(examId: ExamId): Question[] {
+  return QUESTIONS.filter((question) => question.examId === examId);
 }
 
-export function modeLabel(mode: Mode, domain?: DomainId): string {
+export function examIdForQuestionIds(questionIds: readonly string[]): ExamId | undefined {
+  const examIds = new Set(
+    questionIds.map((id) => questionById(id)?.examId).filter((id): id is ExamId => Boolean(id)),
+  );
+  return examIds.size === 1 ? [...examIds][0] : undefined;
+}
+
+export function dueQuestionIds(last: LastMap, now: number, examId: ExamId = "saa-c03"): string[] {
+  return questionsForExam(examId)
+    .filter((q) => isDueForReview(last[q.id], now))
+    .map((q) => q.id);
+}
+
+export function modeLabel(
+  mode: Mode,
+  domain?: DomainId,
+  examId: ExamId = "saa-c03",
+  topic?: string,
+): string {
   if (mode === "climb") return "Climb";
-  if (mode === "foundation") return "Foundations";
+  if (mode === "foundation")
+    return examId === "clf-c02" ? "Cloud Practitioner practice" : "Foundations";
   if (mode === "mini") return "Mini exam";
   if (mode === "full") return "Full mock";
   if (mode === "all-saa") return "All SAA";
+  if (mode === "topic") return topic ? `Topic · ${topic}` : "Topic drill";
   if (mode === "review") return "Review";
   if (mode === "missed") return "Missed bank";
+  if (mode === "due") return "Due review";
   if (mode === "domain" && domain) {
     return DOMAINS.find((item) => item.id === domain)?.name ?? "Domain drill";
   }
@@ -118,7 +150,7 @@ const MINI_COUNT = 20;
 const FULL_COUNT = 65;
 const MINI_MS = 40 * 60 * 1000;
 const FULL_MS = 130 * 60 * 1000;
-const CLIMB_COUNT = 10;
+export const PRACTICE_COUNT = 10;
 
 export function examLength(mode: Mode): { count: number; limitMs: number | null } {
   if (mode === "mini") return { count: MINI_COUNT, limitMs: MINI_MS };
@@ -148,7 +180,7 @@ export function shuffle<T>(items: readonly T[], rng: () => number): T[] {
 }
 
 export function saaPool(): Question[] {
-  return QUESTIONS.filter((q) => q.level !== "foundation");
+  return questionsForExam("saa-c03");
 }
 
 export function allocatePillarCounts(count: number): Record<Pillar, number> {
@@ -215,8 +247,8 @@ export type DomainStat = {
   credit: number;
 };
 
-export function domainStat(id: DomainId, last: LastMap): DomainStat {
-  const questions = QUESTIONS.filter((q) => q.domain === id);
+export function domainStat(id: DomainId, last: LastMap, examId: ExamId = "saa-c03"): DomainStat {
+  const questions = questionsForExam(examId).filter((q) => q.domain === id);
   const seen = questions.filter((q) => last[q.id]);
   const correct = seen.filter((q) => last[q.id]?.correct).length;
   const accuracy = seen.length ? correct / seen.length : 0;
@@ -224,11 +256,16 @@ export function domainStat(id: DomainId, last: LastMap): DomainStat {
   return { id, total: questions.length, seen: seen.length, correct, accuracy, credit };
 }
 
-export function readiness(last: LastMap): number | null {
-  const stats = DOMAINS.filter((d) => d.saa).map((d) => domainStat(d.id, last));
+export function readiness(last: LastMap, examId: ExamId = "saa-c03"): number | null {
+  const stats = examModule(examId).domainIds.map((id) => domainStat(id, last, examId));
   const seen = stats.reduce((sum, stat) => sum + stat.seen, 0);
   if (seen === 0) return null;
-  return stats.reduce((sum, stat) => sum + stat.credit, 0) / stats.length;
+  const domains = examModule(examId).domainIds.map((id) => DOMAINS.find((item) => item.id === id));
+  const weights = domains.map((domain) => domain?.weight ?? 1);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  return (
+    stats.reduce((sum, stat, index) => sum + stat.credit * (weights[index] ?? 1), 0) / totalWeight
+  );
 }
 
 export type ClimbFocus = {
@@ -239,17 +276,22 @@ export type ClimbFocus = {
 };
 
 export function climbFocus(last: LastMap): ClimbFocus {
-  const foundation = QUESTIONS.filter((q) => q.domain === "foundations");
+  const foundation = questionsForExam("clf-c02");
   const seen = foundation.filter((q) => last[q.id]);
   const correct = seen.filter((q) => last[q.id]?.correct).length;
   const accuracy = seen.length ? correct / seen.length : 0;
-  if (seen.length < 8 || (seen.length > 0 && accuracy < 0.75)) {
-    if (seen.length < 8) {
+  const domainCoverage = examModule("clf-c02").domainIds.map(
+    (domainId) =>
+      foundation.filter((question) => question.domain === domainId && last[question.id]).length,
+  );
+  const coveredDomains = domainCoverage.filter((count) => count >= 3).length;
+  if (coveredDomains < domainCoverage.length || accuracy < 0.75) {
+    if (coveredDomains < domainCoverage.length) {
       return {
         phase: "foundation",
         seen: seen.length,
         accuracy,
-        reason: `Cloud Practitioner foundations first — ${seen.length} of 8 to open the associate climb.`,
+        reason: `SAA warm-up: answer 3 questions in each CLF-C02 domain (${coveredDomains} of 4 covered).`,
       };
     }
     return {
@@ -274,24 +316,24 @@ export function climbFocus(last: LastMap): ClimbFocus {
 export function drawClimb(last: LastMap, rng: () => number, now = Date.now()): string[] {
   const focus = climbFocus(last);
   if (focus.phase === "foundation") {
-    const foundation = QUESTIONS.filter((q) => q.domain === "foundations");
-    const wrong = shuffle(
-      foundation.filter((q) => last[q.id] && !last[q.id]?.correct),
-      rng,
-    );
-    const unseen = shuffle(
-      foundation.filter((q) => !last[q.id]),
-      rng,
-    );
-    const due = shuffle(
-      foundation.filter((q) => last[q.id]?.correct && isDueForReview(last[q.id], now)),
-      rng,
-    );
-    const known = shuffle(
-      foundation.filter((q) => last[q.id]?.correct && !isDueForReview(last[q.id], now)),
-      rng,
-    );
-    return [...wrong, ...unseen, ...due, ...known].slice(0, CLIMB_COUNT).map((q) => q.id);
+    const foundation = questionsForExam("clf-c02");
+    const coverageSet = new Set<string>();
+    for (const domainId of examModule("clf-c02").domainIds) {
+      const seen = foundation.filter(
+        (question) => question.domain === domainId && last[question.id],
+      );
+      const needed = Math.max(0, 3 - seen.length);
+      const domainQuestions = foundation.filter((question) => question.domain === domainId);
+      for (const id of drawPractice(domainQuestions, last, rng, now, needed)) coverageSet.add(id);
+    }
+    const selected = shuffle([...coverageSet], rng).slice(0, PRACTICE_COUNT);
+    if (selected.length >= PRACTICE_COUNT) return selected;
+    const alreadySelected = new Set(selected);
+    const remaining = foundation.filter((question) => !alreadySelected.has(question.id));
+    return [
+      ...selected,
+      ...drawPractice(remaining, last, rng, now, PRACTICE_COUNT - selected.length),
+    ];
   }
   const ranked = DOMAINS.filter((d) => d.saa)
     .map((d) => ({ id: d.id, stat: domainStat(d.id, last) }))
@@ -299,7 +341,7 @@ export function drawClimb(last: LastMap, rng: () => number, now = Date.now()): s
   const counts = [4, 3, 3];
   const chosen: Question[] = [];
   ranked.slice(0, 3).forEach((row, index) => {
-    const questions = QUESTIONS.filter((q) => q.domain === row.id);
+    const questions = questionsForExam("saa-c03").filter((q) => q.domain === row.id);
     const preferExam = row.stat.accuracy >= 0.8 && row.stat.seen >= 6;
     const wrong = shuffle(
       questions.filter((q) => last[q.id] && !last[q.id]?.correct),
@@ -331,30 +373,91 @@ export function drawClimb(last: LastMap, rng: () => number, now = Date.now()): s
     chosen.push(...take);
   });
   return shuffle(chosen, rng)
-    .slice(0, CLIMB_COUNT)
+    .slice(0, PRACTICE_COUNT)
     .map((q) => q.id);
 }
 
-export function drawDomain(id: DomainId, rng: () => number): string[] {
-  return shuffle(
-    QUESTIONS.filter((q) => q.domain === id),
+/** Missed, then unseen, then due, then known. */
+export function drawPractice(
+  questions: readonly Question[],
+  last: LastMap,
+  rng: () => number,
+  now = Date.now(),
+  count = PRACTICE_COUNT,
+): string[] {
+  const wrong = shuffle(
+    questions.filter((q) => last[q.id] && !last[q.id]?.correct),
     rng,
-  ).map((q) => q.id);
-}
-
-export function drawFoundation(rng: () => number): string[] {
-  return shuffle(
-    QUESTIONS.filter((q) => q.level === "foundation"),
+  );
+  const unseen = shuffle(
+    questions.filter((q) => !last[q.id]),
     rng,
-  ).map((q) => q.id);
+  );
+  const due = shuffle(
+    questions.filter((q) => last[q.id]?.correct && isDueForReview(last[q.id], now)),
+    rng,
+  );
+  const known = shuffle(
+    questions.filter((q) => last[q.id]?.correct && !isDueForReview(last[q.id], now)),
+    rng,
+  );
+  return [...wrong, ...unseen, ...due, ...known].slice(0, count).map((q) => q.id);
 }
 
-export function missedQuestionIds(last: LastMap): string[] {
-  return QUESTIONS.filter((q) => last[q.id] && !last[q.id]?.correct).map((q) => q.id);
+export function drawDomain(
+  id: DomainId,
+  last: LastMap,
+  rng: () => number,
+  examId: ExamId = "saa-c03",
+  now = Date.now(),
+): string[] {
+  return drawPractice(
+    questionsForExam(examId).filter((q) => q.domain === id),
+    last,
+    rng,
+    now,
+  );
 }
 
-export function drawMissed(last: LastMap, rng: () => number): string[] {
-  return shuffle(missedQuestionIds(last), rng);
+export function drawTopic(
+  topic: string,
+  last: LastMap,
+  rng: () => number,
+  examId: ExamId,
+  now = Date.now(),
+  domain?: DomainId,
+): string[] {
+  return drawPractice(
+    questionsForExam(examId).filter(
+      (question) => question.topic === topic && (!domain || question.domain === domain),
+    ),
+    last,
+    rng,
+    now,
+  );
+}
+
+export function drawFoundation(last: LastMap, rng: () => number, now = Date.now()): string[] {
+  return drawPractice(questionsForExam("clf-c02"), last, rng, now);
+}
+
+export function drawDue(
+  last: LastMap,
+  rng: () => number,
+  examId: ExamId = "saa-c03",
+  now = Date.now(),
+): string[] {
+  return shuffle(dueQuestionIds(last, now, examId), rng).slice(0, PRACTICE_COUNT);
+}
+
+export function missedQuestionIds(last: LastMap, examId: ExamId = "saa-c03"): string[] {
+  return questionsForExam(examId)
+    .filter((q) => last[q.id] && !last[q.id]?.correct)
+    .map((q) => q.id);
+}
+
+export function drawMissed(last: LastMap, rng: () => number, examId: ExamId = "saa-c03"): string[] {
+  return shuffle(missedQuestionIds(last, examId), rng);
 }
 
 export function questionById(id: string): Question | undefined {

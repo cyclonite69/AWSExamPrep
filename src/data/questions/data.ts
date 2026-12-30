@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const dataQuestions: Question[] = [
   {
     id: "d01",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "resilient",
@@ -26,6 +27,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d02",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -49,6 +51,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d03",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "resilient",
@@ -72,6 +75,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d04",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -95,6 +99,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d05",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -118,6 +123,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d06",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "resilient",
@@ -141,6 +147,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d07",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -164,6 +171,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d08",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "secure",
@@ -187,6 +195,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d09",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",
@@ -210,6 +219,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d10",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "resilient",
@@ -233,6 +243,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d11",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",
@@ -256,6 +267,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d12",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",
@@ -279,6 +291,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d13",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -302,6 +315,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d14",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "cost",
@@ -325,6 +339,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d15",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",
@@ -348,6 +363,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d16",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "cost",
@@ -371,6 +387,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d17",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -394,6 +411,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d18",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "cost",
@@ -417,6 +435,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d19",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -440,6 +459,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d20",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "resilient",
@@ -463,6 +483,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d21",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -486,6 +507,7 @@ export const dataQuestions: Question[] = [
   },
   {
     id: "d22",
+    examId: "saa-c03",
     level: "associate",
     domain: "data",
     pillar: "performant",
@@ -510,6 +532,7 @@ export const dataQuestions: Question[] = [
   {
     id: "d23",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",
@@ -536,6 +559,7 @@ export const dataQuestions: Question[] = [
   {
     id: "d24",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "data",
     pillar: "performant",

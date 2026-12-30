@@ -1,16 +1,19 @@
-# Meridian — AWS Exam Prep
+# AWS Exam Prep
 
-Meridian is a browser-based study and practice exam app for AWS Cloud Practitioner (CLF-C02) and Solutions Architect – Associate (SAA-C03). It includes guided study, domain drills, review of missed questions, and timed practice exams.
+AWS Exam Prep is a browser-based study app organized into certification modules. Choose Cloud Practitioner (CLF-C02) for foundation practice or Solutions Architect – Associate (SAA-C03) for adaptive study, domain drills, missed-question review, and timed practice exams.
 
 ## Features
 
-- Study SAA-C03 topics by domain or use Climb for adaptive practice.
-- Review foundations, missed questions, or the full SAA question pool.
+- Study SAA-C03 topics in 10-question domain drills or use Climb for adaptive practice.
+- Practice Cloud Practitioner questions 10 at a time, review due or missed questions, or sit the full SAA question pool.
 - Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains.
 - Practice both single-answer and multi-select questions with explanations for each option.
+- Work in short 10-question practice sets, launch due reviews, and drill a searched topic directly.
 - Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
-- Track readiness and session history, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
+- Track readiness and session history, revisit saved question notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
 - Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls and timed-exam status.
+
+The Cloud Practitioner module has 90 foundation practice questions across all four CLF-C02 domains, including multi-select questions. Practice runs in sets of 10, with missed and unseen questions first. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions and the existing 20-question mini and 65-question full mock modes.
 
 ## Requirements
 
@@ -30,6 +33,14 @@ Open [http://localhost:8080](http://localhost:8080). To create and preview a pro
 npm run build
 npm run preview
 ```
+
+To build and run a standalone Node production server locally with one command, use:
+
+```bash
+npm run serve:local
+```
+
+This uses Nitro's Node server preset and listens on port 3000. The regular `npm run build` remains configured for Vercel output.
 
 ## Checks
 

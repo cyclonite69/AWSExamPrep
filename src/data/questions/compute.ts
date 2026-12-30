@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const computeQuestions: Question[] = [
   {
     id: "c01",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "cost",
@@ -26,6 +27,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c02",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "resilient",
@@ -49,6 +51,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c03",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -72,6 +75,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c04",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "cost",
@@ -95,6 +99,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c05",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "cost",
@@ -118,17 +123,13 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c06",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "resilient",
     topic: "S3 One Zone-IA",
     stem: "Which storage class is the wrong place for data that must remain available if a single Availability Zone is lost?",
-    choices: [
-      "S3 Standard",
-      "S3 Standard-IA",
-      "S3 One Zone-IA",
-      "S3 Glacier Flexible Retrieval",
-    ],
+    choices: ["S3 Standard", "S3 Standard-IA", "S3 One Zone-IA", "S3 Glacier Flexible Retrieval"],
     answer: 2,
     explain:
       "One Zone-IA stores the object in a single Availability Zone. Lose that AZ and the data is gone. Standard, Standard-IA, Intelligent-Tiering, and the Glacier classes store objects redundantly across at least three AZs. Glacier changes retrieval time, not the multi-AZ durability model. Use One Zone-IA only for data you can recreate.",
@@ -141,6 +142,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c07",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "resilient",
@@ -164,6 +166,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c08",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -187,6 +190,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c09",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "secure",
@@ -210,6 +214,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c10",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
@@ -233,6 +238,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c11",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "resilient",
@@ -256,17 +262,13 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c12",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
     topic: "EBS io2",
     stem: "A database needs a single volume with 40,000 sustained IOPS and more than the baseline durability of general-purpose SSD. The volume will be the data disk, not a shared file system across AZs. Which volume type meets the IOPS target?",
-    choices: [
-      "gp3",
-      "st1",
-      "io2",
-      "sc1",
-    ],
+    choices: ["gp3", "st1", "io2", "sc1"],
     answer: 2,
     explain:
       "gp3 tops out at 16,000 IOPS per volume. io2 (and io2 Block Express) is the provisioned-IOPS family that goes well beyond that, with higher durability. st1 and sc1 are HDDs for sequential throughput, not 40,000 random IOPS, and they cannot be boot volumes. The question does not ask for multi-AZ shared storage, so EFS is not required.",
@@ -279,6 +281,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c13",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
@@ -302,6 +305,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c14",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -325,6 +329,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c15",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -348,6 +353,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c16",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
@@ -371,6 +377,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c17",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -394,6 +401,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c18",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "secure",
@@ -417,6 +425,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c19",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "cost",
@@ -440,6 +449,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c20",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "resilient",
@@ -463,6 +473,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c21",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "performant",
@@ -486,6 +497,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c22",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "resilient",
@@ -509,6 +521,7 @@ export const computeQuestions: Question[] = [
   },
   {
     id: "c23",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
@@ -533,6 +546,7 @@ export const computeQuestions: Question[] = [
   {
     id: "c24",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "compute",
     pillar: "performant",
@@ -559,6 +573,7 @@ export const computeQuestions: Question[] = [
   {
     id: "c25",
     kind: "multi",
+    examId: "saa-c03",
     level: "associate",
     domain: "compute",
     pillar: "resilient",

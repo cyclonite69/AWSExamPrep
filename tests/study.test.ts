@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { questionById } from "../src/data/engine";
-import { isMultiQuestion } from "../src/data/types";
+import { answerIndices } from "../src/data/types";
 import { MAX_PROGRESS_IMPORT_BYTES, useStudy } from "../src/store/study";
+
+function answerCurrentCorrectly() {
+  const active = useStudy.getState().active;
+  const id = active?.questionIds[active.cursor];
+  const question = id ? questionById(id) : undefined;
+  assert.ok(question && id);
+  for (const choice of answerIndices(question)) useStudy.getState().pick(choice);
+  return id;
+}
 
 test("study store starts timed mocks, saves notes, and round-trips progress", () => {
   const store = useStudy;
@@ -26,10 +35,7 @@ test("study store starts timed mocks, saves notes, and round-trips progress", ()
   assert.equal(store.getState().notesByQuestion[questionId], "Compare the failover tradeoffs.");
 
   store.getState().start("foundation");
-  const sessionQuestionId = store.getState().active?.questionIds[0];
-  const sessionQuestion = sessionQuestionId ? questionById(sessionQuestionId) : undefined;
-  assert.ok(sessionQuestion && sessionQuestionId && !isMultiQuestion(sessionQuestion));
-  store.getState().pick(sessionQuestion.answer);
+  answerCurrentCorrectly();
   store.getState().reveal();
   store.getState().submit();
 
@@ -38,20 +44,78 @@ test("study store starts timed mocks, saves notes, and round-trips progress", ()
   const outcome = store.getState().importProgress(exported);
   assert.equal(outcome.ok, true);
   assert.equal(store.getState().sessions.length, 1);
+  assert.equal(store.getState().selectedExam, "clf-c02");
   assert.equal(store.getState().notesByQuestion[questionId], "Compare the failover tradeoffs.");
 
   store.getState().resetProgress();
   store.getState().start("foundation");
-  const active = store.getState().active;
-  const firstQuestionId = active?.questionIds[0];
-  const firstQuestion = firstQuestionId ? questionById(firstQuestionId) : undefined;
-  assert.ok(firstQuestion && firstQuestionId && !isMultiQuestion(firstQuestion));
-  store.getState().pick(firstQuestion.answer);
+  const firstQuestionId = answerCurrentCorrectly();
   store.getState().reveal();
   assert.equal(store.getState().active?.revealed[firstQuestionId], true);
   store.getState().submit();
-  assert.equal(store.getState().sessions[0]?.total, 18);
+  assert.equal(store.getState().sessions[0]?.total, 10);
   assert.equal(store.getState().view, "results");
+  store.getState().resetProgress();
+});
+
+test("exam modules scope sessions and prevent SAA mocks in the Cloud Practitioner module", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("clf-c02");
+  store.getState().start("climb");
+  assert.equal(store.getState().active, null);
+
+  store.getState().start("foundation");
+  const clfSession = store.getState().active;
+  assert.equal(clfSession?.examId, "clf-c02");
+  assert.equal(clfSession?.questionIds.length, 10);
+  assert.ok(clfSession?.questionIds.every((id) => questionById(id)?.examId === "clf-c02"));
+
+  store.getState().setExam("saa-c03");
+  store.getState().start("full");
+  const saaSession = store.getState().active;
+  assert.equal(saaSession?.examId, "saa-c03");
+  assert.equal(saaSession?.questionIds.length, 65);
+  assert.ok(saaSession?.questionIds.every((id) => questionById(id)?.examId === "saa-c03"));
+  store.getState().resetProgress();
+});
+
+test("topic drills save their topic and stay inside the selected module", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("clf-c02");
+  store.getState().start("topic", "clf-services", undefined, "clf-c02", "AWS Lambda");
+
+  const active = store.getState().active;
+  assert.equal(active?.mode, "topic");
+  assert.equal(active?.topic, "AWS Lambda");
+  assert.ok(active?.questionIds.every((id) => questionById(id)?.topic === "AWS Lambda"));
+  store.getState().submit();
+  assert.equal(store.getState().sessions[0]?.topic, "AWS Lambda");
+
+  const exported = store.getState().exportProgress();
+  store.getState().resetProgress();
+  assert.equal(store.getState().importProgress(exported).ok, true);
+  assert.equal(store.getState().sessions[0]?.topic, "AWS Lambda");
+  store.getState().resetProgress();
+});
+
+test("version 1 progress exports remain importable as SAA progress", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("saa-c03");
+  store.getState().start("full");
+  store.getState().submit();
+
+  const legacy = JSON.parse(store.getState().exportProgress()) as Record<string, unknown>;
+  legacy.version = 1;
+  delete legacy.selectedExam;
+  store.getState().resetProgress();
+
+  const outcome = store.getState().importProgress(JSON.stringify(legacy));
+  assert.equal(outcome.ok, true);
+  assert.equal(store.getState().selectedExam, "saa-c03");
+  assert.equal(store.getState().sessions[0]?.examId, "saa-c03");
   store.getState().resetProgress();
 });
 

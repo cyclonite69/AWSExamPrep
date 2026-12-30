@@ -1,0 +1,168 @@
+import type { Question } from "../types";
+
+export const billingSupportQuestions: Question[] = [
+  {
+    id: "cb01",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "AWS Pricing Calculator",
+    stem: "A startup is planning a new web application and wants an estimate of its expected AWS costs before creating resources. Which tool should it use?",
+    choices: [
+      "AWS Cost Explorer, because it forecasts costs for resources that have not been deployed",
+      "AWS Pricing Calculator, to model planned services and usage assumptions",
+      "AWS Budgets, because it creates a service-by-service architecture estimate",
+      "AWS Cost and Usage Reports, because they predict costs before the first bill",
+    ],
+    answer: 1,
+    explain:
+      "AWS Pricing Calculator estimates costs for a proposed workload from selected services, Regions, and usage assumptions. It helps compare a design before deployment; it is an estimate, not a bill or guarantee of actual spend.",
+    why: [
+      "Cost Explorer analyzes historical and forecasted spend from account usage; it is not the primary pre-deployment design estimator.",
+      "Correct. Pricing Calculator models a planned workload before resources are running.",
+      "Budgets tracks actual or forecasted account costs against thresholds; it does not build an architecture estimate.",
+      "Cost and Usage Reports provide detailed records of billed usage after it occurs, not a pre-deployment estimate.",
+    ],
+  },
+  {
+    id: "cb02",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "Savings Plans",
+    stem: "A company has steady compute usage and expects to use a mix of EC2, AWS Lambda, and Fargate over the next year. It can commit to a consistent hourly spend but wants flexibility across those services. Which option is the best fit?",
+    choices: [
+      "A Compute Savings Plan commitment",
+      "On-Demand pricing, which provides a discount when usage is steady",
+      "A Spot Instance request, which guarantees the same capacity for a year",
+      "An EC2 Instance Savings Plan, which automatically covers Lambda and Fargate too",
+    ],
+    answer: 0,
+    explain:
+      "Compute Savings Plans apply to eligible compute usage across EC2, Fargate, and Lambda, subject to plan terms. They trade a one- or three-year spend commitment for lower rates while preserving more service and Region flexibility than an EC2 Instance Savings Plan.",
+    why: [
+      "Correct. Compute Savings Plans can cover eligible EC2, Fargate, and Lambda usage against the committed hourly spend.",
+      "On-Demand has no long-term commitment, but steady usage alone does not create a commitment discount.",
+      "Spot uses spare capacity at a discount and can be interrupted; it does not guarantee capacity for a year.",
+      "EC2 Instance Savings Plans apply to eligible EC2 usage in a selected instance family and Region, not Lambda or Fargate.",
+    ],
+  },
+  {
+    id: "cb03",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "Cost allocation tags",
+    stem: "A finance team wants to break down AWS spending by the application and department that own each resource. What should the team do first so the cost data can be grouped by those values?",
+    choices: [
+      "Add consistent application and department tags to resources and activate the corresponding cost allocation tags",
+      "Create an IAM group for every department and expect the bill to group resources by group membership",
+      "Turn on CloudTrail management events and use API call counts as each application's spend",
+      "Place each application's resources in a different Availability Zone",
+    ],
+    answer: 0,
+    explain:
+      "Tags provide key-value metadata such as Application=Portal or Department=Finance. After applying them consistently, activate the relevant user-defined cost allocation tags in billing tools so tagged usage can be organized in cost views and reports. Tagging does not retroactively identify untagged resources.",
+    why: [
+      "Correct. Consistent tags and activation make those dimensions available for cost allocation reporting.",
+      "IAM groups organize permissions for users; they do not label resource usage for billing.",
+      "CloudTrail records API activity. Event counts are not a measure of resource charges.",
+      "Availability Zone placement is a resilience choice and does not identify application ownership for cost reporting.",
+    ],
+  },
+  {
+    id: "cb04",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "Cost Explorer, CUR, and Budgets",
+    stem: "A team wants an email when its monthly AWS spend is forecast to exceed a limit. It also wants to inspect spending patterns in a visual interface. Which two services or tools should it use? Select TWO.",
+    kind: "multi",
+    choices: [
+      "AWS Budgets, to set a threshold and configure notifications",
+      "AWS Cost Explorer, to view and analyze spending over time",
+      "AWS CloudTrail, to set a monthly spend threshold from API events",
+      "AWS Config, to send a cost forecast when a resource changes",
+      "AWS Artifact, to chart service charges by month",
+    ],
+    answers: [0, 1],
+    explain:
+      "AWS Budgets can track actual or forecasted cost against a configured budget and notify recipients through supported alert mechanisms. Cost Explorer provides visual analysis of historical and forecasted costs. The Cost and Usage Report is better suited to detailed usage data and downstream analysis.",
+    why: [
+      "Correct. Budgets supports threshold alerts for actual or forecasted costs.",
+      "Correct. Cost Explorer is the visual tool for analyzing costs and usage trends.",
+      "CloudTrail records account activity, not a monthly billing threshold or cost forecast.",
+      "AWS Config tracks resource configuration and compliance, not cost forecasts.",
+      "AWS Artifact provides access to compliance reports and agreements, not cost charts.",
+    ],
+  },
+  {
+    id: "cb05",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "AWS Support resources",
+    stem: "A new cloud engineer needs to find a documented answer to a common AWS service question and ask the community about a non-urgent design choice. Which pair of resources is appropriate?",
+    choices: [
+      "AWS Knowledge Center and AWS re:Post",
+      "AWS Artifact and AWS Organizations",
+      "AWS Pricing Calculator and Amazon CloudWatch",
+      "AWS Trusted Advisor and AWS Shield",
+    ],
+    answer: 0,
+    explain:
+      "AWS Knowledge Center contains answers to common support questions. AWS re:Post is a community question-and-answer site for AWS topics. These are suitable self-service resources for research and non-urgent discussion.",
+    why: [
+      "Correct. Knowledge Center provides documented answers, and re:Post supports community Q&A.",
+      "Artifact provides compliance documents; Organizations centrally manages multiple AWS accounts.",
+      "Pricing Calculator estimates planned costs, and CloudWatch monitors metrics and logs.",
+      "Trusted Advisor provides recommendations, while Shield helps protect applications against DDoS attacks.",
+    ],
+  },
+  {
+    id: "cb06",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "AWS Organizations consolidated billing",
+    stem: "A business runs development and production in separate AWS accounts. It wants one consolidated bill and a central place to apply account-level governance. Which service should it use?",
+    choices: [
+      "AWS Organizations, with the accounts grouped under an organization",
+      "AWS IAM Identity Center, because it combines account invoices",
+      "AWS Control Tower alone, because it replaces the AWS billing system",
+      "AWS Resource Access Manager, because shared resources automatically merge bills",
+    ],
+    answer: 0,
+    explain:
+      "AWS Organizations lets a company centrally manage multiple AWS accounts and supports consolidated billing through a management account. Organizational units and service control policies can help apply governance boundaries; they do not replace IAM permissions within each account.",
+    why: [
+      "Correct. Organizations groups accounts for central management and consolidated billing.",
+      "IAM Identity Center manages workforce access and sign-in; it does not consolidate invoices by itself.",
+      "Control Tower helps establish and govern a multi-account landing zone, but it does not replace Organizations billing.",
+      "Resource Access Manager shares supported resources across accounts; resource sharing does not merge account bills.",
+    ],
+  },
+  {
+    id: "cb07",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-billing",
+    topic: "AWS Support plans",
+    stem: "A company needs technical guidance for an AWS workload and expects to contact AWS Support at any time, including nights and weekends. Which statement best describes the support-plan requirement?",
+    choices: [
+      "Basic Support includes 24/7 technical case response for workload issues",
+      "A paid support plan is needed for 24/7 technical support; the team should compare plan features and response targets",
+      "AWS re:Post guarantees an AWS engineer will respond to every question within one hour",
+      "AWS Trusted Advisor automatically opens a technical support case whenever it detects a risk",
+    ],
+    answer: 1,
+    explain:
+      "Basic Support includes account and billing assistance and self-service resources, but technical support for workloads requires a paid plan. Paid plan availability, channels, and response targets vary, so the company should select based on its operational needs and the current AWS Support plan details.",
+    why: [
+      "Basic Support does not include 24/7 technical support for workload incidents.",
+      "Correct. A paid plan is required for technical support, and plan features and response targets differ.",
+      "re:Post is a community resource and does not guarantee an AWS engineer response time.",
+      "Trusted Advisor offers checks and recommendations; it does not automatically open a technical case for every finding.",
+    ],
+  },
+];

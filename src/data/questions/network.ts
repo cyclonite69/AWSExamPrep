@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const networkQuestions: Question[] = [
   {
     id: "n01",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -26,6 +27,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n02",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -49,6 +51,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n03",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -72,6 +75,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n04",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "resilient",
@@ -95,6 +99,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n05",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "cost",
@@ -118,6 +123,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n06",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -141,6 +147,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n07",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "resilient",
@@ -164,6 +171,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n08",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -187,6 +195,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n09",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "secure",
@@ -210,6 +219,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n10",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "secure",
@@ -233,6 +243,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n11",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "secure",
@@ -256,6 +267,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n12",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "performant",
@@ -279,6 +291,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n13",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "performant",
@@ -302,6 +315,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n14",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "performant",
@@ -325,6 +339,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n15",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -348,6 +363,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n16",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "resilient",
@@ -371,6 +387,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n17",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "performant",
@@ -394,6 +411,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n18",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "resilient",
@@ -417,6 +435,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n19",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -440,6 +459,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n20",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "secure",
@@ -463,6 +483,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n21",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -486,6 +507,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n22",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "secure",
@@ -509,6 +531,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n23",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "performant",
@@ -532,6 +555,7 @@ export const networkQuestions: Question[] = [
   },
   {
     id: "n24",
+    examId: "saa-c03",
     level: "associate",
     domain: "network",
     pillar: "performant",
@@ -556,6 +580,7 @@ export const networkQuestions: Question[] = [
   {
     id: "n25",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "secure",
@@ -582,6 +607,7 @@ export const networkQuestions: Question[] = [
   {
     id: "n26",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "network",
     pillar: "performant",

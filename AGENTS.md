@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is Meridian, a client-side AWS study app built with TanStack Start, React, and TypeScript. Code lives in `src/`: routes in `src/routes/`, UI in `src/components/`, question types and study logic in `src/data/`, persisted Zustand state in `src/store/`, and shared helpers in `src/lib/`. Static assets belong in `public/`. `src/routeTree.gen.ts` is generated; do not edit it by hand.
+This is AWS Exam Prep, a client-side AWS study app built with TanStack Start, React, and TypeScript. Exam module metadata and question ownership live in `src/data/`; shared UI lives in `src/components/`, persisted Zustand state in `src/store/`, routes in `src/routes/`, and shared helpers in `src/lib/`. Static assets belong in `public/`. `src/routeTree.gen.ts` is generated; do not edit it by hand.
 
 ## Build, Test, and Development Commands
 
@@ -11,6 +11,7 @@ Run commands from the repository root:
 - `npm run dev` starts the Vite development server on port 8080.
 - `npm run build` creates the production build using the Vercel Nitro preset.
 - `npm run preview` serves the built app locally on port 8081.
+- `npm run serve:local` builds a standalone Node production server and starts it on port 3000.
 - `npm test` runs Node's test runner against engine and study-store tests.
 - `npm run test:e2e` runs Playwright browser smoke tests against a local Vite server.
 - `npm run typecheck` runs strict TypeScript checking without emitting files.
@@ -21,11 +22,11 @@ Unit tests live in `tests/*.test.ts` and use Node's built-in test runner with a 
 
 ## Coding Style & Naming Conventions
 
-Use TypeScript and React function components. Follow Prettier: two-space indentation, double quotes, semicolons, trailing commas, and a 100-character print width. Use `@/*` for imports from `src/`. Use lowercase kebab-case file names (for example, `quiz-view.tsx`), PascalCase component and type names, and camelCase functions and values. Prefix intentionally unused variables or arguments with `_`. Keep browser APIs such as `localStorage` behind SSR-safe code paths.
+Use TypeScript and React function components. Follow Prettier: two-space indentation, double quotes, semicolons, trailing commas, and a 100-character print width. Use `@/*` for imports from `src/`. Use lowercase kebab-case file names (for example, `quiz-view.tsx`), PascalCase component and type names, and camelCase functions and values. Prefix intentionally unused variables or arguments with `_`. Keep browser APIs such as `localStorage` behind SSR-safe code paths. Keep study metrics and review queues scoped to the selected `ExamId`. CLF-C02 questions use its four official domain IDs and weights; only SAA-C03 questions carry Well-Architected pillar tags.
 
 ## Testing Guidelines
 
-Unit tests use Node's built-in runner and `*.test.ts` names. Browser tests use Playwright and `*.spec.ts` names. Run `npm test` and `npm run test:e2e`; the CI workflow installs Chromium for the browser suite. Also run typecheck, lint, and build. The question module validates bank invariants with `assertBank()` at load time.
+Unit tests use Node's built-in runner and `*.test.ts` names. Browser tests use Playwright and `*.spec.ts` names. Run `npm test` and `npm run test:e2e`; the CI workflow installs Chromium for the browser suite. Also run typecheck, lint, and build. The question module validates bank invariants and exam ownership with `assertBank()` at load time. Do not label a module as a full mock until its question pool and exam settings support that claim.
 
 ## Commit & Pull Request Guidelines
 

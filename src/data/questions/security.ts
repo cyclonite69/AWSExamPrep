@@ -3,6 +3,7 @@ import type { Question } from "../types";
 export const securityQuestions: Question[] = [
   {
     id: "s01",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -26,6 +27,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s02",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -49,6 +51,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s03",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -72,6 +75,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s04",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -95,6 +99,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s05",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -118,6 +123,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s06",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -141,6 +147,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s07",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -164,17 +171,13 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s08",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
     topic: "GuardDuty",
     stem: "A security team wants an alert when an instance starts resolving domains associated with cryptomining, or when CloudTrail shows an API call from an unusual location. Which service is built to produce that finding?",
-    choices: [
-      "Amazon GuardDuty",
-      "Amazon Inspector",
-      "Amazon Macie",
-      "AWS Config",
-    ],
+    choices: ["Amazon GuardDuty", "Amazon Inspector", "Amazon Macie", "AWS Config"],
     answer: 0,
     explain:
       "GuardDuty is the threat-detection service. It consumes CloudTrail, DNS logs, VPC Flow Logs, and optional data sources, and it raises findings such as cryptomining DNS and anomalous API behavior. Inspector looks for software vulnerabilities and network exposure. Macie looks for sensitive data in S3. Config evaluates whether resources match configuration rules.",
@@ -187,6 +190,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s09",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -210,6 +214,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s10",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -233,6 +238,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s11",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -256,6 +262,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s12",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -279,6 +286,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s13",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -302,17 +310,13 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s14",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
     topic: "Amazon Macie",
     stem: "A healthcare company stores millions of documents across dozens of S3 buckets and needs automated discovery and alerts if any bucket contains unencrypted or unexpected credit card numbers, SSNs, or PII. Which service is built for this?",
-    choices: [
-      "Amazon Macie",
-      "Amazon GuardDuty",
-      "Amazon Inspector",
-      "AWS Shield Advanced",
-    ],
+    choices: ["Amazon Macie", "Amazon GuardDuty", "Amazon Inspector", "AWS Shield Advanced"],
     answer: 0,
     explain:
       "Amazon Macie uses machine learning and pattern matching to automatically discover, classify, and alert on sensitive data (PII, financial data, credentials) inside Amazon S3. GuardDuty detects malicious account/network activity, Inspector scans CVEs in compute/images, and Shield protects against DDoS.",
@@ -325,6 +329,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s15",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -348,6 +353,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s16",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -371,17 +377,13 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s17",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
     topic: "Amazon Inspector",
     stem: "A security team wants continuous automated scanning of EC2 instances, ECR container images, and Lambda functions for known software CVEs and unintended network exposure. Which service provides that?",
-    choices: [
-      "Amazon Inspector",
-      "Amazon Macie",
-      "AWS WAF",
-      "AWS CloudTrail",
-    ],
+    choices: ["Amazon Inspector", "Amazon Macie", "AWS WAF", "AWS CloudTrail"],
     answer: 0,
     explain:
       "Amazon Inspector continuously assesses EC2 instances, ECR container images, and Lambda functions for known vulnerabilities (CVEs) and unintended network reachability, re-scanning automatically whenever new images push or new CVEs are published.",
@@ -394,6 +396,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s18",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -417,6 +420,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s19",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -440,6 +444,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s20",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -463,6 +468,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s21",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -486,6 +492,7 @@ export const securityQuestions: Question[] = [
   },
   {
     id: "s22",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
@@ -510,6 +517,7 @@ export const securityQuestions: Question[] = [
   {
     id: "s23",
     kind: "multi",
+    examId: "saa-c03",
     level: "associate",
     domain: "security",
     pillar: "secure",
@@ -536,6 +544,7 @@ export const securityQuestions: Question[] = [
   {
     id: "s24",
     kind: "multi",
+    examId: "saa-c03",
     level: "exam",
     domain: "security",
     pillar: "secure",
