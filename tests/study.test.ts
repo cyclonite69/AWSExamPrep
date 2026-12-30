@@ -31,8 +31,8 @@ test("study store starts timed mocks, saves notes, and round-trips progress", ()
 
   store.getState().start("all-saa");
   const allSaa = store.getState().active;
-  assert.equal(allSaa?.questionIds.length, 161);
-  assert.equal(new Set(allSaa?.questionIds).size, 161);
+  assert.equal(allSaa?.questionIds.length, 174);
+  assert.equal(new Set(allSaa?.questionIds).size, 174);
   assert.equal(allSaa?.learn, true);
 
   const questionId = allSaa?.questionIds[0];

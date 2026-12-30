@@ -59,18 +59,18 @@ npm run format     # prettier --write .
 - `engine.ts` — Seeded PRNG (`mulberry32`), choice shuffling, module-scoped question pools/progress/review selection, SAA pillar allocation, CLF/SCS domain allocation, `drawTimed`, Climb, exam clocks, and study metrics. `PRACTICE_COUNT` is 10. `examLength(mode, examId)` returns 20/40 min for mini, 65/130 min for full, 20/30 min for CLF timed practice, and 20/50 min for SCS timed practice.
 - `questions/index.ts` — Aggregates module-owned question arrays, validates exam ownership and question invariants, and exports `QUESTION_MAP`.
 - `references.ts` — Maps question topic/domain signals to official AWS learning and service documentation. Keep destinations on HTTPS `docs.aws.amazon.com` or `aws.amazon.com` hosts.
-- Question files (424 total: 150 CLF-C02 foundation, 91 SAA associate, 70 SAA exam, 113 SCS-C02 exam; 50 multi-select):
+- Question files (437 total: 150 CLF-C02 foundation, 91 SAA associate, 83 SAA exam, 113 SCS-C02 exam; 56 multi-select):
   - `questions/foundations.ts` — 18 (`CLF-C02`, existing starter questions, 0 multi)
   - `questions/cloud-concepts.ts` — 31 (`CLF-C02`, Cloud Concepts, 4 multi)
   - `questions/security-compliance.ts` — 39 (`CLF-C02`, Security and Compliance, 6 multi)
   - `questions/technology-services.ts` — 48 (`CLF-C02`, Cloud Technology and Services, 7 multi)
   - `questions/billing-support.ts` — 14 (`CLF-C02`, Billing, Pricing, and Support, 1 multi)
-  - `questions/compute.ts` — 28 (`associate` / `exam`, 3 multi)
-  - `questions/network.ts` — 28 (`associate` / `exam`, 3 multi)
-  - `questions/security.ts` — 27 (`associate` / `exam`, 3 multi)
-  - `questions/data.ts` — 26 (`associate` / `exam`, 3 multi)
-  - `questions/resilience.ts` — 26 (`associate` / `exam`, 4 multi)
-  - `questions/cost.ts` — 26 (`associate` / `exam`, 4 multi)
+  - `questions/compute.ts` — 31 (`associate` / `exam`, 4 multi)
+  - `questions/network.ts` — 30 (`associate` / `exam`, 4 multi)
+  - `questions/security.ts` — 28 (`associate` / `exam`, 4 multi)
+  - `questions/data.ts` — 28 (`associate` / `exam`, 4 multi)
+  - `questions/resilience.ts` — 28 (`associate` / `exam`, 5 multi)
+  - `questions/cost.ts` — 29 (`associate` / `exam`, 5 multi)
   - `questions/scs-threat.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-logging.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-infrastructure.ts` — 23 (`SCS-C02`, 2 multi)
@@ -78,7 +78,7 @@ npm run format     # prettier --write .
   - `questions/scs-data.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-governance.ts` — 18 (`SCS-C02`, 2 multi)
 
-Module pools: CLF-C02 has 150 foundation practice questions across its four official domains: Cloud Concepts 36, Security and Compliance 45, Cloud Technology and Services 51, Billing/Pricing/Support 18. The pool follows the official domain weighting (24%/30%/34%/12%) and includes 18 multi-select items. SAA-C03 has 161 associate/professional scenario questions with pillar counts `secure` 45, `resilient` 42, `performant` 39, `cost` 35, and 20 multi-select items. Every domain-scoped topic drill has at least two questions. SCS-C02 has 113 exam-level practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, official weights 14%/18%/20%/16%/18%/14%, and 12 multi-select items. CLF-C02 and SCS-C02 offer 20-question timed practice and do not claim a full official mock.
+Module pools: CLF-C02 has 150 foundation practice questions across its four official domains: Cloud Concepts 36, Security and Compliance 45, Cloud Technology and Services 51, Billing/Pricing/Support 18. The pool follows the official domain weighting (24%/30%/34%/12%) and includes 18 multi-select items. SAA-C03 has 174 associate/professional scenario questions with pillar counts `secure` 47, `resilient` 46, `performant` 42, `cost` 39, and 26 multi-select items. Every domain-scoped topic drill has at least two questions. SCS-C02 has 113 exam-level practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, official weights 14%/18%/20%/16%/18%/14%, and 12 multi-select items. CLF-C02 and SCS-C02 offer 20-question timed practice and do not claim a full official mock.
 
 ### State Store (`src/store/`)
 
@@ -117,8 +117,8 @@ Module pools: CLF-C02 has 150 foundation practice questions across its four offi
 - **Timed practice (`timed`, 20 questions, timed):** CLF-C02 uses 30 minutes and official domain weights (5 / 6 / 7 / 2). SCS-C02 uses 50 minutes and official domain weights (3 / 4 / 4 / 3 / 3 / 3). Answers stay hidden until submit. This is not a full official mock. `drawTimed("saa-c03")` returns an empty list.
 - **Domain drill (`domain`, up to 10 questions, learn mode):** A short set from the chosen domain, prioritized missed, unseen, due, then previously correct questions. Domain search filters by name, short name, exam, blurb, or topic. Matching topics launch a topic drill; clicking the domain card still launches the whole domain.
 - **Mini exam (`mini`, 20 questions, 40 min, timed):** Weighted by official SAA-C03 pillars (6 secure, 5 resilient, 5 performant, 4 cost); no reveals until submit.
-- **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost). Drawn from the 161-question SAA bank, so repeats can appear after a few sittings.
-- **All SAA (`all-saa`, all 161 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
+- **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost). Drawn from the 174-question SAA bank, so repeats can appear after a few sittings.
+- **All SAA (`all-saa`, all 174 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
 - **Topic drill (`topic`, up to 10 questions, learn mode):** Search results launch only questions with the selected exact topic; every domain-scoped topic has at least two questions. Recent sittings retain the topic label.
 - **Review (`review`, learn mode):** Replays missed or flagged IDs from a completed sitting. Results launch at most 10 of those questions at a time (`Review next 10 missed` / `Review next 10 flagged` when more remain).
 - **Missed (`missed`, up to 10 questions, learn mode):** Starts a short set of questions whose latest answer was wrong, scoped to the selected exam.
