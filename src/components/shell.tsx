@@ -5,6 +5,7 @@ import { useStudy } from "@/store/study";
 export function Shell({ children }: { children: ReactNode }) {
   const openHome = useStudy((state) => state.openHome);
   const view = useStudy((state) => state.view);
+  const hydrated = useStudy((state) => state.hydrated);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-ink text-fg">
@@ -22,7 +23,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="text-xs font-medium tracking-widest text-brass">SAA-C03</p>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-10">{children}</main>
+      <main aria-busy={!hydrated} className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-10">
+        {children}
+      </main>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   type Level,
 } from "@/data/types";
 import { cn } from "@/lib/cn";
+import { QuestionReferences } from "@/components/question-references";
 import { useStudy } from "@/store/study";
 
 function levelLabel(level: Level) {
@@ -90,6 +91,39 @@ export function QuizView() {
         return;
       }
       if (!active) return;
+      const focusedRadio =
+        target instanceof HTMLElement ? target.closest<HTMLElement>('[role="radio"]') : null;
+      if (
+        focusedRadio &&
+        (event.key === "ArrowLeft" ||
+          event.key === "ArrowRight" ||
+          event.key === "ArrowUp" ||
+          event.key === "ArrowDown" ||
+          event.key === "Home" ||
+          event.key === "End")
+      ) {
+        const radios = Array.from(
+          focusedRadio
+            .closest('[role="radiogroup"]')
+            ?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [],
+        );
+        const currentIndex = radios.indexOf(focusedRadio);
+        if (currentIndex < 0 || radios.length === 0) return;
+        const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+        const nextIndex =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? radios.length - 1
+              : (currentIndex + (forward ? 1 : -1) + radios.length) % radios.length;
+        const nextChoice = order[nextIndex];
+        if (nextChoice !== undefined) {
+          event.preventDefault();
+          pick(nextChoice);
+          radios[nextIndex]?.focus();
+        }
+        return;
+      }
       const num = Number(event.key);
       if (Number.isInteger(num) && num >= 1 && num <= order.length) {
         const mapped = order[num - 1];
@@ -186,6 +220,8 @@ export function QuizView() {
           </p>
           {remaining != null && (
             <p
+              role="timer"
+              aria-label={`${formatClock(remaining)} remaining. About ${formatClock(paceLeft ?? 0)} per question left.`}
               className={cn(
                 "flex flex-wrap gap-x-2 font-medium tabular-nums",
                 low ? "text-bad" : "text-brass",
@@ -217,7 +253,7 @@ export function QuizView() {
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="rise mt-4 font-display text-2xl leading-snug outline-none md:text-3xl"
+          className="rise mt-4 font-display text-2xl leading-snug md:text-3xl"
         >
           {question.stem}
         </h2>
@@ -245,6 +281,9 @@ export function QuizView() {
                 type="button"
                 role={isMulti ? "checkbox" : "radio"}
                 aria-checked={isSelected}
+                tabIndex={
+                  isMulti || isSelected || (!selectedList.length && displayIndex === 0) ? 0 : -1
+                }
                 disabled={revealed || atLimit}
                 onClick={() => pick(choiceIndex)}
                 className={cn(
@@ -317,6 +356,8 @@ export function QuizView() {
             </ul>
           </section>
         )}
+
+        {revealed && <QuestionReferences references={question.references} />}
 
         <label className="mt-4 block">
           <span className="text-sm font-medium text-muted">Personal note</span>
@@ -397,10 +438,15 @@ export function QuizView() {
             type="button"
             className="tap tap-ghost w-full lg:hidden"
             onClick={() => setMapOpen((open) => !open)}
+            aria-expanded={mapOpen}
+            aria-controls="quiz-question-map"
           >
             {mapOpen ? "Hide question map" : "Question map"}
           </button>
-          <div className={cn("mt-3 lg:mt-0", mapOpen ? "block" : "hidden lg:block")}>
+          <div
+            id="quiz-question-map"
+            className={cn("mt-3 lg:mt-0", mapOpen ? "block" : "hidden lg:block")}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted">
                 {unanswered === 0 ? "Every question has an answer." : `${unanswered} unanswered`}

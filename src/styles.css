@@ -41,7 +41,11 @@
 
   button:focus-visible,
   summary:focus-visible,
-  a:focus-visible {
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex="-1"]:focus-visible {
     outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
@@ -68,7 +72,10 @@
     border-radius: 0.75rem;
     padding: 0.5rem 1rem;
     font-weight: 500;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
   }
 
   .tap:disabled {

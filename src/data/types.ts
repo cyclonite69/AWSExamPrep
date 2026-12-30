@@ -23,7 +23,10 @@ type QuestionBase = {
   topic: string;
   stem: string;
   explain: string;
+  references?: QuestionReference[];
 };
+
+export type QuestionReference = { title: string; url: string };
 
 export type SingleQuestion = QuestionBase & {
   kind?: "single";
