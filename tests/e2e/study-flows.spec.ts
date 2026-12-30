@@ -325,10 +325,13 @@ test("results ask before starting another timed sitting", async ({ page }) => {
 test("results review shows a saved personal note", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search domains and topics" }).fill("Auto Scaling");
   await page.getByRole("button", { name: "Practice Auto Scaling" }).click();
-  await expect(page.getByText("1 / 2")).toBeVisible();
+  await expect(page.getByText("1 / 3")).toBeVisible();
   await page.getByRole("textbox", { name: /^Personal note for / }).fill("Watch the grace period.");
   const radios = page.getByRole("radio");
   await radios.nth(0).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByRole("radio").nth(0).click();
   await page.getByRole("button", { name: "Check answer" }).click();
   await page.getByRole("button", { name: "Next question" }).click();
   await page.getByRole("radio").nth(0).click();
@@ -438,6 +441,16 @@ test("Cloud Practitioner timed practice starts a 20-question clock", async ({ pa
   await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
   await page.getByRole("button", { name: "Timed practice", exact: true }).click();
   await expect(page.getByText(/not a full official mock/)).toBeVisible();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page.getByText("1 / 20")).toBeVisible();
+  await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
+});
+
+test("Security Specialty timed practice is not a full official mock", async ({ page }) => {
+  await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
+  await page.getByRole("button", { name: "Timed practice", exact: true }).click();
+  await expect(page.getByText(/not a full official mock/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page.getByText("1 / 20")).toBeVisible();
   await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();

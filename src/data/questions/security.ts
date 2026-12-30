@@ -643,4 +643,31 @@ export const securityQuestions: Question[] = [
       "A public snapshot removes access control instead of protecting the data.",
     ],
   },
+  {
+    id: "s28",
+    kind: "multi",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "security",
+    pillar: "secure",
+    topic: "Encryption",
+    stem: "A public web application must encrypt traffic from browsers to the load balancer and keep the TLS certificate managed by AWS. Which TWO choices meet that requirement?",
+    choices: [
+      "Request a public certificate from AWS Certificate Manager",
+      "Attach the certificate to the Application Load Balancer HTTPS listener",
+      "Serve the site over HTTP only and rely on security groups for encryption",
+      "Store the private key in a public S3 bucket",
+      "Disable TLS so clients can connect faster",
+    ],
+    answers: [0, 1],
+    explain:
+      "ACM can issue and manage the public certificate, and an ALB HTTPS listener uses that certificate to encrypt browser traffic. HTTP-only listeners, a public private key, and disabling TLS do not protect data in transit.",
+    why: [
+      "Correct. ACM manages the public TLS certificate.",
+      "Correct. The HTTPS listener uses the certificate to encrypt browser traffic.",
+      "Security groups filter traffic; they do not encrypt HTTP.",
+      "A public private key exposes the certificate.",
+      "Disabling TLS removes encryption in transit.",
+    ],
+  },
 ];

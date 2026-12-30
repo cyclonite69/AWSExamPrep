@@ -238,7 +238,14 @@ test("exam modules own separate question pools and progress", () => {
   const cloudPractitioner = questionsForExam("clf-c02");
   const solutionsArchitect = questionsForExam("saa-c03");
   assert.equal(cloudPractitioner.length, 150);
-  assert.equal(solutionsArchitect.length, 161);
+  assert.equal(solutionsArchitect.length, 174);
+  assert.equal(solutionsArchitect.filter((question) => question.kind === "multi").length, 26);
+  assert.deepEqual(
+    ["secure", "resilient", "performant", "cost"].map(
+      (pillar) => solutionsArchitect.filter((question) => question.pillar === pillar).length,
+    ),
+    [47, 46, 42, 39],
+  );
   assert.ok(cloudPractitioner.every((question) => question.examId === "clf-c02"));
   assert.ok(solutionsArchitect.every((question) => question.examId === "saa-c03"));
   assert.equal(readiness({}, "clf-c02"), null);
