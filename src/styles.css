@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-ink: #10161c;
+  --color-surface: #182228;
+  --color-raised: #212c34;
+  --color-line: #314049;
+  --color-fg: #e8efeb;
+  --color-muted: #8ea0aa;
+  --color-brass: #e0a04a;
+  --color-brass-hot: #e7ae62;
+  --color-brass-ink: #1a140c;
+  --color-brass-soft: #2a2418;
+  --color-bad: #e07a72;
+  --color-bad-soft: #2a1c1a;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-brass-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .tap {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .tap:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .tap-primary {
+    background: var(--color-brass);
+    color: var(--color-brass-ink);
+  }
+
+  .tap-primary:hover:not(:disabled) {
+    background: var(--color-brass-hot);
+  }
+
+  .tap-ghost {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+  }
+
+  .tap-ghost:hover:not(:disabled) {
+    border-color: var(--color-brass);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+
+  .tap {
+    transition: none;
+  }
+}
