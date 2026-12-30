@@ -6,7 +6,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudTrail log file integrity",
+    topic: "CloudTrail",
     stem: "An auditor requires cryptographic proof that AWS CloudTrail log files stored in a centralized Amazon S3 bucket have not been altered or deleted after delivery. Which feature should be enabled?",
     choices: [
       "S3 Transfer Acceleration",
@@ -29,7 +29,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudTrail organization trail",
+    topic: "CloudTrail",
     stem: "A security architect must ensure CloudTrail captures management events and S3 object-level data events from every existing and future account in an AWS Organization, and that member accounts cannot disable logging. Which configuration achieves this?",
     choices: [
       "Create an organization trail in the management account (or delegated administrator) with multi-Region enabled and data events configured for S3.",
@@ -52,7 +52,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudTrail S3 data events",
+    topic: "CloudTrail",
     stem: "A compliance team notices CloudTrail records `CreateBucket` and `PutBucketPolicy` calls, but does not show who downloaded specific confidential files using `GetObject`. What is missing from the trail configuration?",
     choices: [
       "CloudTrail Insights events are disabled.",
@@ -75,7 +75,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "VPC Flow Logs troubleshooting",
+    topic: "VPC and DNS logs",
     stem: "An application server in a private subnet cannot reach a database endpoint over port 5432. Security engineers enable VPC Flow Logs and see `ACCEPT` for outbound packets leaving the app ENI but `REJECT` for inbound packets entering the app ENI on ephemeral return ports. What is the most likely cause?",
     choices: [
       "The security group attached to the app instance is missing an inbound rule for port 5432.",
@@ -98,7 +98,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudWatch Logs metric filters",
+    topic: "CloudWatch Logs",
     stem: "Security operations wants an immediate email alert whenever someone attempts to sign in to the AWS Management Console as the root user across any account sending CloudTrail logs to CloudWatch Logs. What is the most direct solution?",
     choices: [
       "Create a CloudWatch Logs metric filter matching `userIdentity.type = Root`, attach a CloudWatch alarm with threshold >= 1, and publish to an SNS topic.",
@@ -121,7 +121,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "Athena CloudTrail querying",
+    topic: "CloudTrail",
     stem: "An analyst needs to search 18 months of historical CloudTrail logs stored across hundreds of date-partitioned prefixes in an S3 archive bucket to find every `DeleteTrail` event by a specific IP address, with minimal cost and zero persistent infrastructure. Which service fits best?",
     choices: [
       "Amazon Athena with partition projection over the CloudTrail S3 prefix",
@@ -144,7 +144,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "Centralized log retention and immutability",
+    topic: "CloudTrail",
     stem: "A regulated financial firm must retain CloudTrail and VPC Flow Logs for 7 years in a dedicated log-archive account, ensuring that even an administrator in the log-archive account cannot delete or overwrite objects before the 7-year retention period ends. Which S3 feature enforces this?",
     choices: [
       "S3 Versioning alone",
@@ -167,7 +167,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudWatch Logs cross-account subscription",
+    topic: "CloudWatch Logs",
     stem: "A security team wants to stream real-time application and CloudTrail logs from 40 workload accounts into a single central Amazon OpenSearch or SIEM pipeline in the security account using minimal custom code. Which pattern should they use?",
     choices: [
       "Install cron jobs on EC2 instances to scp log files hourly to the security account.",
@@ -190,7 +190,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "AWS Config change history",
+    topic: "Config and WAF logs",
     stem: "During a post-incident review, a security engineer knows *who* called `AuthorizeSecurityGroupIngress` from CloudTrail, but needs to see the exact before-and-after configuration of the security group and every EC2 instance associated with it at that moment. Which service provides this?",
     choices: [
       "AWS Config configuration timeline and relationships",
@@ -213,7 +213,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "Route 53 Resolver query logs",
+    topic: "VPC and DNS logs",
     stem: "A company suspects malware inside private VPC subnets is exfiltrating data using DNS tunneling to newly registered external domains. Which AWS logging feature records every DNS query made from EC2 instances inside those VPCs, including the source instance ID and response code?",
     choices: [
       "VPC Flow Logs",
@@ -236,7 +236,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "AWS WAF logging fields",
+    topic: "Config and WAF logs",
     stem: "An organization enables full AWS WAF logging to an S3 bucket, but compliance requires removing `Authorization` and `Cookie` headers before the logs are written to disk. How can the team satisfy this requirement?",
     choices: [
       "Disable AWS WAF logging on all web ACLs serving authenticated users.",
@@ -259,7 +259,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "VPC Flow Logs custom fields",
+    topic: "VPC and DNS logs",
     kind: "multi",
     stem: "Which three statements accurately describe Amazon VPC Flow Logs? (Select THREE.)",
     explain:
@@ -285,7 +285,7 @@ export const scsLoggingQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-logging",
-    topic: "CloudTrail encryption and KMS",
+    topic: "CloudTrail",
     kind: "multi",
     stem: "A company encrypts centralized CloudTrail logs in S3 with an AWS KMS customer managed key (CMK). Which three statements are true? (Select THREE.)",
     explain:
@@ -304,6 +304,121 @@ export const scsLoggingQuestions: Question[] = [
       "Disabling a KMS key blocks decryption/encryption temporarily but never deletes S3 objects.",
       "Correct. S3 Bucket Keys reuse a short-lived bucket-level key to sharply reduce KMS requests and cost.",
       "Digest files contain hashes and signatures for integrity validation, never plaintext key material.",
+    ],
+  },
+  {
+    id: "scsl14",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-logging",
+    topic: "CloudTrail",
+    stem: "Investigators need to run SQL against two years of CloudTrail management and data events from every account in the organization, without building Athena tables or managing a query cluster. They also want AWS to store the events in a managed event data store with a configurable retention period. Which capability should they use?",
+    choices: [
+      "CloudWatch Logs Insights on a log group with 14-day retention.",
+      "An AWS CloudTrail Lake organization event data store and Lake queries.",
+      "Amazon VPC Flow Logs delivered to CloudWatch Logs.",
+      "AWS Config configuration history exported to Amazon S3.",
+    ],
+    answer: 1,
+    explain:
+      "CloudTrail Lake stores CloudTrail events in a managed event data store and lets you query them with SQL. An organization event data store can collect events from member accounts. Retention is configurable, and you do not manage Athena tables or clusters.",
+    why: [
+      "A 14-day CloudWatch Logs group cannot cover two years of history.",
+      "Correct. CloudTrail Lake provides managed storage and SQL queries over organization CloudTrail events.",
+      "VPC Flow Logs capture network metadata, not CloudTrail API events.",
+      "Config history records resource configuration items, not a complete CloudTrail event store.",
+    ],
+  },
+  {
+    id: "scsl15",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-logging",
+    topic: "CloudTrail",
+    stem: "A security engineer created a CloudTrail trail in `eu-west-1` with multi-Region logging turned off. Analysts later discover that `RunInstances` calls made in `us-east-1` and `ap-southeast-2` never appear in the trail's S3 bucket. What is the most direct fix?",
+    choices: [
+      "Enable S3 server access logging on the trail bucket.",
+      "Turn on multi-Region logging so the trail records management events from every Region.",
+      "Create a VPC Flow Log for the default VPC in `eu-west-1`.",
+      "Enable CloudTrail Insights on the existing single-Region trail.",
+    ],
+    answer: 1,
+    explain:
+      "A single-Region trail records events only from the Region where it was created. A multi-Region trail records events from all Regions. Server access logs, Flow Logs, and Insights do not expand a trail's Regional coverage.",
+    why: [
+      "Server access logs record requests to the S3 bucket, not missing Regional API events.",
+      "Correct. Multi-Region logging captures events from every Region.",
+      "VPC Flow Logs record network metadata, not CloudTrail management events.",
+      "Insights detects unusual API volume on events the trail already records; it does not add missing Regions.",
+    ],
+  },
+  {
+    id: "scsl16",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-logging",
+    topic: "VPC and DNS logs",
+    stem: "A security engineer needs VPC Flow Logs that include `tcp-flags`, `pkt-srcaddr`, and `pkt-dstaddr` so NAT translations and TCP handshake anomalies are visible. They also need the shortest supported aggregation interval. Which configuration meets this?",
+    choices: [
+      "Create a custom-format flow log that includes those fields and set the maximum aggregation interval to 1 minute.",
+      "Enable the default flow log format with a 10-minute aggregation interval.",
+      "Enable Route 53 Resolver query logging and parse TCP flags from DNS responses.",
+      "Enable S3 server access logging on the VPC's flow-log destination bucket.",
+    ],
+    answer: 0,
+    explain:
+      "The default VPC Flow Logs format omits several fields. A custom format can include `tcp-flags`, `pkt-srcaddr`, and `pkt-dstaddr`. The maximum aggregation interval can be 1 minute or 10 minutes; 1 minute is the shortest.",
+    why: [
+      "Correct. Custom format fields plus a 1-minute aggregation interval provide the required detail and timeliness.",
+      "The default format and 10-minute interval omit the requested fields and delay visibility.",
+      "Resolver query logs record DNS names, not TCP flags or NAT packet addresses.",
+      "S3 server access logs record bucket API requests, not VPC packet metadata.",
+    ],
+  },
+  {
+    id: "scsl17",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-logging",
+    topic: "CloudWatch Logs",
+    stem: "CloudTrail is already delivering events to a CloudWatch Logs log group. During an incident, an analyst must interactively search the last three hours for every `StopLogging` and `DeleteTrail` event, including the caller ARN, without exporting the logs. What should the analyst use?",
+    choices: [
+      "Amazon Athena queries against last year's S3 Glacier Deep Archive restore.",
+      "AWS Artifact report downloads for CloudTrail.",
+      "CloudWatch Logs Insights queries against the CloudTrail log group.",
+      "S3 Inventory reports on the CloudTrail bucket.",
+    ],
+    answer: 2,
+    explain:
+      "CloudWatch Logs Insights runs interactive queries against log groups and can filter CloudTrail events such as `StopLogging` by time range, returning fields like the caller identity. Artifact, Glacier restores, and S3 Inventory do not search live CloudWatch Logs.",
+    why: [
+      "Glacier restores and Athena are slower and unnecessary when the events are already in CloudWatch Logs.",
+      "AWS Artifact provides AWS compliance reports, not customer CloudTrail search.",
+      "Correct. Logs Insights is the interactive query tool for CloudWatch Logs.",
+      "S3 Inventory lists objects; it does not search CloudTrail event contents.",
+    ],
+  },
+  {
+    id: "scsl18",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-logging",
+    topic: "Config and WAF logs",
+    stem: "An application team enables AWS WAF logging for a web ACL and chooses Amazon Data Firehose as the destination. Delivery fails immediately. Which requirement did they most likely miss?",
+    choices: [
+      "The Firehose stream must be in a different AWS account from the web ACL.",
+      "The Firehose delivery stream name must start with the prefix `aws-waf-logs-`.",
+      "AWS WAF logging can deliver only to AWS CloudTrail Lake.",
+      "The web ACL must be associated with a Network Load Balancer.",
+    ],
+    answer: 1,
+    explain:
+      "AWS WAF logging destinations—CloudWatch Logs log groups, S3 buckets, and Amazon Data Firehose streams—must use names that start with `aws-waf-logs-`. Cross-account Firehose is not required, and WAF does not associate with Network Load Balancers.",
+    why: [
+      "Cross-account Firehose is not required for WAF logging.",
+      "Correct. WAF logging destination names must begin with `aws-waf-logs-`.",
+      "WAF logs can go to CloudWatch Logs, S3, or Firehose, not CloudTrail Lake.",
+      "WAF associates with resources such as ALB and CloudFront, not Network Load Balancers.",
     ],
   },
 ];

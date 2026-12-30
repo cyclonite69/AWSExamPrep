@@ -6,7 +6,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS key policy delegation",
+    topic: "AWS KMS",
     stem: "A security administrator creates an AWS KMS customer managed key (CMK) and attaches an IAM policy granting a developer role `kms:Decrypt`. The key policy only contains the default root statement removed—it lists the security admin role as key administrator but omits the `Enable IAM User Permissions` (`arn:aws:iam::ACCOUNT:root`) statement. When the developer calls `kms:Decrypt`, it fails with `AccessDeniedException`. Why?",
     choices: [
       "KMS keys cannot be used by IAM roles, only IAM users.",
@@ -29,7 +29,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS vs AWS CloudHSM",
+    topic: "AWS KMS",
     stem: "A payment processor requires cryptographic keys to be generated, stored, and used exclusively inside dedicated, single-tenant Hardware Security Modules (HSMs) validated to FIPS 140-2/140-3 Level 3, where AWS personnel have zero access to key material. Which service meets this compliance requirement?",
     choices: [
       "AWS KMS with AWS-managed keys",
@@ -52,7 +52,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS key deletion protection",
+    topic: "AWS KMS",
     stem: "An engineer accidentally schedules deletion of a production KMS customer managed key used to encrypt an RDS database and historical S3 backups. How does AWS protect against immediate irreversible data loss?",
     choices: [
       "KMS enforces a mandatory waiting period (7 to 30 days) during which the key is `PendingDeletion` and can be restored by canceling deletion.",
@@ -75,7 +75,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS automatic key rotation",
+    topic: "AWS KMS",
     stem: "A team enables automatic rotation on a symmetric AWS KMS customer managed key (CMK) with AWS-generated key material. What happens to older S3 objects encrypted before rotation occurred?",
     choices: [
       "They are immediately corrupted and must be re-uploaded.",
@@ -98,7 +98,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS imported key material",
+    topic: "AWS KMS",
     stem: "An organization must import its own on-premises generated key material (`EXTERNAL` origin) into AWS KMS. Which operational constraint applies to imported key material?",
     choices: [
       "Automatic annual KMS key rotation is unavailable; you must manage rotation manually by creating a new key and updating aliases.",
@@ -121,7 +121,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "Amazon Macie sensitive data discovery",
+    topic: "Macie and S3 data protection",
     stem: "A healthcare company suspects unprotected personally identifiable information (PII) and credit card numbers have been accidentally uploaded into several S3 buckets across its AWS Organization. Which service automates sensitive data discovery and classifies S3 buckets by risk?",
     choices: [
       "Amazon GuardDuty",
@@ -144,7 +144,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "AWS Secrets Manager automatic rotation",
+    topic: "Secrets Manager and ACM",
     stem: "A web application connects to an Amazon RDS for PostgreSQL database using credentials stored in AWS Secrets Manager. Security requires rotating the database password automatically every 30 days with zero application downtime. Which feature handles this?",
     choices: [
       "Enable Secrets Manager automatic rotation using the managed RDS rotation Lambda function (or alternating users strategy for zero downtime).",
@@ -167,7 +167,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "S3 encryption enforcement",
+    topic: "AWS KMS",
     stem: "Security wants to guarantee that no user or application can upload an unencrypted object to a sensitive S3 bucket, nor access objects over unencrypted HTTP. Which combination enforces both requirements?",
     choices: [
       "Enable S3 default encryption and add a bucket policy explicitly denying `s3:PutObject` without `s3:x-amz-server-side-encryption` (if requiring a specific type) and denying all `s3:*` when `aws:SecureTransport` is `false`.",
@@ -190,7 +190,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "ACM public vs private certificates",
+    topic: "Secrets Manager and ACM",
     stem: "An application needs TLS certificates automatically renewed for a public Application Load Balancer, and separately needs internal mTLS client certificates signed by a private Certificate Authority for internal microservices. Which AWS services should be used?",
     choices: [
       "AWS Certificate Manager (ACM) for the public ALB certificate, and AWS Private CA for issuing private internal certificates.",
@@ -213,7 +213,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS encryption context",
+    topic: "AWS KMS",
     stem: "A multi-tenant application uses a single KMS CMK to encrypt data for hundreds of tenants using envelope encryption. How can developers cryptographically bind each ciphertext to a specific tenant ID so a bug cannot decrypt Tenant A's ciphertext while claiming to act for Tenant B?",
     choices: [
       "Pass a non-secret key-value pair (e.g., `tenant_id: A`) as the KMS `EncryptionContext` during both `Encrypt`/`GenerateDataKey` and `Decrypt` calls.",
@@ -236,7 +236,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "KMS cross-account encrypted snapshot sharing",
+    topic: "AWS KMS",
     stem: "Account A encrypts an EBS volume using its **default AWS managed key (`aws/ebs`)** and needs to share a snapshot of that volume with Account B. Why does the console block sharing it?",
     choices: [
       "Snapshots encrypted with an AWS managed key cannot be shared with another AWS account; you must copy the snapshot and re-encrypt it with a customer managed key (CMK) shared with Account B.",
@@ -259,7 +259,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "Envelope encryption and KMS limits",
+    topic: "AWS KMS",
     kind: "multi",
     stem: "Which three statements accurately describe AWS KMS envelope encryption and limits? (Select THREE.)",
     explain:
@@ -285,7 +285,7 @@ export const scsDataQuestions: Question[] = [
     examId: "scs-c02",
     level: "exam",
     domain: "scs-data",
-    topic: "S3 security controls for sensitive data",
+    topic: "Macie and S3 data protection",
     kind: "multi",
     stem: "Which four controls strengthen security for sensitive data stored in Amazon S3? (Select FOUR.)",
     explain:
@@ -304,6 +304,121 @@ export const scsDataQuestions: Question[] = [
       "Correct. Disabling ACLs simplifies governance and prevents ACL-based exposure.",
       "Unconditional `Principal: *` write access exposes the bucket to abuse, malware uploads, and cost attacks.",
       "Correct. Object Lock enforces WORM retention against deletion/overwrites.",
+    ],
+  },
+  {
+    id: "scsd14",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-data",
+    topic: "AWS KMS",
+    stem: "An AWS service in the account must decrypt objects with a customer managed KMS key for a limited time, without adding a permanent statement to the key policy. The security team wants the grant to allow `kms:Decrypt` only when a specific encryption context is present, and they want a named principal who can retire the grant later. What should they create?",
+    choices: [
+      "A KMS grant that specifies the grantee principal, allowed operations, encryption-context constraints, and a retiring principal.",
+      "An S3 bucket ACL granting the service `READ` on every object.",
+      "A GuardDuty suppression rule for `kms:Decrypt` API calls.",
+      "An IAM user access key embedded in the service's AMI.",
+    ],
+    answer: 0,
+    explain:
+      "KMS grants provide temporary, scoped permissions to use a KMS key without editing the key policy. Grants can constrain encryption context and name a retiring principal that can retire the grant. Bucket ACLs, GuardDuty suppressions, and embedded access keys do not authorize KMS operations.",
+    why: [
+      "Correct. Grants delegate limited key use, including encryption-context constraints and retirement.",
+      "S3 ACLs do not authorize KMS cryptographic operations.",
+      "GuardDuty suppression rules archive findings; they do not grant KMS permissions.",
+      "Embedding access keys in AMIs creates long-lived credential exposure.",
+    ],
+  },
+  {
+    id: "scsd15",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-data",
+    topic: "Macie and S3 data protection",
+    stem: "A security account is the Amazon Macie delegated administrator for an AWS Organization. Leadership wants continuous visibility into which S3 buckets likely contain sensitive data, without scheduling a full classification job against every object every day. Which Macie capability should they enable?",
+    choices: [
+      "Amazon GuardDuty S3 Protection only, which classifies PII inside objects.",
+      "Macie automated sensitive data discovery, which continually samples objects and updates sensitivity scores.",
+      "AWS Artifact downloads of Macie findings.",
+      "S3 Inventory reports that list object encryption status only.",
+    ],
+    answer: 1,
+    explain:
+      "Macie automated sensitive data discovery continually evaluates S3 buckets by sampling objects, producing sensitivity findings and scores. Targeted classification jobs remain available for deeper analysis of specific buckets. GuardDuty S3 Protection detects anomalous access rather than classifying object contents.",
+    why: [
+      "GuardDuty S3 Protection detects anomalous access; it does not classify PII inside objects.",
+      "Correct. Automated sensitive data discovery provides ongoing, sampled visibility across buckets.",
+      "AWS Artifact hosts AWS compliance reports, not Macie findings.",
+      "S3 Inventory reports metadata such as encryption, not sensitive-data classification.",
+    ],
+  },
+  {
+    id: "scsd16",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-data",
+    topic: "Secrets Manager and ACM",
+    stem: "An engineer requests a public ACM certificate for `app.example.com` using DNS validation. The certificate stays in `Pending validation` for more than a day. The hosted zone is in Amazon Route 53 in the same account. What is the most likely missing step?",
+    choices: [
+      "Import the certificate private key into AWS CloudHSM.",
+      "Enable S3 Block Public Access on the hosted zone.",
+      "Create the CNAME record that ACM provided in the Route 53 hosted zone so ACM can validate domain control.",
+      "Attach the pending certificate to an Application Load Balancer; attachment completes validation.",
+    ],
+    answer: 2,
+    explain:
+      "ACM DNS validation requires creating the CNAME record ACM supplies. ACM periodically checks for that record. Until it exists and resolves, the certificate remains pending and cannot be attached for use.",
+    why: [
+      "Public ACM certificates do not require CloudHSM key import.",
+      "Block Public Access applies to S3 buckets, not Route 53 hosted zones.",
+      "Correct. The ACM-provided CNAME must be present for DNS validation to succeed.",
+      "A pending certificate cannot be used on a load balancer, and attachment does not complete validation.",
+    ],
+  },
+  {
+    id: "scsd17",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-data",
+    topic: "AWS KMS",
+    stem: "An application encrypts records with a KMS key in `us-east-1` and must decrypt the same ciphertext in `eu-west-1` during a Regional failover, without re-encrypting the data under a different key. Which KMS key design supports this?",
+    choices: [
+      "An AWS managed key (`aws/s3`) copied to `eu-west-1` with the AWS CLI.",
+      "A KMS key with imported key material that is automatically replicated to every Region.",
+      "Two unrelated customer managed keys that share the same alias name in each Region.",
+      "A multi-Region customer managed key with a primary key in `us-east-1` and a replica key in `eu-west-1`.",
+    ],
+    answer: 3,
+    explain:
+      "Multi-Region KMS keys are related keys that share key ID, key material, and cryptographic properties. Ciphertext created with the primary key can be decrypted with the replica key in another Region. AWS managed keys, imported material, and matching aliases do not provide that interoperability.",
+    why: [
+      "AWS managed keys cannot be copied across Regions or accounts.",
+      "Imported key material is not automatically replicated to every Region.",
+      "Matching alias names do not make two independent keys interoperable.",
+      "Correct. Multi-Region primary and replica keys can encrypt and decrypt the same ciphertext across Regions.",
+    ],
+  },
+  {
+    id: "scsd18",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-data",
+    topic: "Macie and S3 data protection",
+    stem: "A data lake bucket must be readable only from a specific application VPC. Internet clients and other VPCs must be denied, even if they present valid IAM credentials that would otherwise allow `s3:GetObject`. Which S3 control is designed for this network restriction?",
+    choices: [
+      "Create an S3 access point with a VPC network origin bound to that VPC, and use bucket and access-point policies that allow access only through the access point.",
+      "Enable S3 Transfer Acceleration and publish the accelerate endpoint.",
+      "Make the bucket public and rely on unguessable object key names.",
+      "Enable S3 static website hosting and restrict viewers with a CloudFront geo-restriction only.",
+    ],
+    answer: 0,
+    explain:
+      "An S3 access point with a VPC network origin accepts requests only from that VPC. Combining the access point with bucket policies that require access through the access point keeps the data lake private to the application VPC.",
+    why: [
+      "Correct. VPC-origin access points restrict S3 data-plane access to the specified VPC.",
+      "Transfer Acceleration exposes a public endpoint optimized for distance, not VPC isolation.",
+      "Public buckets and obscure key names do not enforce network origin.",
+      "Website hosting is public HTTP access; geo-restriction does not bind access to a VPC.",
     ],
   },
 ];

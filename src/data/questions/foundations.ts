@@ -29,7 +29,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-services",
-    topic: "Regions and AZs",
+    topic: "Global infrastructure",
     stem: "Which statement about Availability Zones is accurate?",
     choices: [
       "An Availability Zone is a group of AWS Regions that share one price list",
@@ -52,7 +52,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-billing",
-    topic: "Pricing models",
+    topic: "Pricing and cost tools",
     stem: "A lab runs for a few hours a week and is then terminated. There is no long-term commitment, and AWS must not reclaim the capacity while the lab is running. Which compute pricing model fits?",
     choices: [
       "Spot Instances",
@@ -75,7 +75,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-concepts",
-    topic: "Migration strategy: replatform",
+    topic: "Migration and adoption",
     stem: "A company moves an application to AWS and replaces its self-managed database with Amazon RDS, making only small application changes. Which migration strategy is the closest match?",
     choices: [
       "Rehost, because no part of the application changed",
@@ -98,7 +98,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-billing",
-    topic: "Support plans and AWS Health Dashboard",
+    topic: "Support plans and resources",
     stem: "An operations team needs to check for AWS service events that may affect resources in its account and see planned maintenance notices. Which resource should it use?",
     choices: [
       "AWS Health Dashboard",
@@ -121,7 +121,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-services",
-    topic: "Global vs Regional",
+    topic: "Global infrastructure",
     stem: "Which service is global, rather than created inside a single Region?",
     choices: ["Amazon EC2", "Amazon VPC", "Amazon Route 53", "Amazon EBS"],
     answer: 2,
@@ -139,7 +139,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-concepts",
-    topic: "CapEx and OpEx",
+    topic: "Cloud economics",
     stem: "A finance partner asks what changes when the company closes its data center and runs the same workloads on AWS. Which description is the most accurate?",
     choices: [
       "Spending shifts from variable operating expense to large upfront capital expense",
@@ -162,7 +162,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-concepts",
-    topic: "Pricing and total cost of ownership",
+    topic: "Cloud economics",
     stem: "Before migrating an application, a finance team compares its current data-center costs with estimated AWS usage. Which approach gives the broadest cost comparison?",
     choices: [
       "Compare only the purchase price of the current servers with one month of EC2 charges",
@@ -185,7 +185,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-concepts",
-    topic: "Availability",
+    topic: "Global infrastructure",
     stem: "An Auto Scaling group replaces a failed web instance. Users see errors for a short time, until the new instance passes its health check. Which design goal does this illustrate?",
     choices: [
       "Fault tolerance, because a failure must be invisible to users",
@@ -208,7 +208,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-security",
-    topic: "Data ownership",
+    topic: "Shared responsibility",
     stem: "Who is responsible for deciding which data is sensitive, and whether it must be protected with a customer managed key?",
     choices: [
       "AWS, because data is classified automatically by the Region it is stored in",
@@ -231,7 +231,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-services",
-    topic: "Edge locations",
+    topic: "Networking and content delivery",
     stem: "A company wants static images served from locations close to users around the world, without running servers in each city. Which service is built for that?",
     choices: [
       "Amazon EBS snapshots copied into each city",
@@ -254,7 +254,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-security",
-    topic: "Root user credential report",
+    topic: "IAM",
     stem: "A security administrator needs to review the status of passwords, MFA, and access keys for IAM users and the root user. Which AWS feature provides a downloadable account-wide report?",
     choices: [
       "The IAM credential report",
@@ -277,7 +277,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-billing",
-    topic: "Pricing and AWS Marketplace",
+    topic: "Billing and cost allocation",
     stem: "A company wants to find and purchase a third-party security product that can be billed through its AWS account. Which option is designed for discovering and purchasing such software?",
     choices: ["AWS Marketplace", "AWS Health Dashboard", "AWS CloudTrail", "AWS Support Center"],
     answer: 0,
@@ -295,7 +295,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-security",
-    topic: "Root user best practices",
+    topic: "IAM",
     stem: "Which practice should an administrator follow for the AWS account root user right after creating a new account?",
     choices: [
       "Share the root password with senior engineers so deployments never block",
@@ -318,7 +318,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-security",
-    topic: "AWS WAF",
+    topic: "Network protection",
     stem: "A company wants to block common web exploits and filter HTTP requests to an application based on rules. Which AWS service is designed for this?",
     choices: ["AWS WAF", "AWS Shield", "AWS Config", "Amazon GuardDuty"],
     answer: 0,
@@ -336,7 +336,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-billing",
-    topic: "Data transfer pricing",
+    topic: "Pricing and cost tools",
     stem: "A team is estimating the cost of moving application data from AWS to users on the public internet. Which general pricing principle should it account for?",
     choices: [
       "Data transfer out can incur charges, with rates depending on service, destination, and usage",
@@ -359,7 +359,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-concepts",
-    topic: "AWS Well-Architected Tool",
+    topic: "Well-Architected Framework",
     stem: "A workload owner wants to review an AWS architecture against established best practices and track improvement items. Which resource is designed to support that review?",
     choices: [
       "AWS Well-Architected Tool",
@@ -382,7 +382,7 @@ export const foundationQuestions: Question[] = [
     examId: "clf-c02",
     level: "foundation",
     domain: "clf-security",
-    topic: "IAM Identity Center",
+    topic: "IAM",
     stem: "Employees need single sign-on access to multiple AWS accounts using their existing corporate identity provider. Which AWS service is built for that workforce access?",
     choices: [
       "AWS IAM Identity Center",

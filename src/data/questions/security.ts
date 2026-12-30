@@ -7,7 +7,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "IAM roles",
+    topic: "IAM",
     stem: "An application on EC2 must read a private S3 bucket. Credentials must not be stored on the instance, and they should expire and rotate without a deploy. How should access be granted?",
     choices: [
       "An IAM access key in the AMI",
@@ -31,7 +31,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Service control policies",
+    topic: "IAM",
     stem: "An organization must stop every member account from disabling AWS CloudTrail, including the account administrators. What enforces that?",
     choices: [
       "An IAM deny policy attached to the current administrators, who can detach it later",
@@ -55,7 +55,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "KMS",
+    topic: "KMS and encryption",
     stem: "Objects must be encrypted in S3. Security wants a key policy they control, CloudTrail entries for each use of the key, and the option to rotate the key on their schedule. Which encryption choice fits?",
     choices: [
       "SSE-S3",
@@ -79,7 +79,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Cross-account access",
+    topic: "IAM",
     stem: "A role in account B must read objects from a bucket in account A. Account B's administrators must not receive credentials in account A. What completes the access?",
     choices: [
       "An IAM policy in account A granting the action to a user who does not exist in account A",
@@ -103,7 +103,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "IMDSv2",
+    topic: "Edge and workload protection",
     stem: "A web application on EC2 was susceptible to SSRF. An attacker who can make the instance request a URL could try to read IAM credentials from the metadata service. Which control most directly reduces that risk?",
     choices: [
       "Require IMDSv2 and set the metadata hop limit to 1",
@@ -127,7 +127,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "AWS WAF",
+    topic: "Edge and workload protection",
     stem: "An internet-facing Application Load Balancer must block SQL injection in query strings. The instances behind it should not have to parse malicious requests. What do you put in front of them?",
     choices: [
       "A security group deny rule for SQL keywords",
@@ -151,7 +151,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Shield",
+    topic: "Edge and workload protection",
     stem: "A CloudFront distribution should have protection against common network and transport-layer DDoS attacks, at no extra charge. Which service provides that baseline?",
     choices: [
       "AWS Shield Standard",
@@ -175,7 +175,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "GuardDuty",
+    topic: "Detection and compliance",
     stem: "A security team wants an alert when an instance starts resolving domains associated with cryptomining, or when CloudTrail shows an API call from an unusual location. Which service is built to produce that finding?",
     choices: ["Amazon GuardDuty", "Amazon Inspector", "Amazon Macie", "AWS Config"],
     answer: 0,
@@ -194,7 +194,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Secrets Manager",
+    topic: "Secrets, certificates, and identity",
     stem: "The master password for an RDS database must rotate on a schedule, and applications must pick up the new password without a code change. Where should the secret live?",
     choices: [
       "AWS Secrets Manager, with rotation enabled",
@@ -218,7 +218,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "Organization trail",
+    topic: "Detection and compliance",
     stem: "Security must have a record of management API calls in every Region and every member account. Account administrators must not be able to quietly turn that record off. Which design meets this?",
     choices: [
       "A trail in us-east-1 in each account, created by that account's administrators",
@@ -242,7 +242,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "VPC endpoint policy",
+    topic: "Secrets, certificates, and identity",
     stem: "A bucket holds confidential files. Instances in one VPC must be able to read it. The same IAM roles must not be able to read it from laptops on the internet or from any other VPC. What enforces the network condition?",
     choices: [
       "A security group attached directly to the S3 bucket",
@@ -266,7 +266,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "Key policies",
+    topic: "KMS and encryption",
     stem: "An IAM administrator in an account cannot use a customer managed KMS key, even though their IAM policy allows kms:*. The key policy names only one application role. Why does the administrator's IAM policy have no effect?",
     choices: [
       "KMS ignores IAM policies unless the key policy grants the account permission to delegate to IAM",
@@ -290,7 +290,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "IAM permission boundaries",
+    topic: "IAM",
     stem: "Senior developers should be allowed to create IAM roles for Lambda functions they build, but they must never be able to create a role with more permissions than a company-approved maximum. Which IAM feature prevents privilege escalation?",
     choices: [
       "Require an IAM permission boundary on every role the developers create",
@@ -314,7 +314,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Amazon Macie",
+    topic: "Detection and compliance",
     stem: "A healthcare company stores millions of documents across dozens of S3 buckets and needs automated discovery and alerts if any bucket contains unencrypted or unexpected credit card numbers, SSNs, or PII. Which service is built for this?",
     choices: ["Amazon Macie", "Amazon GuardDuty", "Amazon Inspector", "AWS Shield Advanced"],
     answer: 0,
@@ -333,7 +333,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "AWS Certificate Manager",
+    topic: "Secrets, certificates, and identity",
     stem: "A web app runs behind an Application Load Balancer and needs free, publicly trusted TLS certificates that renew automatically with zero manual key uploads. Which service fits?",
     choices: [
       "AWS Certificate Manager (ACM)",
@@ -357,7 +357,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Amazon Cognito",
+    topic: "Secrets, certificates, and identity",
     stem: "A consumer mobile app needs user sign-up, sign-in, MFA, and social login, plus temporary scoped AWS credentials so signed-in users can upload their own avatar directly to S3. Which combination fits?",
     choices: [
       "Amazon Cognito user pools for authentication and identity pools for temporary AWS credentials",
@@ -381,7 +381,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Amazon Inspector",
+    topic: "Detection and compliance",
     stem: "A security team wants continuous automated scanning of EC2 instances, ECR container images, and Lambda functions for known software CVEs and unintended network exposure. Which service provides that?",
     choices: ["Amazon Inspector", "Amazon Macie", "AWS WAF", "AWS CloudTrail"],
     answer: 0,
@@ -400,7 +400,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "AWS Config remediation",
+    topic: "Detection and compliance",
     stem: "Compliance requires that any EBS volume created without encryption is immediately flagged and automatically detected as non-compliant across all accounts. Which service evaluates resource configurations against rules over time?",
     choices: [
       "AWS Config rules",
@@ -424,7 +424,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "SSE-KMS vs SSE-S3",
+    topic: "KMS and encryption",
     stem: "An auditor demands customer-managed encryption keys for S3 objects, an immutable CloudTrail record of every decrypt call, and separate IAM permissions controlling who can decrypt vs who can read raw metadata. Which encryption option fits?",
     choices: [
       "SSE-KMS with a customer managed key",
@@ -448,7 +448,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Secrets Manager vs Parameter Store",
+    topic: "Secrets, certificates, and identity",
     stem: "An app stores an Amazon RDS password and needs built-in automatic scheduled rotation against RDS with zero custom rotation scripts to author. Which service fits better?",
     choices: [
       "AWS Secrets Manager",
@@ -472,7 +472,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "AWS Firewall Manager",
+    topic: "Edge and workload protection",
     stem: "An enterprise manages 120 AWS accounts in AWS Organizations. They want one central place to enforce mandatory AWS WAF web ACLs and Shield Advanced protections across every existing and newly created ALB and CloudFront distribution. What should they use?",
     choices: [
       "AWS Firewall Manager",
@@ -496,7 +496,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "S3 Bucket Policy explicit deny",
+    topic: "KMS and encryption",
     stem: "A security policy states that no request to an S3 bucket may ever travel over plain HTTP, even if an IAM role grants s3:*. Which bucket policy condition enforces TLS everywhere?",
     choices: [
       "An explicit Deny statement when aws:SecureTransport is false",
@@ -521,7 +521,7 @@ export const securityQuestions: Question[] = [
     level: "associate",
     domain: "security",
     pillar: "secure",
-    topic: "Hardening S3 buckets",
+    topic: "KMS and encryption",
     stem: "A company stores regulated customer records in a private Amazon S3 bucket and wants defense-in-depth against accidental public exposure and plaintext HTTP uploads. Which TWO controls should they enable?",
     choices: [
       "S3 Block Public Access enabled at the account or bucket level",
@@ -548,7 +548,7 @@ export const securityQuestions: Question[] = [
     level: "exam",
     domain: "security",
     pillar: "secure",
-    topic: "Multi-account guardrails",
+    topic: "IAM",
     stem: "A company is onboarding 40 AWS accounts under AWS Organizations. They want preventive guardrails that member account admins cannot remove, plus continuous centralized visibility into API activity across every account and Region. Which TWO controls should they deploy?",
     choices: [
       "Service control policies (SCPs) attached to the relevant OUs",

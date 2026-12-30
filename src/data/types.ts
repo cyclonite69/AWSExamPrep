@@ -189,7 +189,8 @@ export const DOMAINS: DomainMeta[] = [
     name: "Security Logging and Monitoring",
     short: "Logging & monitoring",
     exam: "SCS-C02",
-    blurb: "CloudTrail, CloudWatch Logs, VPC Flow Logs, EventBridge, Athena, and alerting pipelines.",
+    blurb:
+      "CloudTrail, CloudWatch Logs, VPC Flow Logs, EventBridge, Athena, and alerting pipelines.",
     saa: false,
     weight: 0.18,
   },
@@ -198,7 +199,8 @@ export const DOMAINS: DomainMeta[] = [
     name: "Infrastructure Security",
     short: "Infrastructure security",
     exam: "SCS-C02",
-    blurb: "VPC boundaries, Network Firewall, WAF, Shield, endpoint security, and compute hardening.",
+    blurb:
+      "VPC boundaries, Network Firewall, WAF, Shield, endpoint security, and compute hardening.",
     saa: false,
     weight: 0.2,
   },
@@ -207,7 +209,8 @@ export const DOMAINS: DomainMeta[] = [
     name: "Identity and Access Management",
     short: "IAM & federation",
     exam: "SCS-C02",
-    blurb: "Policy evaluation, boundaries, cross-account access, federation, and credential hygiene.",
+    blurb:
+      "Policy evaluation, boundaries, cross-account access, federation, and credential hygiene.",
     saa: false,
     weight: 0.16,
   },

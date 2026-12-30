@@ -7,7 +7,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "cost",
-    topic: "EBS gp3",
+    topic: "Amazon EBS",
     stem: "A boot volume needs a baseline of 3,000 IOPS. The team wants to raise IOPS and throughput later without growing the disk, and they want a lower price than the older general-purpose volume. Which type should they use?",
     choices: [
       "gp2, because IOPS scale only when the volume grows",
@@ -31,7 +31,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "resilient",
-    topic: "Instance store",
+    topic: "Amazon EBS",
     stem: "An EBS-backed instance also has an instance-store volume used for scratch files. The instance is stopped and later started. What is true of the data?",
     choices: [
       "Both the root volume and the instance-store volume still have their data",
@@ -55,7 +55,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "Placement groups",
+    topic: "EC2 placement and scaling",
     stem: "A tightly coupled HPC job needs the lowest practical network latency between instances. The instances can all run in a single Availability Zone. Which placement strategy fits?",
     choices: [
       "Spread placement group",
@@ -79,7 +79,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "cost",
-    topic: "Dedicated Hosts",
+    topic: "EC2 placement and scaling",
     stem: "A Windows and SQL Server estate is licensed per socket and per core. The vendor audit requires visibility of sockets, cores, and the ability to keep a specific instance on the same physical server. What should the company use?",
     choices: [
       "Dedicated Instances",
@@ -103,7 +103,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "cost",
-    topic: "S3 Intelligent-Tiering",
+    topic: "S3 storage classes",
     stem: "Objects are stored in S3, but nobody can predict which ones will be read next month. Retrieval must stay immediate, and the team does not want to write lifecycle rules they will guess wrong. Which storage class fits?",
     choices: [
       "S3 Standard for every object, permanently",
@@ -127,7 +127,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "resilient",
-    topic: "S3 One Zone-IA",
+    topic: "S3 storage classes",
     stem: "Which storage class is the wrong place for data that must remain available if a single Availability Zone is lost?",
     choices: ["S3 Standard", "S3 Standard-IA", "S3 One Zone-IA", "S3 Glacier Flexible Retrieval"],
     answer: 2,
@@ -146,7 +146,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "resilient",
-    topic: "EBS snapshots",
+    topic: "Amazon EBS",
     stem: "A company must be able to rebuild EBS volumes in a second Region after the primary Region fails. What should run on a schedule?",
     choices: [
       "Nothing. An EBS volume is automatically readable from every Region",
@@ -170,7 +170,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "EFS",
+    topic: "Shared file systems",
     stem: "Several EC2 instances, in more than one Availability Zone, must share the same POSIX file system and see each other's writes. Which storage should they mount?",
     choices: [
       "One gp3 volume attached to every instance",
@@ -194,7 +194,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "secure",
-    topic: "Presigned URLs",
+    topic: "S3 access and data management",
     stem: "A partner must upload one object into a private S3 bucket in the next 15 minutes. They do not have an IAM user in the account. What should you give them?",
     choices: [
       "The bucket made public for writes, then locked down the next day",
@@ -218,7 +218,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "Static site",
+    topic: "S3 access and data management",
     stem: "A marketing site is static HTML, CSS, and images. It must be fast for a global audience, the bucket must not be publicly readable, and the team does not want to patch web servers. Which design meets all of that?",
     choices: [
       "A public S3 website endpoint, with the bucket policy open to everyone",
@@ -242,7 +242,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "resilient",
-    topic: "Versioning",
+    topic: "S3 access and data management",
     stem: "IAM users with write access to a bucket have twice overwritten a report that the company later needed. The team wants to recover the previous object without restoring the whole bucket. What is the least-privilege change that does this?",
     choices: [
       "Enable S3 Versioning on the bucket",
@@ -266,7 +266,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "EBS io2",
+    topic: "Amazon EBS",
     stem: "A database needs a single volume with 40,000 sustained IOPS and more than the baseline durability of general-purpose SSD. The volume will be the data disk, not a shared file system across AZs. Which volume type meets the IOPS target?",
     choices: ["gp3", "st1", "io2", "sc1"],
     answer: 2,
@@ -285,7 +285,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "Transfer Acceleration",
+    topic: "S3 access and data management",
     stem: "Clients on several continents upload multi-gigabyte objects into one S3 bucket in us-east-1. Transfers are slow and often fail partway. The bucket's Region cannot change. What improves those uploads with the least new infrastructure?",
     choices: [
       "S3 Transfer Acceleration on the bucket",
@@ -309,7 +309,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "AWS Lambda",
+    topic: "Serverless and containers",
     stem: "An image-thumbnail job runs whenever a file lands in S3. Each run takes about 12 seconds and executes a few hundred times a day. The team wants zero servers to patch and pay only while thumbnails are generated. What fits?",
     choices: [
       "AWS Lambda triggered by an S3 event notification",
@@ -333,7 +333,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "ECS on Fargate",
+    topic: "Serverless and containers",
     stem: "A team packages a web API as Docker containers and wants AWS to manage the underlying host instances, kernel patching, and cluster scaling while keeping IAM task roles per container group. What should they choose?",
     choices: [
       "Amazon ECS with the AWS Fargate launch type",
@@ -357,7 +357,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "FSx for Lustre",
+    topic: "Shared file systems",
     stem: "A scientific modeling workload runs on hundreds of EC2 instances and needs a POSIX file system capable of sub-millisecond latency and hundreds of GB/s of throughput, backed by input datasets in Amazon S3. Which storage service fits?",
     choices: [
       "Amazon EFS in One Zone storage class",
@@ -381,7 +381,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "FSx for Windows File Server",
+    topic: "Shared file systems",
     stem: "Windows-based application servers running in AWS need a fully managed shared file system that supports SMB, NTFS permissions, and integrates with Active Directory. Which service fits?",
     choices: [
       "Amazon EFS",
@@ -405,7 +405,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "secure",
-    topic: "S3 Object Lock",
+    topic: "S3 access and data management",
     stem: "Financial trade confirmations stored in S3 must be immutable for 7 years. No one—not even the AWS account root user—may delete or overwrite an object before the retention date expires. Which feature enforces this?",
     choices: [
       "S3 Versioning by itself",
@@ -429,7 +429,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "cost",
-    topic: "S3 Lifecycle policies",
+    topic: "S3 access and data management",
     stem: "Application logs written to S3 Standard are queried frequently for 30 days, rarely needed for the next 60 days, and must be deleted after 365 days. Which approach automates this with minimal effort?",
     choices: [
       "An S3 Lifecycle configuration that transitions objects to Standard-IA at 30 days and expires them at 365 days",
@@ -453,7 +453,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "resilient",
-    topic: "S3 Cross-Region Replication",
+    topic: "S3 access and data management",
     stem: "A regulated workload writes documents to S3 in us-east-1 and must maintain an automatic asynchronous copy in eu-west-1 in a different AWS account for disaster recovery. What must be enabled on both buckets for Cross-Region Replication to work?",
     choices: [
       "S3 Versioning on both the source and destination buckets",
@@ -477,7 +477,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "performant",
-    topic: "S3 Multipart Upload",
+    topic: "S3 access and data management",
     stem: "Users upload 20 GB video files over unreliable networks directly to Amazon S3. A single drop currently forces the whole upload to restart from byte zero. What should the client implement?",
     choices: [
       "S3 Multipart Upload with parallel part uploads and retries",
@@ -501,7 +501,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "resilient",
-    topic: "Auto Scaling lifecycle hooks",
+    topic: "EC2 placement and scaling",
     stem: "Before an EC2 Auto Scaling group terminates an instance during scale-in, a script must upload local diagnostic logs to S3. Instances currently terminate before the upload finishes. What solves this cleanly?",
     choices: [
       "An Auto Scaling termination lifecycle hook that pauses termination until the log upload completes",
@@ -525,7 +525,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "EBS Multi-Attach",
+    topic: "Amazon EBS",
     stem: "A clustered Linux application running on Nitro-based EC2 instances in a single Availability Zone needs shared block storage attached concurrently to multiple nodes for fast failover coordination. The application manages write coordination itself. Which EBS option supports this?",
     choices: [
       "Provisioned IOPS SSD (io2) with EBS Multi-Attach enabled",
@@ -550,7 +550,7 @@ export const computeQuestions: Question[] = [
     level: "exam",
     domain: "compute",
     pillar: "performant",
-    topic: "High-throughput S3 uploads",
+    topic: "S3 access and data management",
     stem: "A media company uploads 10–50 GB raw footage files from remote crews around the world into one S3 bucket in us-west-2. Transfers are slow and dropped packets restart entire files. Which TWO features directly address both throughput and retry resilience?",
     choices: [
       "S3 Multipart Upload",
@@ -577,7 +577,7 @@ export const computeQuestions: Question[] = [
     level: "associate",
     domain: "compute",
     pillar: "resilient",
-    topic: "EBS durability and migration",
+    topic: "Amazon EBS",
     stem: "A team operates an EC2 instance with a critical EBS gp3 volume in us-east-1a and needs a durable backup copy in us-west-2 so they can rebuild quickly after a regional outage. Which TWO steps achieve this?",
     choices: [
       "Create an EBS snapshot of the gp3 volume in us-east-1",

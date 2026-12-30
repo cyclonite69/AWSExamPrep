@@ -468,7 +468,7 @@ export function missedQuestionIds(last: LastMap, examId: ExamId = "saa-c03"): st
 }
 
 export function drawMissed(last: LastMap, rng: () => number, examId: ExamId = "saa-c03"): string[] {
-  return shuffle(missedQuestionIds(last, examId), rng);
+  return shuffle(missedQuestionIds(last, examId), rng).slice(0, PRACTICE_COUNT);
 }
 
 export function questionById(id: string): Question | undefined {

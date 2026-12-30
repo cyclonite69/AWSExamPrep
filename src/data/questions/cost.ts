@@ -7,7 +7,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "Savings Plans",
+    topic: "Purchase options",
     stem: "A company runs a steady mix of EC2 and Fargate for a year or more. They want a discount and the freedom to change instance family and Region. Which purchase option fits?",
     choices: [
       "A Compute Savings Plan",
@@ -31,7 +31,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "Idle resources",
+    topic: "Right-sizing and idle resources",
     stem: "A bill review finds unattached EBS volumes and Elastic IP addresses that are not associated with running instances. Which action cuts that waste without changing architecture?",
     choices: [
       "Delete the unattached volumes and release the unused Elastic IPs",
@@ -55,7 +55,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "S3 Standard-IA",
+    topic: "S3 cost optimization",
     stem: "Objects are read about once a month. When they are read, the application needs them immediately. Losing an Availability Zone must not lose the objects. Which class fits?",
     choices: ["S3 Standard", "S3 Standard-IA", "S3 One Zone-IA", "S3 Glacier Deep Archive"],
     answer: 1,
@@ -74,7 +74,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "Right-sizing",
+    topic: "Right-sizing and idle resources",
     stem: "Compute Optimizer reports that a steady web fleet is using a small fraction of its CPU and memory. The fleet must stay up, and demand does not spike. What is the most cost-effective next step?",
     choices: [
       "Move the fleet to a smaller instance size that still clears the utilization, then consider a Savings Plan",
@@ -98,7 +98,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "CloudFront",
+    topic: "Data transfer cost",
     stem: "The largest line on the bill is data transfer out to the internet for images that many users fetch repeatedly from an EC2 origin. Which change reduces that repeated origin transfer?",
     choices: [
       "Put Amazon CloudFront in front of the origin and cache the images",
@@ -122,7 +122,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "gp2 to gp3",
+    topic: "Right-sizing and idle resources",
     stem: "A fleet of gp2 volumes was sized up over the years only to earn more IOPS. The volumes now have more gigabytes than the data needs. What is the cost-effective volume change?",
     choices: [
       "Migrate them to gp3 and set the IOPS and throughput the workload actually uses",
@@ -146,7 +146,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "DynamoDB capacity",
+    topic: "Right-sizing and idle resources",
     stem: "A new DynamoDB table will be hit by unpredictable spikes, including long quiet periods. The team does not want to estimate read and write capacity or throttle the first launch. Which capacity mode fits?",
     choices: [
       "On-demand",
@@ -170,7 +170,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "NAT and S3",
+    topic: "Data transfer cost",
     stem: "Private instances download packages from the internet and also read several terabytes a day from S3, all of it through a NAT gateway. The NAT data-processing charge dominates the bill. The instances must stay private. What removes the S3 portion of that charge?",
     choices: [
       "An S3 gateway VPC endpoint, with the private route tables pointed at it for the S3 prefix",
@@ -194,7 +194,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Spot",
+    topic: "Purchase options",
     stem: "A nightly batch can start any time after 18:00 and must finish before 08:00. Tasks checkpoint to S3 every few minutes and can resume if an instance disappears. Which compute option is the most cost-effective?",
     choices: [
       "Spot Instances, with the job resuming from the last checkpoint",
@@ -218,7 +218,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Glacier Deep Archive",
+    topic: "S3 cost optimization",
     stem: "Compliance logs must be kept for seven years. They are read only if an auditor asks, and a retrieval time of up to 12 hours is acceptable. The storage cost must be as low as possible. Where should lifecycle rules land them?",
     choices: [
       "S3 Glacier Deep Archive",
@@ -242,7 +242,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Instance schedules",
+    topic: "Right-sizing and idle resources",
     stem: "A development environment is used on weekdays from 09:00 to 18:00 in one time zone. Nobody connects after that, and the instances do not need to keep running to retain their EBS data. What is the most cost-effective operations change?",
     choices: [
       "Stop the instances outside working hours, and start them again on the weekday morning schedule",
@@ -266,7 +266,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "Compute Savings Plans",
+    topic: "Purchase options",
     stem: "A company commits to steady baseline spend across AWS compute, but plans to migrate several EC2 workloads to AWS Fargate and AWS Lambda over the next year. Which commitment plan gives the largest discount while preserving that flexibility?",
     choices: [
       "Compute Savings Plans",
@@ -290,7 +290,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "AWS Graviton",
+    topic: "Purchase options",
     stem: "A containerized Linux microservice built in Go runs smoothly on x86_64 c6i instances and can easily cross-compile to ARM64. The team wants better price-performance with zero architectural rewrite. What change fits?",
     choices: [
       "Rebuild the image for ARM64 and migrate to AWS Graviton-based instances (such as c7g/c8g or Graviton Fargate)",
@@ -314,7 +314,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "S3 Glacier Instant Retrieval",
+    topic: "S3 cost optimization",
     stem: "Medical imaging archives in S3 are accessed roughly once every quarter, but when a doctor opens an older scan, the image must load within milliseconds. Which storage class minimizes cost while keeping instant access?",
     choices: [
       "S3 Glacier Instant Retrieval",
@@ -338,7 +338,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "AWS Cost Anomaly Detection",
+    topic: "Cost visibility",
     stem: "A misconfigured Lambda loop or runaway NAT gateway can rack up thousands of dollars before the monthly bill arrives. Which free AWS feature uses machine learning to detect unusual spend spikes and alert the team automatically?",
     choices: [
       "AWS Cost Anomaly Detection",
@@ -362,7 +362,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Cross-AZ data transfer",
+    topic: "Data transfer cost",
     stem: "An HPC data-processing cluster exchanges hundreds of terabytes per month between worker nodes. AWS Cost Explorer shows huge 'EC2-Other' regional data-transfer charges. Nodes are spread across three Availability Zones, though the batch job is easily re-runnable and needs no Multi-AZ HA. What cuts that bill immediately?",
     choices: [
       "Run the tightly coupled cluster inside one Availability Zone (such as a cluster placement group)",
@@ -386,7 +386,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Lambda memory right-sizing",
+    topic: "Right-sizing and idle resources",
     stem: "A CPU-bound AWS Lambda function runs at 128 MB memory and takes 9 seconds per invocation. Raising memory to 512 MB drops duration to 2 seconds. How does that change affect cost?",
     choices: [
       "Total cost is roughly lower because Lambda allocates CPU proportionally with memory, cutting duration by more than 4x",
@@ -410,7 +410,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "Mixed Auto Scaling purchase options",
+    topic: "Purchase options",
     stem: "An application needs a guaranteed baseline of 4 EC2 instances at all times, plus up to 20 extra fault-tolerant workers during daytime bursts that can handle occasional interruption. Which Auto Scaling capacity configuration minimizes cost safely?",
     choices: [
       "Mixed instances policy with an On-Demand base capacity of 4 and Spot Instances for burst capacity above the base",
@@ -434,7 +434,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "S3 Storage Lens",
+    topic: "S3 cost optimization",
     stem: "An organization owns 400 S3 buckets across 30 AWS accounts and wants a single dashboard showing incomplete multipart uploads, unencrypted buckets, storage-class distribution, and free optimization metrics. Which S3 feature provides this?",
     choices: [
       "Amazon S3 Storage Lens",
@@ -459,7 +459,7 @@ export const costQuestions: Question[] = [
     level: "associate",
     domain: "cost",
     pillar: "cost",
-    topic: "Reducing S3 and NAT bills",
+    topic: "Data transfer cost",
     stem: "A company's AWS bill shows two fast-growing lines: (1) high NAT gateway per-GB charges from private EC2 instances pulling large artifacts from S3, and (2) terabytes of old build logs sitting forever in S3 Standard. Which TWO zero-downtime changes directly reduce both costs?",
     choices: [
       "Create an S3 Gateway VPC endpoint and route private subnet S3 traffic through it",
@@ -486,7 +486,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "EC2 fleet cost levers",
+    topic: "Purchase options",
     stem: "A web platform runs a steady 24/7 fleet of Linux EC2 instances plus non-production dev environments that sit idle every night and weekend. Currently everything runs On-Demand on older x86 gp2 volumes. Which TWO changes offer immediate, low-risk savings with minimal code changes?",
     choices: [
       "Schedule automated stop/start for dev environments outside working hours",
@@ -513,7 +513,7 @@ export const costQuestions: Question[] = [
     level: "exam",
     domain: "cost",
     pillar: "cost",
-    topic: "FinOps visibility and guardrails",
+    topic: "Cost visibility",
     stem: "A fast-growing startup with 15 AWS accounts wants early warning before unexpected spend spikes hit the monthly bill, plus automated visibility into which accounts and projects drive costs. Which TWO AWS features should they enable?",
     choices: [
       "AWS Budgets alerts on forecasted monthly spend plus AWS Cost Anomaly Detection",

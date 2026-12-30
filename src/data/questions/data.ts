@@ -7,7 +7,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "resilient",
-    topic: "RDS Multi-AZ",
+    topic: "RDS and Aurora",
     stem: "A relational database must fail over automatically if an Availability Zone is lost. The standby does not need to serve read queries. Which deployment meets that with the least extra design?",
     choices: [
       "A Multi-AZ RDS DB instance",
@@ -31,7 +31,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "Read replicas",
+    topic: "RDS and Aurora",
     stem: "Reporting queries are slowing the primary RDS instance. A lag of a minute or two is acceptable. Reports must not run on the primary. What should be added?",
     choices: [
       "A Multi-AZ standby, and point the reports at the standby endpoint",
@@ -55,7 +55,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "resilient",
-    topic: "Aurora",
+    topic: "RDS and Aurora",
     stem: "A relational database needs storage replicated across three Availability Zones, up to 15 read replicas, and failover that does not depend on replaying a large redo log. Which engine family fits?",
     choices: [
       "Amazon Aurora",
@@ -103,7 +103,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "DAX",
+    topic: "DynamoDB",
     stem: "A DynamoDB table already meets its throughput targets, but one popular item is read so often that the application needs microsecond cache hits. Eventually consistent reads of that item are acceptable. What should be added?",
     choices: [
       "DynamoDB Accelerator (DAX)",
@@ -127,7 +127,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "resilient",
-    topic: "Global tables",
+    topic: "DynamoDB",
     stem: "A key-value workload must accept writes in two Regions at the same time and present low read latency to users in both. What provides multi-active replication?",
     choices: [
       "DynamoDB global tables",
@@ -151,7 +151,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "ElastiCache",
+    topic: "Caching",
     stem: "A leaderboard needs sorted sets, replication, and the option to persist. The data is a cache and a small derived store, not the system of record. Which engine fits?",
     choices: [
       "ElastiCache for Redis OSS",
@@ -175,7 +175,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "secure",
-    topic: "Encrypt existing RDS",
+    topic: "RDS and Aurora",
     stem: "An existing unencrypted RDS DB instance must be encrypted at rest. Downtime for a cutover is acceptable. There is no toggle for encryption on the running instance. What is the path?",
     choices: [
       "Stop the instance and enable encryption in the console. AWS rewrites the volume in place",
@@ -199,7 +199,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "RDS Proxy",
+    topic: "RDS and Aurora",
     stem: "Hundreds of Lambda functions open a new database connection on each invocation. RDS is running out of connections long before it runs out of CPU. What absorbs the connection churn with the least application redesign?",
     choices: [
       "Amazon RDS Proxy between the functions and the database",
@@ -223,7 +223,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "resilient",
-    topic: "Aurora Global",
+    topic: "RDS and Aurora",
     stem: "A relational system must keep serving reads in a second Region, with replication lag typically around a second, and it must be able to promote that Region if the primary Region fails. Which service meets the lag target?",
     choices: [
       "Aurora Global Database",
@@ -247,7 +247,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "RDS vs DynamoDB",
+    topic: "RDS and Aurora",
     stem: "An order system needs multi-row transactions, joins across several normalized tables, and a stable SQL schema. Peak load is moderate and already fits on a single writer. Which database is the appropriate primary store?",
     choices: [
       "Amazon Aurora or Amazon RDS",
@@ -271,7 +271,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "ElastiCache",
+    topic: "Caching",
     stem: "An RDS-backed product page runs the same read query thousands of times a minute. Results can be a minute out of date. The team wants to cut read load on the database without operating a second SQL engine. What should sit in front of RDS?",
     choices: [
       "Amazon ElastiCache",
@@ -295,7 +295,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "DynamoDB Streams",
+    topic: "DynamoDB",
     stem: "Whenever a customer updates their profile item in Amazon DynamoDB, the application must asynchronously send a welcome email and update a search index without slowing down the original write. What fits?",
     choices: [
       "DynamoDB Streams triggering an AWS Lambda function",
@@ -319,7 +319,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "cost",
-    topic: "DynamoDB TTL",
+    topic: "DynamoDB",
     stem: "A DynamoDB table stores user session tokens that become useless after 24 hours. Removing expired rows currently burns write capacity units every night. Which feature eliminates that cleanup cost?",
     choices: [
       "DynamoDB Time to Live (TTL) on an epoch-timestamp attribute",
@@ -343,7 +343,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "DynamoDB GSI vs LSI",
+    topic: "DynamoDB",
     stem: "A DynamoDB table is already in production and holds millions of orders keyed by orderId. A new dashboard needs fast queries by customerEmail, which is not the existing partition key. What should you add?",
     choices: [
       "A Global Secondary Index (GSI) with customerEmail as its partition key",
@@ -367,7 +367,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "cost",
-    topic: "Aurora Serverless v2",
+    topic: "RDS and Aurora",
     stem: "An internal SaaS application uses a PostgreSQL-compatible database with unpredictable bursts during business hours and long quiet periods overnight. The team wants instant, fine-grained automatic capacity scaling without managing instance-class failovers. What fits?",
     choices: [
       "Amazon Aurora Serverless v2 (PostgreSQL-compatible)",
@@ -391,7 +391,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "Amazon Redshift",
+    topic: "Analytics databases",
     stem: "A retail company needs to run complex SQL aggregations across 40 TB of historical sales data from multiple systems for executive BI dashboards. Which database service is purpose-built for this?",
     choices: [
       "Amazon Redshift",
@@ -415,7 +415,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "cost",
-    topic: "Amazon Athena",
+    topic: "Analytics databases",
     stem: "Security engineers occasionally run ad hoc SQL queries against 2 TB of gzipped CloudTrail logs stored in Amazon S3. They want zero database servers to load, manage, or keep running between queries. Which service fits?",
     choices: [
       "Amazon Athena querying S3 directly (ideally partitioned in Parquet)",
@@ -439,7 +439,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "Amazon OpenSearch Service",
+    topic: "Analytics databases",
     stem: "A platform team aggregates millions of JSON application logs daily and needs fast full-text search, fuzzy matching, log analytics, and visual dashboards with Kibana/Dashboards UI. Which managed service fits?",
     choices: [
       "Amazon OpenSearch Service",
@@ -463,7 +463,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "resilient",
-    topic: "AWS DMS and SCT",
+    topic: "Migration and specialty databases",
     stem: "A company is migrating a live 4 TB on-premises Oracle database to Amazon Aurora PostgreSQL with minimal downtime. Which pair of AWS tools handles schema conversion and ongoing change-data replication?",
     choices: [
       "AWS Schema Conversion Tool (SCT) and AWS Database Migration Service (DMS) with CDC",
@@ -487,7 +487,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "Amazon Neptune",
+    topic: "Migration and specialty databases",
     stem: "A fraud-detection platform needs millisecond traversals across billions of interconnected relationships linking accounts, devices, cards, and addresses to detect rings of colluding actors. Which AWS database fits?",
     choices: [
       "Amazon Neptune (graph database)",
@@ -511,7 +511,7 @@ export const dataQuestions: Question[] = [
     level: "associate",
     domain: "data",
     pillar: "performant",
-    topic: "Amazon DocumentDB",
+    topic: "Migration and specialty databases",
     stem: "A team runs a legacy MongoDB workload storing nested JSON product catalogs and wants a managed AWS database that preserves MongoDB API compatibility with automatic storage scaling and Multi-AZ availability. Which service fits?",
     choices: [
       "Amazon DocumentDB (with MongoDB compatibility)",
@@ -536,7 +536,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "Scaling heavy read workloads",
+    topic: "RDS and Aurora",
     stem: "An e-commerce API backed by Amazon RDS PostgreSQL experiences slow response times during flash sales. 95 percent of traffic is repeated catalog reads, while writes stay light. Which TWO additions offload read traffic from the primary database?",
     choices: [
       "Add Amazon ElastiCache for Redis to cache hot catalog queries",
@@ -563,7 +563,7 @@ export const dataQuestions: Question[] = [
     level: "exam",
     domain: "data",
     pillar: "performant",
-    topic: "Low-latency serverless data layer",
+    topic: "DynamoDB",
     stem: "A global gaming leaderboard runs on Amazon DynamoDB. Players in Europe and Asia need sub-10ms local reads and writes with automatic multi-Region replication, plus microsecond in-memory caching for hot read keys inside each Region. Which TWO features provide this?",
     choices: [
       "DynamoDB Global Tables across the target Regions",

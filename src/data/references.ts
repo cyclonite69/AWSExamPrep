@@ -294,63 +294,66 @@ function foundationReference(topic: string): QuestionReference {
 }
 
 function serviceReference(topic: string, domain: DomainId): QuestionReference {
+  if (/macie/i.test(topic)) return references.macie;
+  if (/guardduty/i.test(topic)) return references.guardduty;
+  if (/inspector/i.test(topic)) return references.inspector;
+  if (/security hub/i.test(topic)) return references.securityHub;
+  if (/detective/i.test(topic)) return references.detective;
+  if (/waf/i.test(topic)) return references.waf;
+  if (/shield/i.test(topic)) return references.shield;
+  if (/audit manager/i.test(topic)) return references.auditManager;
+  if (/firewall manager/i.test(topic)) return references.firewallManager;
+  if (/network firewall|dns firewall/i.test(topic)) return references.networkFirewall;
+  if (/cloudfront/i.test(topic)) return references.cloudfront;
+  if (/cloudtrail/i.test(topic)) return references.cloudtrail;
+  if (/cloudwatch|metric filter|log group|subscription filter/i.test(topic))
+    return references.cloudwatchLogs;
+  if (/secret|parameter store/i.test(topic)) return references.secrets;
+  if (/certificate|acm/i.test(topic)) return references.acm;
+  if (/control tower|landing zone/i.test(topic)) return references.controlTower;
+  if (/resource access manager|\bram\b|resource sharing/i.test(topic)) return references.ram;
+  if (/artifact/i.test(topic)) return references.artifact;
+  if (/systems manager|session manager|patching/i.test(topic)) return references.ssm;
+  if (/load balancing/i.test(topic)) return references.loadBalancing;
+  if (/caching|elasticache/i.test(topic)) return references.elasticache;
+  if (/analytics databases|redshift/i.test(topic)) return references.redshift;
+  if (/event-driven|eventbridge/i.test(topic)) return references.eventbridge;
+  if (/hybrid connectivity|direct connect/i.test(topic)) return references.directConnect;
+  if (/edge and workload protection/i.test(topic)) return references.waf;
+  if (/detection and compliance/i.test(topic)) return references.guardduty;
   if (/s3|bucket|presigned/i.test(topic)) return references.s3;
   if (/savings plans/i.test(topic)) return references.savingsPlans;
-  if (/direct connect/i.test(topic)) return references.directConnect;
   if (/nat|vpc|private link|peering|nacl|transit gateway|ipv6|hybrid dns/i.test(topic))
     return references.vpc;
   if (/route 53/i.test(topic)) return references.route53;
-  if (/cloudfront/i.test(topic)) return references.cloudfront;
   if (/global accelerator/i.test(topic)) return references.globalAccelerator;
   if (/load balancer|\belb\b|\balb\b|\bnlb\b/i.test(topic)) return references.loadBalancing;
-  if (/session manager/i.test(topic)) return references.ssm;
   if (/iam|permission boundary|service control|cross-account|root user/i.test(topic))
     return references.iam;
   if (/organization trail|organization|guardrails/i.test(topic)) return references.organizations;
-  if (/cloudtrail/i.test(topic)) return references.cloudtrail;
   if (/config/i.test(topic)) return references.config;
   if (/kms|key polic|encrypt/i.test(topic)) return references.kms;
-  if (/guardduty/i.test(topic)) return references.guardduty;
-  if (/macie/i.test(topic)) return references.macie;
-  if (/inspector/i.test(topic)) return references.inspector;
-  if (/waf/i.test(topic)) return references.waf;
-  if (/shield/i.test(topic)) return references.shield;
-  if (/secret|parameter store/i.test(topic)) return references.secrets;
-  if (/certificate|acm|tls/i.test(topic)) return references.acm;
   if (/cognito/i.test(topic)) return references.cognito;
-  if (/firewall manager/i.test(topic)) return references.firewallManager;
-  if (/network firewall|dns firewall/i.test(topic)) return references.networkFirewall;
-  if (/security hub/i.test(topic)) return references.securityHub;
-  if (/detective/i.test(topic)) return references.detective;
   if (/cloudhsm/i.test(topic)) return references.cloudhsm;
-  if (/control tower|landing zone/i.test(topic)) return references.controlTower;
-  if (/audit manager/i.test(topic)) return references.auditManager;
-  if (/cloudwatch|metric filter|log group|subscription filter/i.test(topic))
-    return references.cloudwatchLogs;
-  if (/artifact/i.test(topic)) return references.artifact;
-  if (/identity center|federat|saml|oidc|sts|assume/i.test(topic))
-    return references.identityCenter;
-  if (/resource access manager|\bram\b/i.test(topic)) return references.ram;
+  if (/identity center|federat|saml|oidc|sts|assume/i.test(topic)) return references.identityCenter;
   if (/\becr\b|container image|image scan/i.test(topic)) return references.ecr;
   if (/aurora/i.test(topic)) return references.aurora;
   if (/rds/i.test(topic)) return references.rds;
   if (/dynamodb|dax/i.test(topic)) return references.dynamodb;
-  if (/elasticache/i.test(topic)) return references.elasticache;
-  if (/redshift/i.test(topic)) return references.redshift;
   if (/athena/i.test(topic)) return references.athena;
   if (/opensearch/i.test(topic)) return references.opensearch;
-  if (/dms|sct/i.test(topic)) return references.dms;
+  if (/dms|sct|specialty databases/i.test(topic)) return references.dms;
   if (/neptune/i.test(topic)) return references.neptune;
   if (/documentdb/i.test(topic)) return references.documentdb;
   if (/sqs|queue|dead-letter|visibility timeout|fifo/i.test(topic)) return references.sqs;
   if (/sns|fan-out|message filtering/i.test(topic)) return references.sns;
-  if (/eventbridge/i.test(topic)) return references.eventbridge;
   if (/step functions/i.test(topic)) return references.stepFunctions;
   if (/kinesis/i.test(topic)) return references.kinesis;
   if (/backup|restore/i.test(topic)) return references.backup;
   if (/lambda/i.test(topic)) return references.lambda;
-  if (/ecs|fargate/i.test(topic)) return references.ecs;
-  if (/efs/i.test(topic)) return references.efs;
+  if (/ecs|fargate|container/i.test(topic)) return references.ecs;
+  if (/tls/i.test(topic)) return references.acm;
+  if (/efs|shared file/i.test(topic)) return references.efs;
   if (/fsx for lustre/i.test(topic)) return references.fsxLustre;
   if (/fsx/i.test(topic)) return references.fsx;
   if (/auto scaling|predictive scaling/i.test(topic)) return references.autoscaling;
@@ -381,16 +384,28 @@ export function referencesForQuestion(question: Question): QuestionReference[] {
     : question.domain === "foundations"
       ? [foundationReference(question.topic)]
       : [serviceReference(question.topic, question.domain)];
-  if (/rds vs dynamodb/i.test(question.topic)) {
-    specific.push(references.dynamodb, references.databaseChoice);
+  if (/rds and aurora|database services/i.test(question.topic)) {
+    specific.push(references.rds, references.aurora);
   }
-  if (/low-latency serverless data layer/i.test(question.topic)) {
-    specific.push(references.dynamodb, references.lambda);
+  if (/dynamodb/i.test(`${question.topic} ${question.stem}`)) {
+    specific.push(references.dynamodb);
   }
   if (/kinesis.*sqs/i.test(question.topic)) specific.push(references.kinesis);
   if (/nat.*s3|s3.*nat/i.test(question.topic)) specific.push(references.vpc);
   if (/cloudtrail.*config|config.*cloudtrail/i.test(question.topic)) {
     specific.push(references.config, references.cloudtrail);
+  }
+  if (/macie and s3/i.test(question.topic)) specific.push(references.s3);
+  if (/secrets manager and acm/i.test(question.topic)) specific.push(references.acm);
+  if (/config and waf/i.test(question.topic)) specific.push(references.config);
+  if (/config and audit manager/i.test(question.topic)) specific.push(references.config);
+  if (/artifact and resource sharing/i.test(question.topic)) specific.push(references.artifact);
+  if (/security hub and detective/i.test(question.topic)) specific.push(references.detective);
+  if (/load balancing and dns/i.test(question.topic)) specific.push(references.route53);
+  if (/hybrid connectivity/i.test(question.topic)) specific.push(references.vpc);
+  if (/containers and tls/i.test(question.topic)) specific.push(references.acm);
+  if (/analytics databases/i.test(question.topic)) {
+    specific.push(references.athena, references.opensearch);
   }
   if (question.domain === "cost") specific.push(references.costs);
   if (question.examId === "scs-c02") specific.push(references.scsExam);

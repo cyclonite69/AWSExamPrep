@@ -63,6 +63,7 @@ function formatShortDate(ts: number) {
 }
 
 export function HomeView() {
+  const hydrated = useStudy((state) => state.hydrated);
   const selectedExam = useStudy((state) => state.selectedExam);
   const notesByQuestion = useStudy((state) => state.notesByQuestion);
   const setExam = useStudy((state) => state.setExam);
@@ -198,8 +199,12 @@ export function HomeView() {
     : [];
   const noteItems = Object.entries(notesByQuestion).flatMap(([id, note]) => {
     const question = questionById(id);
-    return question ? [{ id, note, question }] : [];
+    return question && question.examId === selectedExam ? [{ id, note, question }] : [];
   });
+
+  if (!hydrated) {
+    return <p>Loading your study progress…</p>;
+  }
 
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
@@ -341,7 +346,9 @@ export function HomeView() {
           )}
           {missedCount > 0 && (
             <button type="button" className="tap tap-ghost w-full" onClick={() => launch("missed")}>
-              Missed {module.name} questions · {missedCount}
+              {missedCount > PRACTICE_COUNT
+                ? `Review next ${PRACTICE_COUNT} missed`
+                : `Missed ${module.name} questions · ${missedCount}`}
             </button>
           )}
           {armed && (
@@ -532,8 +539,8 @@ export function HomeView() {
             <h2 id="saved-notes-heading" className="font-display text-xl">
               Saved question notes
             </h2>
-            <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface px-3">
-              {noteItems.slice(0, 8).map(({ id, note, question }) => (
+            <ul className="mt-3 max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line bg-surface px-3">
+              {noteItems.map(({ id, note, question }) => (
                 <li key={id}>
                   <button
                     type="button"
@@ -552,9 +559,6 @@ export function HomeView() {
                 </li>
               ))}
             </ul>
-            {noteItems.length > 8 && (
-              <p className="mt-2 text-xs text-muted">Showing 8 of {noteItems.length} notes.</p>
-            )}
           </section>
         )}
         {isSaa && (
