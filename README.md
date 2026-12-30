@@ -5,15 +5,14 @@ AWS Exam Prep is a browser-based study app organized into certification modules.
 ## Features
 
 - Study SAA-C03 topics in 10-question domain drills or use Climb for adaptive practice.
-- Practice Cloud Practitioner questions 10 at a time, review due or missed questions, or sit the full SAA question pool.
+- Practice Cloud Practitioner questions 10 at a time, review due or missed questions, or start the full-bank All SAA drill.
 - Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains.
 - Practice both single-answer and multi-select questions with explanations for each option.
-- Work in short 10-question practice sets, launch due reviews, and drill a searched topic directly.
 - Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
-- Track readiness and session history, revisit saved question notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
+- Track module-scoped readiness and session history, compare score trends within the same mode, revisit saved notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
 - Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls and timed-exam status.
 
-The Cloud Practitioner module has 90 foundation practice questions across all four CLF-C02 domains, including multi-select questions. Practice runs in sets of 10, with missed and unseen questions first. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions and the existing 20-question mini and 65-question full mock modes.
+The Cloud Practitioner module has 90 foundation practice questions across all four CLF-C02 domains, including 12 multi-select questions. Practice and domain drills run in sets of up to 10, prioritizing missed, unseen, and due questions. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions, a full-bank All SAA learn mode, and the 20-question mini and 65-question timed full mock modes.
 
 ## Requirements
 

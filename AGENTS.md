@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is AWS Exam Prep, a client-side AWS study app built with TanStack Start, React, and TypeScript. Exam module metadata and question ownership live in `src/data/`; shared UI lives in `src/components/`, persisted Zustand state in `src/store/`, routes in `src/routes/`, and shared helpers in `src/lib/`. Static assets belong in `public/`. `src/routeTree.gen.ts` is generated; do not edit it by hand.
+This is AWS Exam Prep, a client-side AWS study app built with TanStack Start, React, and TypeScript. Exam module metadata and question ownership live in `src/data/`; shared UI lives in `src/components/`, persisted Zustand state in `src/store/`, routes in `src/routes/`, and shared helpers in `src/lib/`. Question banks are grouped by exam and domain in `src/data/questions/`; AWS references are mapped in `src/data/references.ts`. Static assets belong in `public/`. `src/routeTree.gen.ts` is generated; do not edit it by hand.
 
 ## Build, Test, and Development Commands
 
@@ -18,11 +18,11 @@ Run commands from the repository root:
 - `npm run lint` runs ESLint across the project.
 - `npm run format` formats files with Prettier.
 
-Unit tests live in `tests/*.test.ts` and use Node's built-in test runner with a small TypeScript loader. Browser tests live in `tests/e2e/*.spec.ts`; install Chromium with `npx playwright install chromium` before running them locally. For code changes, run unit tests, UI tests, typecheck, lint, and build. Import validation must reject malformed progress without changing existing state.
+Unit tests live in `tests/*.test.ts` and use Node's built-in test runner with a small TypeScript loader. Browser tests live in `tests/e2e/*.spec.ts`; install Chromium with `npx playwright install chromium` before running them locally. Playwright is configured for one worker because concurrent browser startup can race client hydration. For code changes, run unit tests, UI tests, typecheck, lint, and build. Import validation must reject malformed progress without changing existing state.
 
 ## Coding Style & Naming Conventions
 
-Use TypeScript and React function components. Follow Prettier: two-space indentation, double quotes, semicolons, trailing commas, and a 100-character print width. Use `@/*` for imports from `src/`. Use lowercase kebab-case file names (for example, `quiz-view.tsx`), PascalCase component and type names, and camelCase functions and values. Prefix intentionally unused variables or arguments with `_`. Keep browser APIs such as `localStorage` behind SSR-safe code paths. Keep study metrics and review queues scoped to the selected `ExamId`. CLF-C02 questions use its four official domain IDs and weights; only SAA-C03 questions carry Well-Architected pillar tags.
+Use TypeScript and React function components. Follow Prettier: two-space indentation, double quotes, semicolons, trailing commas, and a 100-character print width. Use `@/*` for imports from `src/`. Use lowercase kebab-case file names (for example, `quiz-view.tsx`), PascalCase component and type names, and camelCase functions and values. Prefix intentionally unused variables or arguments with `_`. Keep browser APIs such as `localStorage` behind SSR-safe code paths. Keep study metrics and review queues scoped to the selected `ExamId`. CLF-C02 questions use its four official domain IDs and weights and do not carry SAA pillars. SAA-C03 questions require one of the four Well-Architected pillar tags. Single-answer items use four choices; multi-select items use four to six choices with matching explanations.
 
 ## Testing Guidelines
 

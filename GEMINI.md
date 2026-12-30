@@ -82,7 +82,7 @@ Module pools: CLF-C02 has 90 foundation practice questions across its four offic
 
 - **Climb (`climb`, 10 questions, learn mode):** Starts with CLF-C02 warm-up sets that prioritize at least 3 answers in each official CLF domain and 75% overall accuracy before moving to SAA scenarios. Then picks 4/3/3 questions across the 3 weakest SAA domains (missed first; prefers `exam` level once a domain has ≥ 6 seen and ≥ 80% accuracy).
 - **Cloud Practitioner (`foundation`, 90 questions, learn mode):** Shuffled CLF-C02 practice bank, grouped by all four official domains. No timed mock is offered.
-- **Domain drill (`domain`, learn mode):** All questions in the chosen domain.
+- **Domain drill (`domain`, up to 10 questions, learn mode):** A short set from the chosen domain, prioritized missed, unseen, due, then previously correct questions.
 - **Mini exam (`mini`, 20 questions, 40 min, timed):** Weighted by official SAA-C03 pillars; no reveals until submit.
 - **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost).
 - **All SAA (`all-saa`, all 144 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
@@ -91,7 +91,7 @@ Module pools: CLF-C02 has 90 foundation practice questions across its four offic
 - **Due (`due`, up to 10 questions, learn mode):** Starts questions whose `nextDueAt` has arrived, scoped to the selected exam.
 - **Progress transfer:** Home exports a dated JSON backup and imports validated JSON files up to 2 MB; rejected imports leave current progress intact.
 - **Study videos:** Home links to optional third-party YouTube lessons. Treat them as supplemental because service details can change; use the official AWS references for current behavior.
-- **Choice shuffling:** Every session generates a seeded permutation (`choiceOrders`) per question; `picks` and `lastByQuestion` store canonical indices (`0`–`3`).
+- **Choice shuffling:** Every session generates a seeded permutation (`choiceOrders`) per question; `picks` and `lastByQuestion` store canonical indices (`0`–`3` for single-answer, `0`–`5` for multi-select).
 - **Module-scoped progress:** History, missed/due counts, domain search, and readiness use the selected exam's explicit question pool. Climb remains an SAA mode and may begin with CLF questions; those answers remain owned by CLF.
 - **Readiness:** Each selected module domain earns `credit = accuracy * min(1, seen / 6)`; CLF-C02 readiness weights those credits by official domain percentages, while SAA readiness averages its domains.
 
@@ -107,7 +107,7 @@ Module pools: CLF-C02 has 90 foundation practice questions across its four offic
 - **Path alias:** Use `@/*` for imports from `src/*`.
 - **Formatting:** Prettier uses double quotes, semicolons, trailing commas (`all`), and `printWidth: 100`.
 - **Linting:** ESLint flat config (`eslint.config.mjs`); prefix intentionally unused variables/args with `_`.
-- **Adding questions:** Follow the `Question` schema in `src/data/types.ts`—every item requires a unique `id`, valid `level`/`domain`/`pillar`, exactly 4 `choices`, `answer` in `0..3`, a non-empty `explain`, and exactly 4 `why` explanations (one per choice). `assertBank()` throws at runtime if any invariant fails.
+- **Adding questions:** Follow the `Question` schema in `src/data/types.ts`. Every item needs a unique ID, valid exam owner/domain, non-empty stem/explanation, and one `why` explanation per choice. Single-answer questions have exactly four choices and one answer index; multi-select questions have four to six choices and two or more distinct answer indices. CLF-C02 questions use `foundation` level and no SAA pillar; SAA-C03 questions require a valid Well-Architected pillar. `assertBank()` checks these rules at runtime.
 - **Hydration safety:** Keep `skipHydration: true` on `useStudy` and avoid reading `Date.now()` / `localStorage` in ways that cause SSR mismatches.
 - **Accessibility:** Preserve visible focus indicators, keyboard operability, accessible control names/states, and timer announcements that do not speak every second.
 - **Verification:** Run `npm run typecheck`, `npm run lint`, and `npm run build` after code changes.
