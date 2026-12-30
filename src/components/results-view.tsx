@@ -1,4 +1,6 @@
+import { useState } from "react";
 import {
+  PRACTICE_COUNT,
   benchmarkLabel,
   formatClock,
   hasPick,
@@ -11,12 +13,15 @@ import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices } from "@/data/types";
 import { QuestionReferences } from "@/components/question-references";
 import { sessionExamId, useStudy, type SessionResult } from "@/store/study";
 
+type ReviewFilter = "all" | "missed" | "flagged";
+
 export function ResultsView({ sessionId }: { sessionId?: string }) {
   const hydrated = useStudy((state) => state.hydrated);
   const resultId = useStudy((state) => state.resultId);
   const sessions = useStudy((state) => state.sessions);
   const start = useStudy((state) => state.start);
   const openHome = useStudy((state) => state.openHome);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const result =
     sessions.find((item) => item.id === (sessionId ?? resultId)) ??
     (sessionId ? undefined : sessions[0]);
@@ -43,7 +48,13 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
   const flaggedIds = result.flaggedIds ?? [];
   const flaggedSet = new Set(flaggedIds);
   const missedSet = new Set(result.missedIds);
-  const flaggedCorrectIds = flaggedIds.filter((id) => !missedSet.has(id));
+  const missedReviewIds = result.missedIds.slice(0, PRACTICE_COUNT);
+  const flaggedReviewIds = flaggedIds.slice(0, PRACTICE_COUNT);
+  const reviewIds = result.questionIds.filter((id) => {
+    if (reviewFilter === "missed") return missedSet.has(id);
+    if (reviewFilter === "flagged") return flaggedSet.has(id);
+    return true;
+  });
 
   return (
     <div className="grid gap-8">
@@ -79,18 +90,22 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, result.missedIds, sessionExamId(result))}
+            onClick={() => start("review", result.domain, missedReviewIds, sessionExamId(result))}
           >
-            Review {result.missedIds.length} missed
+            {result.missedIds.length > PRACTICE_COUNT
+              ? `Review next ${PRACTICE_COUNT} missed`
+              : `Review ${result.missedIds.length} missed`}
           </button>
         )}
         {flaggedIds.length > 0 && (
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, flaggedIds, sessionExamId(result))}
+            onClick={() => start("review", result.domain, flaggedReviewIds, sessionExamId(result))}
           >
-            Review {flaggedIds.length} flagged
+            {flaggedIds.length > PRACTICE_COUNT
+              ? `Review next ${PRACTICE_COUNT} flagged`
+              : `Review ${flaggedIds.length} flagged`}
           </button>
         )}
         <button type="button" className="tap tap-ghost" onClick={openHome}>
@@ -137,31 +152,72 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl">
-          {result.missedIds.length === 0 ? "No misses" : "Missed questions"}
-        </h2>
-        {result.missedIds.length === 0 ? (
-          <p className="mt-2 text-muted">Every item in this sitting matched the best answer.</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-display text-2xl">This sitting</h2>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Review filter">
+            <FilterChip
+              pressed={reviewFilter === "all"}
+              onClick={() => setReviewFilter("all")}
+              label={`All ${result.questionIds.length}`}
+            />
+            <FilterChip
+              pressed={reviewFilter === "missed"}
+              onClick={() => setReviewFilter("missed")}
+              label={`Missed ${result.missedIds.length}`}
+            />
+            {flaggedIds.length > 0 && (
+              <FilterChip
+                pressed={reviewFilter === "flagged"}
+                onClick={() => setReviewFilter("flagged")}
+                label={`Flagged ${flaggedIds.length}`}
+              />
+            )}
+          </div>
+        </div>
+        {reviewIds.length === 0 ? (
+          <p className="mt-2 text-muted">
+            {reviewFilter === "missed"
+              ? "Every item in this sitting matched the best answer."
+              : "No flagged questions in this sitting."}
+          </p>
         ) : (
           <ul className="mt-3 divide-y divide-line border-y border-line">
-            {result.missedIds.map((id) => (
-              <QuestionDetailRow key={id} id={id} result={result} flagged={flaggedSet.has(id)} />
+            {reviewIds.map((id) => (
+              <QuestionDetailRow
+                key={id}
+                id={id}
+                result={result}
+                flagged={flaggedSet.has(id)}
+                missed={missedSet.has(id)}
+              />
             ))}
           </ul>
         )}
       </section>
-
-      {flaggedCorrectIds.length > 0 && (
-        <section>
-          <h2 className="font-display text-2xl">Flagged &amp; answered right</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
-            {flaggedCorrectIds.map((id) => (
-              <QuestionDetailRow key={id} id={id} result={result} flagged />
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
+  );
+}
+
+function FilterChip({
+  pressed,
+  onClick,
+  label,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1 text-xs ${
+        pressed ? "border-brass bg-brass-soft text-brass" : "border-line text-muted hover:text-fg"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -169,10 +225,12 @@ function QuestionDetailRow({
   id,
   result,
   flagged,
+  missed,
 }: {
   id: string;
   result: SessionResult;
   flagged: boolean;
+  missed: boolean;
 }) {
   const question = questionById(id);
   if (!question) return null;
@@ -184,6 +242,13 @@ function QuestionDetailRow({
       <details className="py-3">
         <summary className="min-h-11 text-pretty leading-relaxed">
           {question.stem}
+          <span
+            className={`ml-2 inline-block rounded-full border px-2 py-0.5 align-middle text-xs ${
+              missed ? "border-bad/40 bg-bad-soft text-bad" : "border-line bg-surface text-brass"
+            }`}
+          >
+            {missed ? "Missed" : "Correct"}
+          </span>
           {flagged && (
             <span className="ml-2 inline-block rounded-full border border-line bg-surface px-2 py-0.5 align-middle text-xs text-brass">
               Flagged
@@ -197,9 +262,9 @@ function QuestionDetailRow({
           <span className="text-brass">Best: </span>
           {best.map((index) => question.choices[index]).join(" · ")}
         </p>
-        {hasPick(pick) && !isCorrectPick(question, pick) && (
+        {hasPick(pick) && (
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            <span className="text-bad">Yours: </span>
+            <span className={missed ? "text-bad" : "text-brass"}>Yours: </span>
             {picked.map((index) => question.choices[index]).join(" · ")}
           </p>
         )}

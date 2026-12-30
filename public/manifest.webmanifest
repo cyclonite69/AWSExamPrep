@@ -1,0 +1,17 @@
+{
+  "name": "AWS Exam Prep",
+  "short_name": "AWS Exam Prep",
+  "description": "Practice AWS certification questions offline after the first load.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10161c",
+  "theme_color": "#10161c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

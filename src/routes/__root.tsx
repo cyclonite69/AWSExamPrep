@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { OfflineRegister } from "@/components/offline-register";
 import { Shell } from "@/components/shell";
 import { StudyRouteSync } from "@/components/study-route-sync";
 import appCss from "../styles.css?url";
@@ -20,6 +21,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -36,6 +38,7 @@ export const Route = createRootRoute({
       </head>
       <body>
         <StudyRouteSync />
+        <OfflineRegister />
         <Shell>
           <Outlet />
         </Shell>

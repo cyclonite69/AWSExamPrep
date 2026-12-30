@@ -6,14 +6,16 @@ AWS Exam Prep is a browser-based study app organized into certification modules.
 
 - Study shared topics and domains in sets of up to 10, or use Climb for adaptive SAA-C03 practice.
 - Practice Cloud Practitioner and Security Specialty questions 10 at a time, review due or missed questions in short sets, or start the full-bank All SAA drill.
-- Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains.
+- Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains. Cloud Practitioner and Security Specialty also offer 20-question timed practice sets that are not full official mocks.
+- Review every question from a completed sitting, including correct answers, with filters for missed and flagged items.
 - Practice both single-answer and multi-select questions with explanations for each option.
 - Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
-- Track module-scoped readiness and session history, compare score trends within the same mode, revisit saved notes, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
-- Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls and timed-exam status.
+- Track module-scoped readiness and session history, compare score trends for a chosen mode, revisit saved notes, and safely export or import browser progress as JSON (imports are limited to 2 MB, confirmed before applying, and validated).
+- Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls, timed-exam status, and shortcut help on small screens.
+- Install the app and keep studying offline after the first production load.
 - Resume an unfinished sitting from home. Sittings live at `/quiz`, and saved results live at `/results/<sessionId>`.
 
-The Cloud Practitioner module has 98 foundation practice questions across all four CLF-C02 domains, including 12 multi-select questions. Practice and domain drills run in sets of up to 10, prioritizing missed, unseen, and due questions. It remains a practice bank and does not claim to provide a full timed CLF-C02 mock. The SAA-C03 module has 144 questions, a full-bank All SAA learn mode, and the 20-question mini and 65-question timed full mock modes. The Security Specialty module has 113 practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, and does not claim to provide a timed SCS-C02 mock.
+The Cloud Practitioner module has 150 foundation practice questions across all four CLF-C02 domains, weighted 36 / 45 / 51 / 18 to match the official 24% / 30% / 34% / 12% split, including 18 multi-select questions. Practice and domain drills run in sets of up to 10, prioritizing missed, unseen, and due questions. Timed practice draws 20 questions in 30 minutes and is not a full official CLF-C02 mock. The SAA-C03 module has 156 questions, a full-bank All SAA learn mode, and the 20-question mini and 65-question timed full mock modes. The Security Specialty module has 113 practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains. Timed practice draws 20 questions in 50 minutes and is not a full official SCS-C02 mock.
 
 Sittings with more than one question show a question map. In learn mode, Next stays locked until the current answer is checked. Due review includes questions whose latest answer was wrong, plus previously correct questions whose review date has arrived. Correct answers return after 1, 3, 7, 14, then 30 days.
 
@@ -70,6 +72,6 @@ Playwright browser tests start a Vite server on port 4179. Local runs launch `/u
 
 ## Data and Deployment
 
-Study progress is stored in the browser’s `localStorage` under `meridian-saa-c03`; the app has no backend or user account. Export writes completed question history, notes, streak, and up to 20 saved sittings. It does not include an unfinished sitting. Import replaces saved progress and clears any active sitting. Rejected imports leave the current state unchanged.
+Study progress is stored in the browser’s `localStorage` under `meridian-saa-c03`; the app has no backend or user account. Export writes completed question history, notes, streak, and up to 20 saved sittings. It does not include an unfinished sitting. Import asks for confirmation, then replaces saved progress and clears any active sitting. Rejected imports leave the current state unchanged. Malformed saved progress is sanitized on load so valid records can still be restored. After a production visit, the app can be installed and reused offline.
 
 The Vite build uses Nitro’s Vercel preset. Deployment requires access to the target Vercel account and project.
