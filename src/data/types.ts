@@ -253,7 +253,7 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
       "Start with cloud concepts, AWS services, security, pricing, and support fundamentals.",
     domainIds: ["clf-concepts", "clf-security", "clf-services", "clf-billing"],
     timedExams: false,
-    modes: ["practice", "domain", "due", "missed", "review"],
+    modes: ["practice", "domain", "timed", "due", "missed", "review"],
   },
   {
     id: "saa-c03",
@@ -280,7 +280,7 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
       "scs-governance",
     ],
     timedExams: false,
-    modes: ["practice", "domain", "due", "missed", "review"],
+    modes: ["practice", "domain", "timed", "due", "missed", "review"],
   },
 ];
 

@@ -442,7 +442,7 @@ export function QuizView() {
             </button>
           )}
         </div>
-        <p className="mt-3 hidden text-xs text-muted md:block">
+        <p className="mt-3 text-xs text-muted">
           Keys 1–{order.length} {isMulti ? "toggle an answer" : "select an answer"}. F flags it.
         </p>
       </div>

@@ -34,7 +34,7 @@ npm run format     # prettier --write .
 ### App Source (`src/`)
 
 - `src/router.tsx` — Exports `getRouter()` with `AppErrorComponent`.
-- `src/routes/__root.tsx` — Root HTML shell, metadata, Google Fonts, and `StudyRouteSync`.
+- `src/routes/__root.tsx` — Root HTML shell, metadata, web manifest, Google Fonts, `StudyRouteSync`, and production service-worker registration.
 - `src/routes/index.tsx` — Home route rendering `HomeView`.
 - `src/routes/quiz.tsx` — Active sitting route rendering `QuizView`.
 - `src/routes/results.$sessionId.tsx` — Saved result route rendering `ResultsView`.
@@ -46,10 +46,11 @@ npm run format     # prettier --write .
 - `shell.tsx` — Sticky AWS Exam Prep header, home link, selected exam-code badge, and main container.
 - `study-route-sync.tsx` — Rehydrates persisted study state and keeps `/`, `/quiz`, and `/results/$sessionId` aligned with the current sitting.
 - `mark.tsx` — Inline SVG compass logo mark.
-- `home-view.tsx` — Exam module selector, module-scoped study actions/history/readiness, due-review launcher, topic search/drills, saved-note list, comparable same-mode score trends, timed-exam resume/abandon controls, progress tools, and SAA-specific YouTube study videos.
+- `home-view.tsx` — Exam module selector, module-scoped study actions/history/readiness, due-review launcher, topic search/drills, saved-note list, score-trend mode selector, timed-exam resume/abandon controls, confirmed progress import, export omission warning, and SAA-specific YouTube study videos.
+- `offline-register.tsx` — Registers `/sw.js` in production so the app can be installed and reused offline after the first load.
 - `quiz-view.tsx` — Question stem, shuffled single/multi-select controls, number and navigation shortcuts, accessible radio keyboard behavior, answer explanations with AWS references, personal notes, timed countdown/pacing hint, question map, and blank-answer confirmation.
 - `question-references.tsx` — Accessible outbound links to official AWS documentation, shown with question explanations and results.
-- `results-view.tsx` — Score vs. 72% study benchmark, official SAA-C03 pillar breakdown (for timed exams), per-domain breakdown, expandable missed questions with references, and review launcher.
+- `results-view.tsx` — Score vs. 72% study benchmark, official SAA-C03 pillar breakdown (for timed exams), per-domain breakdown, full sitting review with All/Missed/Flagged filters, and review launchers capped at 10 questions.
 
 ### Data & Study Engine (`src/data/`)
 
@@ -57,18 +58,18 @@ npm run format     # prettier --write .
 - `engine.ts` — Seeded PRNG, choice shuffling, module-scoped question pools/progress/review selection, SAA weighted allocation, Climb, and study metrics.
 - `questions/index.ts` — Aggregates module-owned question arrays, validates exam ownership and question invariants, and exports `QUESTION_MAP`.
 - `references.ts` — Maps question topic/domain signals to official AWS learning and service documentation. Keep destinations on HTTPS `docs.aws.amazon.com` or `aws.amazon.com` hosts.
-- Question files (355 total: 98 CLF-C02 foundation, 91 SAA associate, 53 SAA exam, 113 SCS-C02 exam; 38 multi-select):
+- Question files (419 total: 150 CLF-C02 foundation, 91 SAA associate, 65 SAA exam, 113 SCS-C02 exam; 50 multi-select):
   - `questions/foundations.ts` — 18 (`CLF-C02`, existing starter questions)
-  - `questions/cloud-concepts.ts` — 17 (`CLF-C02`, Cloud Concepts)
-  - `questions/security-compliance.ts` — 21 (`CLF-C02`, Security and Compliance)
-  - `questions/technology-services.ts` — 28 (`CLF-C02`, Cloud Technology and Services)
+  - `questions/cloud-concepts.ts` — 31 (`CLF-C02`, Cloud Concepts)
+  - `questions/security-compliance.ts` — 39 (`CLF-C02`, Security and Compliance)
+  - `questions/technology-services.ts` — 48 (`CLF-C02`, Cloud Technology and Services)
   - `questions/billing-support.ts` — 14 (`CLF-C02`, Billing, Pricing, and Support)
-  - `questions/compute.ts` — 25 (`associate` / `exam`, 2 multi)
-  - `questions/network.ts` — 26 (`associate` / `exam`, 2 multi)
-  - `questions/security.ts` — 24 (`associate` / `exam`, 2 multi)
-  - `questions/data.ts` — 24 (`associate` / `exam`, 2 multi)
-  - `questions/resilience.ts` — 23 (`associate` / `exam`, 3 multi)
-  - `questions/cost.ts` — 22 (`associate` / `exam`, 3 multi)
+  - `questions/compute.ts` — 27 (`associate` / `exam`, 3 multi)
+  - `questions/network.ts` — 28 (`associate` / `exam`, 3 multi)
+  - `questions/security.ts` — 26 (`associate` / `exam`, 3 multi)
+  - `questions/data.ts` — 26 (`associate` / `exam`, 3 multi)
+  - `questions/resilience.ts` — 25 (`associate` / `exam`, 4 multi)
+  - `questions/cost.ts` — 24 (`associate` / `exam`, 4 multi)
   - `questions/scs-threat.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-logging.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-infrastructure.ts` — 23 (`SCS-C02`, 2 multi)
@@ -76,11 +77,11 @@ npm run format     # prettier --write .
   - `questions/scs-data.ts` — 18 (`SCS-C02`, 2 multi)
   - `questions/scs-governance.ts` — 18 (`SCS-C02`, 2 multi)
 
-Module pools: CLF-C02 has 98 foundation practice questions across its four official domains: Cloud Concepts 22, Security and Compliance 27, Cloud Technology and Services 31, Billing/Pricing/Support 18. The pool follows the official domain weighting (24%/30%/34%/12%) and includes 12 multi-select items. SAA-C03 has 144 associate/professional scenario questions with pillar counts `secure` 41, `resilient` 35, `performant` 37, `cost` 31. SCS-C02 has 113 exam-level practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, and 12 multi-select items. CLF-C02 and SCS-C02 remain practice-only and have no timed full mock.
+Module pools: CLF-C02 has 150 foundation practice questions across its four official domains: Cloud Concepts 36, Security and Compliance 45, Cloud Technology and Services 51, Billing/Pricing/Support 18. The pool follows the official domain weighting (24%/30%/34%/12%) and includes 18 multi-select items. SAA-C03 has 156 associate/professional scenario questions with pillar counts `secure` 44, `resilient` 40, `performant` 39, `cost` 33. SCS-C02 has 113 exam-level practice questions, with 23 in Infrastructure Security and 18 in each of the other five domains, and 12 multi-select items. CLF-C02 and SCS-C02 offer 20-question timed practice and do not claim a full official mock.
 
 ### State Store (`src/store/`)
 
-- `study.ts` — `useStudy` Zustand store managing the selected module, question history, module-tagged sessions (max 20), streak, notes, active sessions and choice orders, progress export/import, and views. Older saved sessions/imports remain supported. Imports are size/schema/answer validated before state changes. Uses `skipHydration: true` with an SSR-safe storage wrapper.
+- `study.ts` — `useStudy` Zustand store managing the selected module, question history, module-tagged sessions (max 20), streak, notes, active sessions and choice orders, progress export/import, and views. Older saved sessions/imports remain supported. Imports are size/schema/answer validated before state changes. Rehydrated `localStorage` is sanitized with the same parsers, dropping invalid records instead of crashing. Uses `skipHydration: true` with an SSR-safe storage wrapper.
 
 ### Shared Helpers (`src/lib/`)
 
@@ -90,14 +91,15 @@ Module pools: CLF-C02 has 98 foundation practice questions across its four offic
 ## Study Modes & Scoring Rules
 
 - **Climb (`climb`, 10 questions, learn mode):** Starts with CLF-C02 warm-up sets that prioritize at least 3 answers in each official CLF domain and 75% overall accuracy before moving to SAA scenarios. Then picks 4/3/3 questions across the 3 weakest SAA domains (missed first; prefers `exam` level once a domain has ≥ 6 seen and ≥ 80% accuracy).
-- **Cloud Practitioner (`foundation`, up to 10 questions, learn mode):** Short CLF-C02 practice sets, prioritized missed, unseen, due, then previously correct questions. No timed mock is offered.
-- **Security Specialty (`practice`, up to 10 questions, learn mode):** Short SCS-C02 practice sets, prioritized missed, unseen, due, then previously correct questions. No timed mock is offered.
+- **Cloud Practitioner (`foundation`, up to 10 questions, learn mode):** Short CLF-C02 practice sets, prioritized missed, unseen, due, then previously correct questions.
+- **Security Specialty (`practice`, up to 10 questions, learn mode):** Short SCS-C02 practice sets, prioritized missed, unseen, due, then previously correct questions.
+- **Timed practice (`timed`, 20 questions, timed):** CLF-C02 uses 30 minutes and official domain weights; SCS-C02 uses 50 minutes and official domain weights. Answers stay hidden until submit. This is not a full official mock.
 - **Domain drill (`domain`, up to 10 questions, learn mode):** A short set from the chosen domain, prioritized missed, unseen, due, then previously correct questions.
 - **Mini exam (`mini`, 20 questions, 40 min, timed):** Weighted by official SAA-C03 pillars; no reveals until submit.
 - **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost).
-- **All SAA (`all-saa`, all 144 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
+- **All SAA (`all-saa`, all 156 SAA-C03 questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
 - **Topic drill (`topic`, up to 10 questions, learn mode):** Search results launch only questions with the selected exact topic; recent sittings retain the topic label.
-- **Review (`review`, learn mode):** Replays `missedIds` from a completed sitting.
+- **Review (`review`, learn mode):** Replays missed or flagged IDs from a completed sitting. Results launch at most 10 of those questions at a time.
 - **Missed (`missed`, up to 10 questions, learn mode):** Starts a short set of questions whose latest answer was wrong, scoped to the selected exam.
 - **Due (`due`, up to 10 questions, learn mode):** Starts questions that are due for the selected exam. A missed latest answer is due immediately. A correct answer is due when `nextDueAt` arrives; if that field is missing, the answer is due one day after `at`.
 - **Spaced review:** Each recorded answer stores `attempts`, `streak`, and `nextDueAt`. A wrong answer resets the streak and is due immediately. Consecutive correct answers schedule review after 1, 3, 7, 14, then 30 days.
@@ -105,7 +107,8 @@ Module pools: CLF-C02 has 98 foundation practice questions across its four offic
 - **Learn-mode navigation:** Next stays locked until the current answer is revealed. The question map can still jump to another item in the same sitting.
 - **Timed exams:** The clock is wall time from `startedAt` and keeps running across refresh or tab changes. Leaving the page triggers a browser unload warning. Starting another set while a timed exam is active requires confirming abandon.
 - **Keyboard shortcuts:** Ignored while focus is in an input, textarea, select, or content-editable field. Number keys select or toggle the displayed choice, `F` flags, Enter checks or advances in learn mode, and Left/Right move between questions when Next is allowed.
-- **Progress transfer:** Home exports a dated JSON backup (`aws-exam-prep-progress-YYYY-MM-DD.json`) with selected exam, question history, notes, streak, and saved sittings. The active sitting is not exported. Imports must be version 1 or 2 JSON, 2 MB or smaller, with scores that match the saved answers. Version 1 files import as SAA progress. A successful import replaces saved progress and clears any active sitting. Rejected imports leave current progress intact. Notes are stored up to 5,000 characters; history keeps the latest 20 sittings.
+- **Progress transfer:** Home exports a dated JSON backup (`aws-exam-prep-progress-YYYY-MM-DD.json`) with selected exam, question history, notes, streak, and saved sittings. The active sitting is not exported, and the UI warns about that omission. Imports must be version 1 or 2 JSON, 2 MB or smaller, with scores that match the saved answers. Version 1 files import as SAA progress. Import asks for confirmation, then a successful import replaces saved progress and clears any active sitting. Rejected imports leave current progress intact. Notes are stored up to 5,000 characters; history keeps the latest 20 sittings.
+- **Offline use:** Production builds register a service worker that caches same-origin GET responses after the first load. The web manifest supports installing the app.
 - **Study videos:** Home links to optional third-party YouTube lessons. Treat them as supplemental because service details can change; use the official AWS references for current behavior.
 - **Choice shuffling:** Every session generates a seeded permutation (`choiceOrders`) per question; `picks` and `lastByQuestion` store canonical indices (`0`–`3` for single-answer, `0`–`5` for multi-select).
 - **Module-scoped progress:** History, missed/due counts, domain search, and readiness use the selected exam's explicit question pool. Climb remains an SAA mode and may begin with CLF questions; those answers remain owned by CLF.
@@ -116,7 +119,7 @@ Module pools: CLF-C02 has 98 foundation practice questions across its four offic
 - `npm test` runs Node's built-in test runner against engine and study-store coverage using the local TypeScript loader in `tests/`.
 - `npm run test:e2e` runs Playwright study-flow tests against port 4179. Local runs launch `/usr/bin/chromium`; CI installs Chromium with `npx playwright install --with-deps chromium`.
 - `engine.test.ts` covers weighted allocation, climb selection, short practice draws, spaced review, multi-select scoring, readiness, and question-bank invariants. `study.test.ts` covers timed sessions, multi-select picks, notes, progress import/export, review flow, and module isolation.
-- E2E coverage includes module selection, topic/domain/due drills, quiz keyboard interaction, timed mini exam pacing, quiz/results routes, and note persistence.
+- E2E coverage includes module selection, topic/domain/due drills, quiz keyboard interaction, timed mini exam pacing, quiz/results routes, full sitting review, import confirmation, malformed progress sanitizing, and note persistence.
 
 ## Conventions & Guidelines
 

@@ -20,6 +20,7 @@ export type Mode =
   | "topic"
   | "mini"
   | "full"
+  | "timed"
   | "all-saa"
   | "review"
   | "missed"
@@ -135,6 +136,7 @@ export function modeLabel(
   if (mode === "practice") return `${examModule(examId).name} practice`;
   if (mode === "mini") return "Mini exam";
   if (mode === "full") return "Full mock";
+  if (mode === "timed") return "Timed practice";
   if (mode === "all-saa") return "All SAA";
   if (mode === "topic") return topic ? `Topic · ${topic}` : "Topic drill";
   if (mode === "review") return "Review";
@@ -150,13 +152,23 @@ export type LastMap = Record<string, AnswerRecord>;
 
 const MINI_COUNT = 20;
 const FULL_COUNT = 65;
+const TIMED_COUNT = 20;
 const MINI_MS = 40 * 60 * 1000;
 const FULL_MS = 130 * 60 * 1000;
+const CLF_TIMED_MS = 30 * 60 * 1000;
+const SCS_TIMED_MS = 50 * 60 * 1000;
 export const PRACTICE_COUNT = 10;
 
-export function examLength(mode: Mode): { count: number; limitMs: number | null } {
+export function examLength(
+  mode: Mode,
+  examId: ExamId = "saa-c03",
+): { count: number; limitMs: number | null } {
   if (mode === "mini") return { count: MINI_COUNT, limitMs: MINI_MS };
   if (mode === "full") return { count: FULL_COUNT, limitMs: FULL_MS };
+  if (mode === "timed" && examId === "clf-c02")
+    return { count: TIMED_COUNT, limitMs: CLF_TIMED_MS };
+  if (mode === "timed" && examId === "scs-c02")
+    return { count: TIMED_COUNT, limitMs: SCS_TIMED_MS };
   return { count: 0, limitMs: null };
 }
 
@@ -204,6 +216,55 @@ export function allocatePillarCounts(count: number): Record<Pillar, number> {
     performant: rows.find((r) => r.id === "performant")?.n ?? 0,
     cost: rows.find((r) => r.id === "cost")?.n ?? 0,
   };
+}
+
+export function allocateDomainCounts(examId: ExamId, count: number): Record<string, number> {
+  const domains = examModule(examId).domainIds.map((id) => {
+    const weight = DOMAINS.find((domain) => domain.id === id)?.weight ?? 1;
+    return { id, exact: count * weight, n: Math.floor(count * weight) };
+  });
+  let left = count - domains.reduce((sum, row) => sum + row.n, 0);
+  const byRemainder = [...domains].sort((a, b) => b.exact - b.n - (a.exact - a.n));
+  for (const row of byRemainder) {
+    if (left <= 0) break;
+    row.n += 1;
+    left -= 1;
+  }
+  return Object.fromEntries(domains.map((row) => [row.id, row.n]));
+}
+
+export function drawTimed(examId: ExamId, rng: () => number): string[] {
+  const timing = examLength("timed", examId);
+  if (timing.count === 0) return [];
+  const pool = questionsForExam(examId);
+  const targets = allocateDomainCounts(examId, timing.count);
+  const used = new Set<string>();
+  const picked: Question[] = [];
+  for (const domainId of examModule(examId).domainIds) {
+    const bucket = shuffle(
+      pool.filter((question) => question.domain === domainId),
+      rng,
+    );
+    for (const question of bucket) {
+      if (picked.filter((item) => item.domain === domainId).length >= (targets[domainId] ?? 0)) {
+        break;
+      }
+      picked.push(question);
+      used.add(question.id);
+    }
+  }
+  if (picked.length < timing.count) {
+    for (const question of shuffle(
+      pool.filter((item) => !used.has(item.id)),
+      rng,
+    )) {
+      if (picked.length >= timing.count) break;
+      picked.push(question);
+    }
+  }
+  return shuffle(picked, rng)
+    .slice(0, timing.count)
+    .map((question) => question.id);
 }
 
 export function drawWeighted(count: number, rng: () => number): string[] {

@@ -77,12 +77,14 @@ export function HomeView() {
   const exportProgress = useStudy((state) => state.exportProgress);
   const importProgress = useStudy((state) => state.importProgress);
   const resetProgress = useStudy((state) => state.resetProgress);
-  const [armed, setArmed] = useState<null | "mini" | "full">(null);
+  const [armed, setArmed] = useState<null | "mini" | "full" | "timed">(null);
   const [resetArmed, setResetArmed] = useState(false);
   const [hold, setHold] = useState<string | null>(null);
   const [domainQuery, setDomainQuery] = useState("");
   const [now, setNow] = useState<number | null>(null);
   const [transferMsg, setTransferMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pendingImport, setPendingImport] = useState<string | null>(null);
+  const [trendModeChoice, setTrendModeChoice] = useState<Mode | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -112,7 +114,12 @@ export function HomeView() {
     link.download = `aws-exam-prep-progress-${stamp}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    setTransferMsg({ ok: true, text: "Exported progress JSON." });
+    setTransferMsg({
+      ok: true,
+      text: active
+        ? "Exported progress JSON. The unfinished sitting was not included."
+        : "Exported progress JSON.",
+    });
   }
 
   async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
@@ -124,17 +131,26 @@ export function HomeView() {
       return;
     }
     try {
-      const outcome = importProgress(await file.text());
-      if (outcome.ok) {
-        setTransferMsg({
-          ok: true,
-          text: `Imported ${outcome.questions} questions and ${outcome.sessions} sittings.`,
-        });
-      } else {
-        setTransferMsg({ ok: false, text: outcome.error });
-      }
+      setPendingImport(await file.text());
+      setTransferMsg(null);
+      setResetArmed(false);
     } catch {
+      setPendingImport(null);
       setTransferMsg({ ok: false, text: "Could not read this progress file." });
+    }
+  }
+
+  function confirmImport() {
+    if (pendingImport == null) return;
+    const outcome = importProgress(pendingImport);
+    setPendingImport(null);
+    if (outcome.ok) {
+      setTransferMsg({
+        ok: true,
+        text: `Imported ${outcome.questions} questions and ${outcome.sessions} sittings.`,
+      });
+    } else {
+      setTransferMsg({ ok: false, text: outcome.error });
     }
   }
 
@@ -152,8 +168,8 @@ export function HomeView() {
   const heroBody = isSaa
     ? "Climb from Cloud Practitioner foundations into SAA-C03 scenarios. Each answer explains why the other choices lose."
     : isScs
-      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. This module currently offers practice sets, not a full timed mock."
-      : "Practice AWS cloud concepts and core services with explanations for every answer. This module currently offers foundation practice, not a full timed CLF-C02 mock.";
+      ? "Practice specialty-level AWS security scenarios across all six SCS-C02 domains with explanations and AWS docs. Timed practice is available; this module does not offer a full official SCS-C02 mock."
+      : "Practice AWS cloud concepts and core services with explanations for every answer. Timed practice is available; this module does not offer a full official CLF-C02 mock.";
   const focus = isSaa ? climbFocus(lastByQuestion) : null;
   const ready = readiness(lastByQuestion, selectedExam);
   const answered = examQuestions.filter((question) => lastByQuestion[question.id]).length;
@@ -193,10 +209,15 @@ export function HomeView() {
     })
     .filter((item) => item.visible);
   const examSessions = sessions.filter((session) => sessionExamId(session) === selectedExam);
-  const trendMode = examSessions[0]?.mode;
+  const trendModes = [...new Set(examSessions.map((session) => session.mode))];
+  const trendMode =
+    trendModeChoice && trendModes.includes(trendModeChoice)
+      ? trendModeChoice
+      : examSessions[0]?.mode;
   const trendSessions = trendMode
     ? examSessions.filter((session) => session.mode === trendMode)
     : [];
+  const trendSession = trendSessions[0];
   const noteItems = Object.entries(notesByQuestion).flatMap(([id, note]) => {
     const question = questionById(id);
     return question && question.examId === selectedExam ? [{ id, note, question }] : [];
@@ -233,6 +254,7 @@ export function HomeView() {
                     setExam(item.id);
                     setArmed(null);
                     setHold(null);
+                    setTrendModeChoice(null);
                   }}
                   className={`rounded-lg border px-3 py-3 text-left last:odd:sm:col-span-2 ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
                 >
@@ -247,7 +269,7 @@ export function HomeView() {
                     {count} questions ·{" "}
                     {item.timedExams
                       ? "timed mocks available"
-                      : "practice bank · no timed mock yet"}
+                      : "practice bank · timed practice, no official mock"}
                   </span>
                 </button>
               );
@@ -330,6 +352,14 @@ export function HomeView() {
                 {PRACTICE_COUNT} questions at a time, with missed and unseen items first.
                 {dueCount > 0 ? ` ${dueCount} due for review.` : ""}
               </p>
+              <button
+                type="button"
+                className="tap tap-ghost w-full"
+                onClick={() => setArmed(armed === "timed" ? null : "timed")}
+                aria-expanded={armed === "timed"}
+              >
+                Timed practice
+              </button>
             </>
           )}
           {hold && (
@@ -353,13 +383,19 @@ export function HomeView() {
           )}
           {armed && (
             <section
-              aria-label={`${armed === "mini" ? "Mini exam" : "Full mock"} start options`}
+              aria-label={`${
+                armed === "mini" ? "Mini exam" : armed === "full" ? "Full mock" : "Timed practice"
+              } start options`}
               className="rounded-lg border border-line bg-surface p-4"
             >
               <p className="leading-relaxed">
                 {armed === "mini"
                   ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
-                  : `65 questions drawn from the ${saaCount}-question SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave.`}
+                  : armed === "full"
+                    ? `65 questions drawn from the ${saaCount}-question SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave.`
+                    : isScs
+                      ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave."
+                      : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -393,15 +429,29 @@ export function HomeView() {
               <h2 className="font-medium text-fg">Recent sittings</h2>
               <span className="text-xs tabular-nums text-muted">{examSessions.length} saved</span>
             </div>
-            {trendSessions.length >= 2 && (
+            {trendModes.length > 1 && (
+              <label className="mt-3 block">
+                <span className="text-xs text-muted">Score trend</span>
+                <select
+                  value={trendMode ?? ""}
+                  onChange={(event) => setTrendModeChoice(event.currentTarget.value as Mode)}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-ink px-3 text-sm text-fg outline-none focus:border-brass"
+                >
+                  {trendModes.map((mode) => {
+                    const sample = examSessions.find((session) => session.mode === mode);
+                    return (
+                      <option key={mode} value={mode}>
+                        {trendModeLabel(mode, sample)}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+            )}
+            {trendSession && trendSessions.length >= 2 && (
               <ScoreTrend
                 sessions={trendSessions}
-                label={modeLabel(
-                  trendSessions[0]!.mode,
-                  trendSessions[0]!.domain,
-                  sessionExamId(trendSessions[0]!),
-                  trendSessions[0]!.topic,
-                )}
+                label={trendModeLabel(trendSession.mode, trendSession)}
               />
             )}
             <ul className="mt-3 max-h-64 divide-y divide-line overflow-y-auto">
@@ -604,12 +654,15 @@ export function HomeView() {
           className="mt-4"
           onToggle={() => {
             setResetArmed(false);
+            setPendingImport(null);
             setTransferMsg(null);
           }}
         >
           <summary className="min-h-11 text-fg">Manage browser data</summary>
           <p className="mt-2">
             Back up or move your progress across browsers, or erase data stored on this device.
+            Export includes completed history, notes, and saved sittings. An unfinished sitting is
+            not included.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="tap tap-ghost" onClick={handleExport}>
@@ -641,6 +694,28 @@ export function HomeView() {
               </button>
             )}
           </div>
+          {pendingImport != null && (
+            <section
+              aria-label="Confirm progress import"
+              className="mt-3 rounded-lg border border-line bg-surface p-4"
+            >
+              <p className="leading-relaxed">
+                Importing replaces saved progress on this device and clears any unfinished sitting.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="tap tap-primary" onClick={confirmImport}>
+                  Replace progress
+                </button>
+                <button
+                  type="button"
+                  className="tap tap-ghost"
+                  onClick={() => setPendingImport(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </section>
+          )}
           {transferMsg && (
             <p
               role={transferMsg.ok ? "status" : "alert"}
@@ -653,6 +728,13 @@ export function HomeView() {
       </footer>
     </div>
   );
+}
+
+function trendModeLabel(mode: Mode, sample?: SessionResult) {
+  if (mode === "domain") return "Domain drills";
+  if (mode === "topic") return "Topic drills";
+  if (!sample) return modeLabel(mode);
+  return modeLabel(sample.mode, sample.domain, sessionExamId(sample), sample.topic);
 }
 
 function ScoreTrend({ sessions, label }: { sessions: SessionResult[]; label: string }) {

@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { questionById } from "../src/data/engine";
 import { answerIndices } from "../src/data/types";
-import { MAX_PROGRESS_IMPORT_BYTES, useStudy } from "../src/store/study";
+import {
+  MAX_PROGRESS_IMPORT_BYTES,
+  sanitizePersistedStudyState,
+  useStudy,
+} from "../src/store/study";
 
 function answerCurrentCorrectly() {
   const active = useStudy.getState().active;
@@ -25,8 +29,8 @@ test("study store starts timed mocks, saves notes, and round-trips progress", ()
 
   store.getState().start("all-saa");
   const allSaa = store.getState().active;
-  assert.equal(allSaa?.questionIds.length, 144);
-  assert.equal(new Set(allSaa?.questionIds).size, 144);
+  assert.equal(allSaa?.questionIds.length, 156);
+  assert.equal(new Set(allSaa?.questionIds).size, 156);
   assert.equal(allSaa?.learn, true);
 
   const questionId = allSaa?.questionIds[0];
@@ -64,6 +68,13 @@ test("exam modules scope sessions and prevent SAA mocks in the Cloud Practitione
   store.getState().setExam("clf-c02");
   store.getState().start("climb");
   assert.equal(store.getState().active, null);
+  store.getState().start("timed");
+  const clfTimed = store.getState().active;
+  assert.equal(clfTimed?.examId, "clf-c02");
+  assert.equal(clfTimed?.mode, "timed");
+  assert.equal(clfTimed?.learn, false);
+  assert.equal(clfTimed?.questionIds.length, 20);
+  assert.equal(clfTimed?.limitMs, 30 * 60 * 1000);
 
   store.getState().start("foundation");
   const clfSession = store.getState().active;
@@ -271,7 +282,7 @@ test("progress import rejects score mismatches without changing saved progress",
   store.getState().resetProgress();
 });
 
-test("SCS-C02 runs as a practice-only module and round-trips progress", () => {
+test("SCS-C02 rejects SAA mocks, offers timed practice, and round-trips progress", () => {
   const store = useStudy;
   store.getState().resetProgress();
   store.getState().setExam("scs-c02");
@@ -283,6 +294,12 @@ test("SCS-C02 runs as a practice-only module and round-trips progress", () => {
   assert.equal(store.getState().active, null);
   store.getState().start("all-saa");
   assert.equal(store.getState().active, null);
+  store.getState().start("timed");
+  const scsTimed = store.getState().active;
+  assert.equal(scsTimed?.examId, "scs-c02");
+  assert.equal(scsTimed?.questionIds.length, 20);
+  assert.equal(scsTimed?.limitMs, 50 * 60 * 1000);
+  assert.equal(scsTimed?.learn, false);
 
   store.getState().start("practice");
   const session = store.getState().active;
@@ -304,4 +321,43 @@ test("SCS-C02 runs as a practice-only module and round-trips progress", () => {
   assert.equal(store.getState().selectedExam, "scs-c02");
   assert.equal(store.getState().sessions[0]?.examId, "scs-c02");
   store.getState().resetProgress();
+});
+
+test("rehydrated progress keeps valid records and drops malformed ones", () => {
+  const cleaned = sanitizePersistedStudyState({
+    selectedExam: "not-an-exam",
+    lastByQuestion: {
+      f01: { choice: 1, correct: true, at: 1, attempts: 1, streak: 1, nextDueAt: 2 },
+      f02: { choice: 9, correct: true, at: 1 },
+      missing: { choice: 0, correct: false, at: 1 },
+    },
+    notesByQuestion: { f01: "Keep this note.", f02: "   ", c01: 12 },
+    sessions: [{ id: "bad-session" }],
+    streak: { count: -3, lastDay: "nope" },
+    active: {
+      id: "restore-me",
+      mode: "foundation",
+      examId: "clf-c02",
+      questionIds: ["f01", "missing", "f01"],
+      cursor: 99,
+      picks: { f01: 1, missing: 0 },
+      revealed: { f01: true, missing: true },
+      flagged: { f01: true },
+      startedAt: 1,
+      submitted: false,
+    },
+  });
+
+  assert.equal(cleaned.selectedExam, "saa-c03");
+  assert.equal(cleaned.lastByQuestion.f01?.correct, true);
+  assert.equal(cleaned.lastByQuestion.f02, undefined);
+  assert.equal(cleaned.notesByQuestion.f01, "Keep this note.");
+  assert.equal(cleaned.notesByQuestion.f02, undefined);
+  assert.equal(cleaned.sessions.length, 0);
+  assert.deepEqual(cleaned.streak, { count: 0, lastDay: "" });
+  assert.deepEqual(cleaned.active?.questionIds, ["f01"]);
+  assert.equal(cleaned.active?.cursor, 0);
+  assert.deepEqual(cleaned.active?.picks, { f01: 1 });
+  assert.equal(cleaned.active?.revealed.f01, true);
+  assert.equal(cleaned.active?.flagged.f01, true);
 });

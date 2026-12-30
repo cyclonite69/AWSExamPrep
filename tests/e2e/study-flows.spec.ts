@@ -23,8 +23,9 @@ test("exam module selection scopes practice to Security Specialty questions", as
   await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
   await expect(page.locator("header").getByText("SCS-C02", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start with 10 questions" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mini exam" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Full mock" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mini exam", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Full mock", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Timed practice", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Start with 10 questions" }).click();
   await expect(page.getByText("1 / 10")).toBeVisible();
@@ -124,6 +125,10 @@ test("quiz and results routes follow the active sitting", async ({ page }) => {
   await page.getByRole("button", { name: "Submit 20 blank" }).click();
   await expect(page).toHaveURL(/\/results\/.+/);
   await expect(page.getByText("0 of 20 correct")).toBeVisible();
+  await expect(page.getByRole("button", { name: "All 20" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review next 10 missed" })).toBeVisible();
+  await page.locator("details summary").first().click();
+  await expect(page.getByText("Left blank.").first()).toBeVisible();
   await page.reload();
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
   await expect(page.getByText("0 of 20 correct")).toBeVisible();
@@ -213,4 +218,88 @@ test("question notes persist after reloading", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: /^Personal note for / })).toHaveValue(
     "Review the tradeoffs before the exam.",
   );
+});
+
+test("import asks for confirmation before replacing saved progress", async ({ page }) => {
+  await page.getByRole("button", { name: "Start the climb" }).click();
+  const note = page.getByRole("textbox", { name: /^Personal note for / });
+  await note.fill("Keep this local note.");
+  await page.getByRole("button", { name: "AWS Exam Prep" }).click();
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(page.getByText("Keep this local note.")).toBeVisible();
+  await page.getByText("Manage browser data").click();
+  await expect(page.getByText(/unfinished sitting is not included/)).toBeVisible();
+
+  const exportPayload = {
+    app: "meridian-saa-c03",
+    version: 2,
+    exportedAt: Date.now(),
+    selectedExam: "clf-c02",
+    lastByQuestion: {
+      f01: { choice: 1, correct: true, at: 1, attempts: 1, streak: 1, nextDueAt: 2 },
+    },
+    notesByQuestion: { f01: "Imported note." },
+    sessions: [],
+    streak: { count: 1, lastDay: "2026-12-29" },
+  };
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "progress.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(exportPayload)),
+  });
+  await expect(page.getByRole("region", { name: "Confirm progress import" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Keep this local note.")).toBeVisible();
+
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "progress.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(exportPayload)),
+  });
+  await page.getByRole("button", { name: "Replace progress" }).click();
+  await expect(page.getByText("Imported 1 questions and 0 sittings.")).toBeVisible();
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(page.getByText("Imported note.")).toBeVisible();
+});
+
+test("malformed saved progress is sanitized instead of crashing home", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "meridian-saa-c03",
+      JSON.stringify({
+        state: {
+          selectedExam: "not-an-exam",
+          lastByQuestion: {
+            f01: { choice: 1, correct: true, at: 1, attempts: 1, streak: 1, nextDueAt: 2 },
+            f02: { choice: 9, correct: true, at: 1 },
+          },
+          notesByQuestion: { f01: "Kept note.", f02: 12 },
+          sessions: [{ id: "bad-session" }],
+          streak: { count: "nope", lastDay: "nope" },
+          active: { mode: "nope", questionIds: ["missing"] },
+        },
+        version: 1,
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("button", { name: "Start the climb" })).toBeVisible();
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(page.getByText("Kept note.")).toBeVisible();
+});
+
+test("keyboard shortcut help is visible on a small screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Start the climb" }).click();
+  await expect(page.getByText(/Keys 1–/)).toBeVisible();
+});
+
+test("Cloud Practitioner timed practice starts a 20-question clock", async ({ page }) => {
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await page.getByRole("button", { name: "Timed practice", exact: true }).click();
+  await expect(page.getByText(/not a full official mock/)).toBeVisible();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page.getByText("1 / 20")).toBeVisible();
+  await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
 });

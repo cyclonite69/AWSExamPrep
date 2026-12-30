@@ -9,6 +9,8 @@ import {
   drawDue,
   drawFoundation,
   drawMissed,
+  drawTimed,
+  allocateDomainCounts,
   drawWeighted,
   dueQuestionIds,
   isCorrectPick,
@@ -235,8 +237,8 @@ test("climb domain sets draw 4/3/3 questions from the weakest SAA domains", () =
 test("exam modules own separate question pools and progress", () => {
   const cloudPractitioner = questionsForExam("clf-c02");
   const solutionsArchitect = questionsForExam("saa-c03");
-  assert.equal(cloudPractitioner.length, 98);
-  assert.equal(solutionsArchitect.length, 144);
+  assert.equal(cloudPractitioner.length, 150);
+  assert.equal(solutionsArchitect.length, 156);
   assert.ok(cloudPractitioner.every((question) => question.examId === "clf-c02"));
   assert.ok(solutionsArchitect.every((question) => question.examId === "saa-c03"));
   assert.equal(readiness({}, "clf-c02"), null);
@@ -245,9 +247,9 @@ test("exam modules own separate question pools and progress", () => {
     ["clf-concepts", "clf-security", "clf-services", "clf-billing"].map(
       (domain) => cloudPractitioner.filter((question) => question.domain === domain).length,
     ),
-    [22, 27, 31, 18],
+    [36, 45, 51, 18],
   );
-  assert.equal(cloudPractitioner.filter((question) => question.kind === "multi").length, 12);
+  assert.equal(cloudPractitioner.filter((question) => question.kind === "multi").length, 18);
 
   const conceptsReady: LastMap = {};
   for (const question of cloudPractitioner
@@ -329,4 +331,38 @@ test("Security Specialty (SCS-C02) owns a weighted practice pool and isolates pr
   assert.ok(topicIds.length >= 2);
   assert.ok(topicIds.every((id) => QUESTION_MAP.get(id)?.topic === "AWS Config and Audit Manager"));
   assert.equal(QUESTION_MAP.get(topicIds[0]!)?.examId, "scs-c02");
+});
+
+test("timed practice draws weighted CLF and SCS sets", () => {
+  assert.deepEqual(allocateDomainCounts("clf-c02", 20), {
+    "clf-concepts": 5,
+    "clf-security": 6,
+    "clf-services": 7,
+    "clf-billing": 2,
+  });
+  const clfIds = drawTimed("clf-c02", mulberry32(21));
+  assert.equal(clfIds.length, 20);
+  assert.equal(new Set(clfIds).size, 20);
+  assert.ok(clfIds.every((id) => QUESTION_MAP.get(id)?.examId === "clf-c02"));
+  const clfCounts = {
+    "clf-concepts": 0,
+    "clf-security": 0,
+    "clf-services": 0,
+    "clf-billing": 0,
+  };
+  for (const id of clfIds) {
+    const domain = QUESTION_MAP.get(id)?.domain;
+    if (domain && domain in clfCounts) clfCounts[domain as keyof typeof clfCounts] += 1;
+  }
+  assert.deepEqual(clfCounts, {
+    "clf-concepts": 5,
+    "clf-security": 6,
+    "clf-services": 7,
+    "clf-billing": 2,
+  });
+
+  const scsIds = drawTimed("scs-c02", mulberry32(22));
+  assert.equal(scsIds.length, 20);
+  assert.ok(scsIds.every((id) => QUESTION_MAP.get(id)?.examId === "scs-c02"));
+  assert.deepEqual(drawTimed("saa-c03", mulberry32(23)), []);
 });
