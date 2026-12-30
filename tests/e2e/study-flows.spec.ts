@@ -293,6 +293,145 @@ test("keyboard shortcut help is visible on a small screen", async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Start the climb" }).click();
   await expect(page.getByText(/Keys 1–/)).toBeVisible();
+  await expect(page.getByText(/Enter checks or advances/)).toBeVisible();
+  await expect(page.getByText(/Left and Right move between questions/)).toBeVisible();
+});
+
+test("resume labels the unfinished sitting with exam and mode", async ({ page }) => {
+  await page.getByRole("button", { name: "Start the climb" }).click();
+  await page.getByRole("button", { name: "AWS Exam Prep" }).click();
+  await expect(page.getByRole("button", { name: "Resume SAA-C03 · Climb" })).toBeVisible();
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(page.getByRole("button", { name: "Resume SAA-C03 · Climb" })).toBeVisible();
+});
+
+test("results ask before starting another timed sitting", async ({ page }) => {
+  await page.getByRole("button", { name: "Mini exam" }).click();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await page.getByRole("button", { name: "Submit exam" }).click();
+  await page.getByRole("button", { name: "Submit 20 blank" }).click();
+  await expect(page).toHaveURL(/\/results\/.+/);
+  await page.getByRole("button", { name: "New set" }).click();
+  await expect(page.getByRole("region", { name: "Mini exam start options" })).toBeVisible();
+  await expect(page.getByText(/\d+:\d+ remaining/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page.getByRole("region", { name: "Mini exam start options" })).toHaveCount(0);
+  await page.getByRole("button", { name: "New set" }).click();
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  await expect(page).toHaveURL(/\/quiz$/);
+  await expect(page.getByText(/\d+:\d+ remaining/)).toBeVisible();
+});
+
+test("results review shows a saved personal note", async ({ page }) => {
+  await page.getByRole("searchbox", { name: "Search domains and topics" }).fill("Auto Scaling");
+  await page.getByRole("button", { name: "Practice Auto Scaling" }).click();
+  await expect(page.getByText("1 / 2")).toBeVisible();
+  await page.getByRole("textbox", { name: /^Personal note for / }).fill("Watch the grace period.");
+  const radios = page.getByRole("radio");
+  await radios.nth(0).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByRole("radio").nth(0).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page).toHaveURL(/\/results\/.+/);
+  await page.locator("details summary").first().click();
+  await page.locator("details summary").nth(1).click();
+  await expect(page.getByText("Watch the grace period.")).toBeVisible();
+});
+
+test("domain score trends stay split by domain", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "meridian-saa-c03",
+      JSON.stringify({
+        state: {
+          selectedExam: "saa-c03",
+          lastByQuestion: {},
+          notesByQuestion: {},
+          sessions: [
+            {
+              id: "compute-2",
+              examId: "saa-c03",
+              mode: "domain",
+              domain: "compute",
+              at: 4,
+              correct: 1,
+              total: 1,
+              durationMs: 1000,
+              timedOut: false,
+              missedIds: [],
+              flaggedIds: [],
+              questionIds: ["c01"],
+              picks: { c01: 1 },
+            },
+            {
+              id: "cost-2",
+              examId: "saa-c03",
+              mode: "domain",
+              domain: "cost",
+              at: 3,
+              correct: 1,
+              total: 1,
+              durationMs: 1000,
+              timedOut: false,
+              missedIds: [],
+              flaggedIds: [],
+              questionIds: ["k01"],
+              picks: { k01: 0 },
+            },
+            {
+              id: "compute-1",
+              examId: "saa-c03",
+              mode: "domain",
+              domain: "compute",
+              at: 2,
+              correct: 0,
+              total: 1,
+              durationMs: 1000,
+              timedOut: false,
+              missedIds: ["c01"],
+              flaggedIds: [],
+              questionIds: ["c01"],
+              picks: { c01: 0 },
+            },
+            {
+              id: "cost-1",
+              examId: "saa-c03",
+              mode: "domain",
+              domain: "cost",
+              at: 1,
+              correct: 0,
+              total: 1,
+              durationMs: 1000,
+              timedOut: false,
+              missedIds: ["k01"],
+              flaggedIds: [],
+              questionIds: ["k01"],
+              picks: { k01: 1 },
+            },
+          ],
+          streak: { count: 0, lastDay: "" },
+          active: null,
+        },
+        version: 1,
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  const trend = page.getByRole("combobox", { name: "Score trend" });
+  await expect(trend).toBeVisible();
+  await expect(trend.locator("option")).toHaveCount(2);
+  await expect(trend.locator("option", { hasText: "Compute" })).toHaveCount(1);
+  await expect(trend.locator("option", { hasText: "Cost" })).toHaveCount(1);
+  await expect(
+    page.getByRole("img", { name: "Compute & storage score trend across last 2 sittings" }),
+  ).toBeVisible();
+  await trend.selectOption({ label: "Cost & architecture" });
+  await expect(
+    page.getByRole("img", { name: "Cost & architecture score trend across last 2 sittings" }),
+  ).toBeVisible();
 });
 
 test("Cloud Practitioner timed practice starts a 20-question clock", async ({ page }) => {

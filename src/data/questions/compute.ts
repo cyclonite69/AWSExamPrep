@@ -648,4 +648,28 @@ export const computeQuestions: Question[] = [
       "Compliance-mode Object Lock prevents deletion and is not required for this cost issue.",
     ],
   },
+  {
+    id: "c28",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "compute",
+    pillar: "resilient",
+    topic: "Auto Scaling",
+    stem: "A web tier must keep average CPU near 50% and add capacity across three Availability Zones when traffic rises. Which Auto Scaling configuration meets that requirement with the least custom logic?",
+    choices: [
+      "A target tracking policy that keeps average CPU near 50%, with the group spanning the three Availability Zones",
+      "A single instance in one Availability Zone that an operator reboots when CPU is high",
+      "A scheduled action that always launches the maximum number of instances at midnight",
+      "A CloudWatch alarm that stops the instances when CPU exceeds 50%",
+    ],
+    answer: 0,
+    explain:
+      "Target tracking adjusts desired capacity to hold a metric such as average CPU at the chosen value. Spreading the group across Availability Zones keeps the tier available if one zone fails. Manual reboots, a fixed midnight scale-out, and stopping instances do not provide elastic, multi-AZ capacity.",
+    why: [
+      "Correct. Target tracking follows CPU, and a multi-AZ group keeps serving if one zone fails.",
+      "A single instance in one zone is a capacity and availability bottleneck.",
+      "A fixed schedule does not follow actual CPU demand.",
+      "Stopping instances reduces capacity instead of adding it.",
+    ],
+  },
 ];

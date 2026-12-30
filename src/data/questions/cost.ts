@@ -584,4 +584,52 @@ export const costQuestions: Question[] = [
       "Oversized instances waste capacity.",
     ],
   },
+  {
+    id: "k25",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "cost",
+    pillar: "cost",
+    topic: "Storage economics",
+    stem: "A media library has objects whose access pattern is unpredictable. The team wants S3 to move objects between frequent and infrequent access tiers automatically, without writing custom lifecycle dates. Which storage class fits?",
+    choices: [
+      "S3 Intelligent-Tiering",
+      "S3 Glacier Deep Archive for every object on the first day",
+      "S3 Standard with no lifecycle or monitoring",
+      "Provisioned IOPS EBS volumes mounted on a stopped instance",
+    ],
+    answer: 0,
+    explain:
+      "S3 Intelligent-Tiering monitors access and moves objects between frequent and infrequent tiers without a fixed lifecycle date. Deep Archive on day one makes unpredictable reads slow and costly to restore. Leaving everything in Standard ignores cheaper infrequent access. EBS is the wrong storage model for this object library.",
+    why: [
+      "Correct. Intelligent-Tiering follows changing access without custom transition dates.",
+      "Deep Archive is for rarely retrieved archives, not an unpredictable media library.",
+      "Keeping every object in Standard can cost more when access later drops.",
+      "EBS volumes are block storage attached to instances, not an S3 object library.",
+    ],
+  },
+  {
+    id: "k26",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "cost",
+    pillar: "cost",
+    topic: "Compute pricing",
+    stem: "A company will run a steady Amazon RDS database for three years and wants a lower hourly rate than On-Demand. The instance family and Region will stay the same. Which purchase option fits?",
+    choices: [
+      "A Reserved Instance for that database engine, family, and Region",
+      "Spot Instances for the production database",
+      "On-Demand Dedicated Hosts for every application server, with no database commitment",
+      "Keeping unused On-Demand database instances running as a warm spare in every Region",
+    ],
+    answer: 0,
+    explain:
+      "RDS Reserved Instances discount a committed database engine, instance family, and Region for a one- or three-year term. Spot is not the model for a steady production database. Dedicated Hosts for application servers do not discount the database. Idle On-Demand replicas in every Region add cost.",
+    why: [
+      "Correct. An RDS Reserved Instance matches a steady, long-lived database in one family and Region.",
+      "Spot capacity can be interrupted and is a poor fit for a production database.",
+      "Dedicated Hosts do not replace a database purchasing commitment.",
+      "Unused On-Demand instances still incur charges.",
+    ],
+  },
 ];

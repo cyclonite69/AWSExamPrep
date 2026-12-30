@@ -613,4 +613,28 @@ export const resilienceQuestions: Question[] = [
       "A single AZ does not protect against Regional failure.",
     ],
   },
+  {
+    id: "r26",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "resilience",
+    pillar: "resilient",
+    topic: "Decoupling",
+    stem: "A checkout service must notify inventory, email, and analytics independently. If one consumer is down, the others should still receive the event. Which design most directly fans the event out without coupling the consumers?",
+    choices: [
+      "Publish the event to an Amazon SNS topic and subscribe each consumer, using SQS queues where a consumer needs a buffer",
+      "Have checkout call each consumer synchronously and fail the order if any call times out",
+      "Write the event only to the checkout instance's memory",
+      "Store the event on a single EC2 instance store volume",
+    ],
+    answer: 0,
+    explain:
+      "SNS fans one event out to multiple subscribers. Pairing a subscriber with SQS lets that consumer catch up later without blocking the others. Synchronous calls couple checkout to every consumer. Memory and instance store do not survive instance failure.",
+    why: [
+      "Correct. SNS fan-out plus optional SQS buffers keeps consumers independent.",
+      "Synchronous calls make checkout fail when any consumer is unavailable.",
+      "In-memory events disappear if the checkout instance stops.",
+      "Instance store is ephemeral and tied to one instance.",
+    ],
+  },
 ];

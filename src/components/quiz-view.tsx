@@ -444,6 +444,8 @@ export function QuizView() {
         </div>
         <p className="mt-3 text-xs text-muted">
           Keys 1–{order.length} {isMulti ? "toggle an answer" : "select an answer"}. F flags it.
+          {active.learn ? " Enter checks or advances." : ""} Left and Right move between questions.
+          Focused answers also support arrows, Home, and End.
         </p>
       </div>
 

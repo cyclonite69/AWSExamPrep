@@ -4,7 +4,9 @@ import { questionById } from "../src/data/engine";
 import { answerIndices } from "../src/data/types";
 import {
   MAX_PROGRESS_IMPORT_BYTES,
+  capSessions,
   sanitizePersistedStudyState,
+  sessionExamId,
   useStudy,
 } from "../src/store/study";
 
@@ -29,8 +31,8 @@ test("study store starts timed mocks, saves notes, and round-trips progress", ()
 
   store.getState().start("all-saa");
   const allSaa = store.getState().active;
-  assert.equal(allSaa?.questionIds.length, 156);
-  assert.equal(new Set(allSaa?.questionIds).size, 156);
+  assert.equal(allSaa?.questionIds.length, 161);
+  assert.equal(new Set(allSaa?.questionIds).size, 161);
   assert.equal(allSaa?.learn, true);
 
   const questionId = allSaa?.questionIds[0];
@@ -360,4 +362,58 @@ test("rehydrated progress keeps valid records and drops malformed ones", () => {
   assert.deepEqual(cleaned.active?.picks, { f01: 1 });
   assert.equal(cleaned.active?.revealed.f01, true);
   assert.equal(cleaned.active?.flagged.f01, true);
+});
+
+test("saved sittings keep the latest 20 results for each exam", () => {
+  const sessions = [
+    ...Array.from({ length: 21 }, (_, index) => ({
+      id: `saa-${index}`,
+      examId: "saa-c03" as const,
+      mode: "climb" as const,
+      at: 100 - index,
+      correct: 0,
+      total: 1,
+      durationMs: 1,
+      timedOut: false,
+      missedIds: ["c01"],
+      questionIds: ["c01"],
+      picks: { c01: null },
+    })),
+    {
+      id: "clf-keep",
+      examId: "clf-c02" as const,
+      mode: "foundation" as const,
+      at: 1,
+      correct: 0,
+      total: 1,
+      durationMs: 1,
+      timedOut: false,
+      missedIds: ["f01"],
+      questionIds: ["f01"],
+      picks: { f01: null },
+    },
+  ];
+  const capped = capSessions(sessions);
+  assert.equal(capped.filter((session) => sessionExamId(session) === "saa-c03").length, 20);
+  assert.equal(capped.filter((session) => sessionExamId(session) === "clf-c02").length, 1);
+  assert.ok(capped.some((session) => session.id === "clf-keep"));
+  assert.equal(
+    capped.some((session) => session.id === "saa-20"),
+    false,
+  );
+
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setExam("clf-c02");
+  store.getState().start("foundation");
+  store.getState().submit();
+  store.getState().setExam("saa-c03");
+  for (let index = 0; index < 21; index += 1) {
+    store.getState().start("climb");
+    store.getState().submit();
+  }
+  const saved = store.getState().sessions;
+  assert.equal(saved.filter((session) => sessionExamId(session) === "saa-c03").length, 20);
+  assert.equal(saved.filter((session) => sessionExamId(session) === "clf-c02").length, 1);
+  store.getState().resetProgress();
 });

@@ -84,7 +84,7 @@ export function HomeView() {
   const [now, setNow] = useState<number | null>(null);
   const [transferMsg, setTransferMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pendingImport, setPendingImport] = useState<string | null>(null);
-  const [trendModeChoice, setTrendModeChoice] = useState<Mode | null>(null);
+  const [trendChoice, setTrendChoice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -209,15 +209,21 @@ export function HomeView() {
     })
     .filter((item) => item.visible);
   const examSessions = sessions.filter((session) => sessionExamId(session) === selectedExam);
-  const trendModes = [...new Set(examSessions.map((session) => session.mode))];
-  const trendMode =
-    trendModeChoice && trendModes.includes(trendModeChoice)
-      ? trendModeChoice
-      : examSessions[0]?.mode;
-  const trendSessions = trendMode
-    ? examSessions.filter((session) => session.mode === trendMode)
+  const trendKeys = [...new Set(examSessions.map((session) => trendKey(session)))];
+  const trendSelected =
+    trendChoice && trendKeys.includes(trendChoice)
+      ? trendChoice
+      : examSessions[0]
+        ? trendKey(examSessions[0])
+        : null;
+  const trendSessions = trendSelected
+    ? examSessions.filter((session) => trendKey(session) === trendSelected)
     : [];
   const trendSession = trendSessions[0];
+  const resumeExamId = active?.examId ?? selectedExam;
+  const resumeLabel = active
+    ? modeLabel(active.mode, active.domain, resumeExamId, active.topic)
+    : null;
   const noteItems = Object.entries(notesByQuestion).flatMap(([id, note]) => {
     const question = questionById(id);
     return question && question.examId === selectedExam ? [{ id, note, question }] : [];
@@ -254,7 +260,7 @@ export function HomeView() {
                     setExam(item.id);
                     setArmed(null);
                     setHold(null);
-                    setTrendModeChoice(null);
+                    setTrendChoice(null);
                   }}
                   className={`rounded-lg border px-3 py-3 text-left last:odd:sm:col-span-2 ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
                 >
@@ -292,8 +298,8 @@ export function HomeView() {
           {active && (
             <button type="button" className="tap tap-primary w-full" onClick={resume}>
               {resumeLeft != null
-                ? `Resume exam · ${formatClock(resumeLeft)} left`
-                : "Resume sitting"}
+                ? `Resume ${examModule(resumeExamId).code} · ${resumeLabel} · ${formatClock(resumeLeft)} left`
+                : `Resume ${examModule(resumeExamId).code} · ${resumeLabel}`}
             </button>
           )}
           {isSaa ? (
@@ -429,19 +435,19 @@ export function HomeView() {
               <h2 className="font-medium text-fg">Recent sittings</h2>
               <span className="text-xs tabular-nums text-muted">{examSessions.length} saved</span>
             </div>
-            {trendModes.length > 1 && (
+            {trendKeys.length > 1 && (
               <label className="mt-3 block">
                 <span className="text-xs text-muted">Score trend</span>
                 <select
-                  value={trendMode ?? ""}
-                  onChange={(event) => setTrendModeChoice(event.currentTarget.value as Mode)}
+                  value={trendSelected ?? ""}
+                  onChange={(event) => setTrendChoice(event.currentTarget.value)}
                   className="mt-1 min-h-11 w-full rounded-lg border border-line bg-ink px-3 text-sm text-fg outline-none focus:border-brass"
                 >
-                  {trendModes.map((mode) => {
-                    const sample = examSessions.find((session) => session.mode === mode);
+                  {trendKeys.map((key) => {
+                    const sample = examSessions.find((session) => trendKey(session) === key);
                     return (
-                      <option key={mode} value={mode}>
-                        {trendModeLabel(mode, sample)}
+                      <option key={key} value={key}>
+                        {sample ? trendModeLabel(sample) : key}
                       </option>
                     );
                   })}
@@ -449,10 +455,7 @@ export function HomeView() {
               </label>
             )}
             {trendSession && trendSessions.length >= 2 && (
-              <ScoreTrend
-                sessions={trendSessions}
-                label={trendModeLabel(trendSession.mode, trendSession)}
-              />
+              <ScoreTrend sessions={trendSessions} label={trendModeLabel(trendSession)} />
             )}
             <ul className="mt-3 max-h-64 divide-y divide-line overflow-y-auto">
               {examSessions.map((session) => {
@@ -730,11 +733,16 @@ export function HomeView() {
   );
 }
 
-function trendModeLabel(mode: Mode, sample?: SessionResult) {
-  if (mode === "domain") return "Domain drills";
-  if (mode === "topic") return "Topic drills";
-  if (!sample) return modeLabel(mode);
-  return modeLabel(sample.mode, sample.domain, sessionExamId(sample), sample.topic);
+function trendKey(session: SessionResult) {
+  if (session.mode === "domain") return `domain:${session.domain ?? "unknown"}`;
+  if (session.mode === "topic") {
+    return `topic:${session.domain ?? ""}:${session.topic ?? "unknown"}`;
+  }
+  return session.mode;
+}
+
+function trendModeLabel(session: SessionResult) {
+  return modeLabel(session.mode, session.domain, sessionExamId(session), session.topic);
 }
 
 function ScoreTrend({ sessions, label }: { sessions: SessionResult[]; label: string }) {
