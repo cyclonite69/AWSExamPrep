@@ -400,4 +400,22 @@ export const foundationQuestions: Question[] = [
       "Secrets Manager stores and rotates secrets; it does not federate employee sign-on.",
     ],
   },
+  {
+    id: "f19",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-services",
+    topic: "Global infrastructure",
+    stem: "A media company wants cached copies of its videos stored closer to viewers in many cities, without placing origin servers in every city. Which AWS infrastructure component is designed for that?",
+    choices: ["Edge locations", "A single Availability Zone", "An IAM policy", "A billing alarm"],
+    answer: 0,
+    explain:
+      "Edge locations are points of presence used by services such as Amazon CloudFront to cache content closer to viewers. Availability Zones host Regional workloads, while IAM policies and billing alarms do not deliver cached content.",
+    why: [
+      "Correct. Edge locations cache content near users and reduce the distance to the origin.",
+      "A single Availability Zone keeps the workload in one location inside a Region.",
+      "IAM policies control permissions; they do not cache or deliver media.",
+      "A billing alarm notifies you about spend; it does not serve cached content.",
+    ],
+  },
 ];

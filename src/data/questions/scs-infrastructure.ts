@@ -536,4 +536,27 @@ export const scsInfrastructureQuestions: Question[] = [
       "Long-lived access keys in environment variables are a credential-exposure risk.",
     ],
   },
+  {
+    id: "scsi24",
+    examId: "scs-c02",
+    level: "exam",
+    domain: "scs-infrastructure",
+    topic: "Firewall Manager",
+    stem: "A security team must apply a mandatory baseline of VPC security group rules to every in-scope account in AWS Organizations, including accounts created later. Application teams currently add extra inbound rules that violate the baseline. Which Firewall Manager policy type should they use?",
+    choices: [
+      "A security group policy that audits and remediates noncompliant security groups across the organization.",
+      "An Amazon Macie classification job for each VPC.",
+      "A CloudTrail Lake query that runs once per quarter.",
+      "An S3 Lifecycle rule that expires unused security groups.",
+    ],
+    answer: 0,
+    explain:
+      "AWS Firewall Manager security group policies can audit and automatically remediate security groups across accounts in an organization, including newly created accounts and resources. Macie, CloudTrail Lake, and S3 Lifecycle do not enforce VPC security group baselines.",
+    why: [
+      "Correct. Firewall Manager security group policies centrally enforce the baseline and can remediate drift.",
+      "Macie classifies sensitive data in S3; it does not manage security group rules.",
+      "A quarterly CloudTrail query can report activity later; it does not keep security groups compliant.",
+      "S3 Lifecycle rules manage object storage, not VPC security groups.",
+    ],
+  },
 ];

@@ -155,6 +155,8 @@ const FULL_COUNT = 65;
 const TIMED_COUNT = 20;
 const MINI_MS = 40 * 60 * 1000;
 const FULL_MS = 130 * 60 * 1000;
+const CLF_FULL_MS = 90 * 60 * 1000;
+const SCS_FULL_MS = 170 * 60 * 1000;
 const CLF_TIMED_MS = 30 * 60 * 1000;
 const SCS_TIMED_MS = 50 * 60 * 1000;
 export const PRACTICE_COUNT = 10;
@@ -164,6 +166,8 @@ export function examLength(
   examId: ExamId = "saa-c03",
 ): { count: number; limitMs: number | null } {
   if (mode === "mini") return { count: MINI_COUNT, limitMs: MINI_MS };
+  if (mode === "full" && examId === "clf-c02") return { count: FULL_COUNT, limitMs: CLF_FULL_MS };
+  if (mode === "full" && examId === "scs-c02") return { count: FULL_COUNT, limitMs: SCS_FULL_MS };
   if (mode === "full") return { count: FULL_COUNT, limitMs: FULL_MS };
   if (mode === "timed" && examId === "clf-c02")
     return { count: TIMED_COUNT, limitMs: CLF_TIMED_MS };
@@ -233,11 +237,10 @@ export function allocateDomainCounts(examId: ExamId, count: number): Record<stri
   return Object.fromEntries(domains.map((row) => [row.id, row.n]));
 }
 
-export function drawTimed(examId: ExamId, rng: () => number): string[] {
-  const timing = examLength("timed", examId);
-  if (timing.count === 0) return [];
+export function drawDomainWeighted(examId: ExamId, count: number, rng: () => number): string[] {
+  if (count <= 0 || examId === "saa-c03") return [];
   const pool = questionsForExam(examId);
-  const targets = allocateDomainCounts(examId, timing.count);
+  const targets = allocateDomainCounts(examId, count);
   const used = new Set<string>();
   const picked: Question[] = [];
   for (const domainId of examModule(examId).domainIds) {
@@ -253,18 +256,22 @@ export function drawTimed(examId: ExamId, rng: () => number): string[] {
       used.add(question.id);
     }
   }
-  if (picked.length < timing.count) {
+  if (picked.length < count) {
     for (const question of shuffle(
       pool.filter((item) => !used.has(item.id)),
       rng,
     )) {
-      if (picked.length >= timing.count) break;
+      if (picked.length >= count) break;
       picked.push(question);
     }
   }
   return shuffle(picked, rng)
-    .slice(0, timing.count)
+    .slice(0, count)
     .map((question) => question.id);
+}
+
+export function drawTimed(examId: ExamId, rng: () => number): string[] {
+  return drawDomainWeighted(examId, examLength("timed", examId).count, rng);
 }
 
 export function drawWeighted(count: number, rng: () => number): string[] {

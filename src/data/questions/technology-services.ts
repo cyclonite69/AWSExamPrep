@@ -941,4 +941,45 @@ export const technologyServiceQuestions: Question[] = [
       "Lightsail provides simplified hosting; Macie discovers sensitive S3 data.",
     ],
   },
+  {
+    id: "ct49",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-services",
+    topic: "AWS Lambda",
+    stem: "A function should run only when users upload files. The team does not want to pay for idle servers between uploads. Which AWS Lambda billing characteristic matches that need?",
+    choices: [
+      "Charges apply for requests and compute duration while the function runs",
+      "The account is billed for a reserved EC2 instance even when no files arrive",
+      "Lambda requires a three-year Dedicated Host commitment",
+      "Idle functions are billed at the same rate as a running virtual server",
+    ],
+    answer: 0,
+    explain:
+      "AWS Lambda charges for the number of requests and the duration of compute time used while functions run. There is no charge for idle time between invocations, unlike keeping a virtual server running.",
+    why: [
+      "Correct. Lambda billing follows invocations and execution duration, not idle capacity.",
+      "Lambda does not require a reserved EC2 instance to wait for uploads.",
+      "Dedicated Hosts are an EC2 purchasing option, not a Lambda requirement.",
+      "Lambda does not bill idle functions as if a virtual server were running.",
+    ],
+  },
+  {
+    id: "ct50",
+    examId: "clf-c02",
+    level: "foundation",
+    domain: "clf-services",
+    topic: "Monitoring",
+    stem: "A support lead wants one dashboard that shows application error counts, EC2 CPU, and a custom checkout-latency metric. Which service is designed to collect those metrics and display them together?",
+    choices: ["Amazon CloudWatch", "AWS Artifact", "Amazon S3 Glacier", "AWS Organizations"],
+    answer: 0,
+    explain:
+      "Amazon CloudWatch collects metrics from AWS services and custom application metrics, and CloudWatch dashboards can display those values together. Artifact, Glacier, and Organizations serve compliance, archival storage, and multi-account management.",
+    why: [
+      "Correct. CloudWatch metrics and dashboards combine service and custom operational data.",
+      "Artifact provides compliance reports and agreements.",
+      "S3 Glacier storage classes archive objects; they do not graph operational metrics.",
+      "Organizations centrally manages multiple AWS accounts.",
+    ],
+  },
 ];
