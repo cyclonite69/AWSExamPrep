@@ -21,6 +21,8 @@ Run from the repository root:
 npm run dev        # Start Vite dev server on 0.0.0.0:8080 (override with: npm run dev -- --port 8082)
 npm run build      # Build production bundle (Nitro/Vercel preset)
 npm run preview    # Preview built output on 127.0.0.1:8081
+npm test           # Node unit tests for the engine and study store
+npm run test:e2e   # Playwright browser tests (install Chromium locally first)
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint .
 npm run format     # prettier --write .
@@ -40,15 +42,17 @@ npm run format     # prettier --write .
 
 - `shell.tsx` — Sticky header with brand mark (`Meridian`), home link, `SAA-C03` badge, and main container.
 - `mark.tsx` — Inline SVG compass logo mark.
-- `home-view.tsx` — Study path overview, resume sitting CTA, launch buttons for Climb / Foundations / Mini exam / Full mock / All SAA, timed-exam abandon guard, live countdown, stats, readiness ring, searchable domain/topic list, and browser progress tools.
-- `quiz-view.tsx` — Question stem, shuffled choice controls, keyboard shortcuts (number keys, Enter, arrows, and `F`), answer explanations, personal notes, timed-mode countdown and pacing hint, question map sidebar, and blank-answer submit confirmation.
-- `results-view.tsx` — Score vs. 72% study benchmark, official SAA-C03 pillar breakdown (for timed exams), per-topic breakdown, expandable missed questions, and `Review missed` launcher.
+- `home-view.tsx` — Study path overview, timed-exam resume/abandon controls, live countdown, stats, readiness ring, searchable domain/topic list, progress tools, and curated outbound YouTube study videos.
+- `quiz-view.tsx` — Question stem, shuffled single/multi-select controls, number and navigation shortcuts, accessible radio keyboard behavior, answer explanations with AWS references, personal notes, timed countdown/pacing hint, question map, and blank-answer confirmation.
+- `question-references.tsx` — Accessible outbound links to official AWS documentation, shown with question explanations and results.
+- `results-view.tsx` — Score vs. 72% study benchmark, official SAA-C03 pillar breakdown (for timed exams), per-topic breakdown, expandable missed questions with references, and review launcher.
 
 ### Data & Study Engine (`src/data/`)
 
 - `types.ts` — `DOMAIN_IDS`, `DOMAINS`, `PILLARS` (weights: Secure 30%, Resilient 26%, Performant 24%, Cost 20%), `PASS_BENCHMARK` (`0.72`), and `Question` union (`SingleQuestion | MultiQuestion`).
 - `engine.ts` — Seeded PRNG (`mulberry32`), per-session choice shuffling (`buildChoiceOrders`), single/multi pick helpers, weighted pillar allocation, `drawClimb`, `drawFoundation`, `drawDomain`, `drawWeighted`, `drawAllSaa`, `drawMissed`, `domainStat`, and readiness helpers.
 - `questions/index.ts` — Aggregates all question arrays, runs `assertBank()` validation for both single-choice and multi-select items, and exports `QUESTION_MAP`.
+- `references.ts` — Maps question topic/domain signals to official AWS learning and service documentation. Keep destinations on HTTPS `docs.aws.amazon.com` or `aws.amazon.com` hosts.
 - Question files (162 total: 18 foundation, 91 associate, 53 exam; 14 multi-select):
   - `questions/foundations.ts` — 18 (`CLF-C02`, `foundation`)
   - `questions/compute.ts` — 25 (`associate` / `exam`, 2 multi)
@@ -62,7 +66,7 @@ SAA-only pool (144 questions) pillar counts: `secure` 41, `resilient` 35, `perfo
 
 ### State Store (`src/store/`)
 
-- `study.ts` — `useStudy` Zustand store managing `lastByQuestion`, `sessions` (max 20), `streak`, `active` session (including per-question `choiceOrders`), `view`, and `resultId`. Uses `skipHydration: true` with an SSR-safe storage wrapper.
+- `study.ts` — `useStudy` Zustand store managing question history, sessions (max 20), streak, notes, active sessions and choice orders, progress export/import, and views. Imports are size/schema/answer validated before state changes. Uses `skipHydration: true` with an SSR-safe storage wrapper.
 
 ### Shared Helpers (`src/lib/`)
 
@@ -78,13 +82,17 @@ SAA-only pool (144 questions) pillar counts: `secure` 41, `resilient` 35, `perfo
 - **Full mock (`full`, 65 questions, 130 min, timed):** Same pillar weights via largest-remainder allocation (19 secure, 17 resilient, 16 performant, 13 cost).
 - **All SAA (`all-saa`, all 144 SAA questions, learn mode):** Shuffled full-bank drill with answer explanations after each response.
 - **Review (`review`, learn mode):** Replays `missedIds` from a completed sitting.
+- **Progress transfer:** Home exports a dated JSON backup and imports validated JSON files up to 2 MB; rejected imports leave current progress intact.
+- **Study videos:** Home links to optional third-party YouTube lessons. Treat them as supplemental because service details can change; use the official AWS references for current behavior.
 - **Choice shuffling:** Every session generates a seeded permutation (`choiceOrders`) per question; `picks` and `lastByQuestion` store canonical indices (`0`–`3`).
 - **Readiness:** Each SAA domain earns `credit = accuracy * min(1, seen / 6)`; overall readiness averages `credit` across the 6 SAA domains (excluding `foundations`).
 
 ## Tests
 
 - `npm test` runs Node's built-in test runner against engine and study-store coverage using the local TypeScript loader in `tests/`.
+- `npm run test:e2e` runs Playwright study-flow tests. Install Chromium locally with `npx playwright install chromium`; CI installs Chromium for the suite.
 - `engine.test.ts` covers weighted allocation, climb selection, readiness, and question-bank invariants. `study.test.ts` covers timed sessions, notes, progress import/export, and answer flow.
+- E2E coverage includes quiz keyboard interaction, timed mini exam pacing, and note persistence.
 
 ## Conventions & Guidelines
 
@@ -93,4 +101,5 @@ SAA-only pool (144 questions) pillar counts: `secure` 41, `resilient` 35, `perfo
 - **Linting:** ESLint flat config (`eslint.config.mjs`); prefix intentionally unused variables/args with `_`.
 - **Adding questions:** Follow the `Question` schema in `src/data/types.ts`—every item requires a unique `id`, valid `level`/`domain`/`pillar`, exactly 4 `choices`, `answer` in `0..3`, a non-empty `explain`, and exactly 4 `why` explanations (one per choice). `assertBank()` throws at runtime if any invariant fails.
 - **Hydration safety:** Keep `skipHydration: true` on `useStudy` and avoid reading `Date.now()` / `localStorage` in ways that cause SSR mismatches.
+- **Accessibility:** Preserve visible focus indicators, keyboard operability, accessible control names/states, and timer announcements that do not speak every second.
 - **Verification:** Run `npm run typecheck`, `npm run lint`, and `npm run build` after code changes.

@@ -23,9 +23,10 @@ import {
   pickList,
   questionById,
 } from "@/data/engine";
-import { DOMAIN_IDS, isMultiQuestion, type DomainId } from "@/data/types";
+import { DOMAIN_IDS, isMultiQuestion, type DomainId, type Question } from "@/data/types";
 
 const MAX_SESSIONS = 20;
+export const MAX_PROGRESS_IMPORT_BYTES = 2 * 1024 * 1024;
 const VALID_MODES = new Set<Mode>([
   "climb",
   "foundation",
@@ -142,6 +143,34 @@ function normalizePick(value: unknown): ChoicePick | null {
     return value;
   }
   return null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function normalizeQuestionPick(question: Question, value: unknown): ChoicePick | null {
+  const pick = normalizePick(value);
+  if (pick === null) return null;
+  const choices = Array.isArray(pick) ? pick : [pick];
+  if (
+    choices.some((choice) => choice >= question.choices.length) ||
+    new Set(choices).size !== choices.length ||
+    !isPickComplete(question, pick)
+  ) {
+    return null;
+  }
+  return pick;
+}
+
+function isDayKey(value: string) {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth;
 }
 
 function touchStreak(streak: Streak, now: number): Streak {
@@ -377,123 +406,209 @@ export const useStudy = create<StudyState>()(
         );
       },
       importProgress: (raw) => {
+        if (raw.length > MAX_PROGRESS_IMPORT_BYTES) {
+          return { ok: false, error: "Progress files must be 2 MB or smaller." };
+        }
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
         } catch {
           return { ok: false, error: "File is not valid JSON." };
         }
-        if (!parsed || typeof parsed !== "object") {
+        if (!isRecord(parsed)) {
           return { ok: false, error: "Invalid progress file format." };
         }
-        const data = parsed as Record<string, unknown>;
-        const lastRaw = data.lastByQuestion;
-        const notesRaw = data.notesByQuestion;
-        const sessionsRaw = data.sessions;
-        const streakRaw = data.streak;
+        if (parsed.app !== "meridian-saa-c03" || parsed.version !== 1) {
+          return { ok: false, error: "This file is not a supported Meridian progress export." };
+        }
 
-        if (!lastRaw || typeof lastRaw !== "object" || Array.isArray(lastRaw)) {
-          return { ok: false, error: "Missing question progress data." };
+        const { lastByQuestion, notesByQuestion, sessions, streak, exportedAt } = parsed;
+        if (
+          !isRecord(lastByQuestion) ||
+          !isRecord(notesByQuestion) ||
+          !Array.isArray(sessions) ||
+          !isRecord(streak) ||
+          typeof exportedAt !== "number" ||
+          !Number.isFinite(exportedAt) ||
+          exportedAt < 0
+        ) {
+          return { ok: false, error: "Progress export data is incomplete or malformed." };
         }
 
         const nextLast: LastMap = {};
-        for (const [id, entry] of Object.entries(lastRaw as Record<string, unknown>)) {
-          if (!questionById(id) || !entry || typeof entry !== "object") continue;
-          const rec = entry as Record<string, unknown>;
-          if (typeof rec.correct !== "boolean" || typeof rec.at !== "number") continue;
-          const choice = normalizePick(rec.choice);
-          if (choice === null) continue;
+        for (const [id, entry] of Object.entries(lastByQuestion)) {
+          const question = questionById(id);
+          if (!question) continue;
+          if (!isRecord(entry)) {
+            return { ok: false, error: `Progress for ${id} is malformed.` };
+          }
+          const choice = normalizeQuestionPick(question, entry.choice);
+          if (
+            choice === null ||
+            typeof entry.correct !== "boolean" ||
+            typeof entry.at !== "number" ||
+            !Number.isFinite(entry.at) ||
+            entry.at < 0
+          ) {
+            return { ok: false, error: `Progress for ${id} is invalid.` };
+          }
+          const correct = isCorrectPick(question, choice);
+          if (entry.correct !== correct) {
+            return { ok: false, error: `Progress for ${id} does not match its answer.` };
+          }
           const clean: AnswerRecord = {
             choice,
-            correct: rec.correct,
-            at: rec.at,
+            correct,
+            at: entry.at,
           };
-          if (typeof rec.attempts === "number" && Number.isFinite(rec.attempts)) {
-            clean.attempts = rec.attempts;
+          if (entry.attempts !== undefined) {
+            if (!Number.isSafeInteger(entry.attempts) || (entry.attempts as number) < 1) {
+              return { ok: false, error: `Attempt count for ${id} is invalid.` };
+            }
+            clean.attempts = entry.attempts as number;
           }
-          if (typeof rec.streak === "number" && Number.isFinite(rec.streak)) {
-            clean.streak = rec.streak;
+          if (entry.streak !== undefined) {
+            if (!Number.isSafeInteger(entry.streak) || (entry.streak as number) < 0) {
+              return { ok: false, error: `Review streak for ${id} is invalid.` };
+            }
+            clean.streak = entry.streak as number;
           }
-          if (typeof rec.nextDueAt === "number" && Number.isFinite(rec.nextDueAt)) {
-            clean.nextDueAt = rec.nextDueAt;
+          if (entry.nextDueAt !== undefined) {
+            if (
+              typeof entry.nextDueAt !== "number" ||
+              !Number.isFinite(entry.nextDueAt) ||
+              entry.nextDueAt < 0
+            ) {
+              return { ok: false, error: `Review date for ${id} is invalid.` };
+            }
+            clean.nextDueAt = entry.nextDueAt;
           }
           nextLast[id] = clean;
         }
 
         const nextNotes: Record<string, string> = {};
-        if (notesRaw && typeof notesRaw === "object" && !Array.isArray(notesRaw)) {
-          for (const [id, note] of Object.entries(notesRaw as Record<string, unknown>)) {
-            if (questionById(id) && typeof note === "string" && note.trim()) {
-              nextNotes[id] = note.slice(0, 5000);
-            }
+        for (const [id, note] of Object.entries(notesByQuestion)) {
+          if (!questionById(id)) continue;
+          if (typeof note !== "string") {
+            return { ok: false, error: `Personal note for ${id} is invalid.` };
           }
+          if (note.trim()) nextNotes[id] = note.slice(0, 5000);
         }
 
         const nextSessions: SessionResult[] = [];
-        if (Array.isArray(sessionsRaw)) {
-          for (const item of sessionsRaw) {
-            if (!item || typeof item !== "object") continue;
-            const s = item as Record<string, unknown>;
-            if (
-              typeof s.id !== "string" ||
-              typeof s.mode !== "string" ||
-              !VALID_MODES.has(s.mode as Mode) ||
-              typeof s.at !== "number" ||
-              typeof s.correct !== "number" ||
-              typeof s.total !== "number" ||
-              typeof s.durationMs !== "number" ||
-              !Array.isArray(s.questionIds)
-            ) {
+        if (sessions.length > 100) {
+          return { ok: false, error: "Progress export contains too many session records." };
+        }
+        for (const item of sessions) {
+          if (!isRecord(item)) return { ok: false, error: "A saved session is malformed." };
+          const s = item;
+          if (
+            typeof s.id !== "string" ||
+            !s.id.trim() ||
+            s.id.length > 128 ||
+            typeof s.mode !== "string" ||
+            !VALID_MODES.has(s.mode as Mode) ||
+            typeof s.at !== "number" ||
+            !Number.isFinite(s.at) ||
+            s.at < 0 ||
+            !Number.isSafeInteger(s.correct) ||
+            !Number.isSafeInteger(s.total) ||
+            (s.total as number) < 1 ||
+            (s.correct as number) < 0 ||
+            (s.correct as number) > (s.total as number) ||
+            typeof s.durationMs !== "number" ||
+            !Number.isFinite(s.durationMs) ||
+            s.durationMs < 0 ||
+            typeof s.timedOut !== "boolean" ||
+            !Array.isArray(s.questionIds) ||
+            s.questionIds.length !== s.total ||
+            !Array.isArray(s.missedIds) ||
+            (s.flaggedIds !== undefined && !Array.isArray(s.flaggedIds)) ||
+            !isRecord(s.picks)
+          ) {
+            return { ok: false, error: "A saved session contains invalid values." };
+          }
+
+          const questionIds = s.questionIds as unknown[];
+          if (
+            questionIds.some((id) => typeof id !== "string" || !questionById(id)) ||
+            new Set(questionIds).size !== questionIds.length
+          ) {
+            return { ok: false, error: "A saved session references invalid questions." };
+          }
+          const validIds = new Set(questionIds as string[]);
+          const normalizeIdList = (value: unknown): string[] | null => {
+            if (!Array.isArray(value)) return null;
+            if (value.some((id) => typeof id !== "string" || !validIds.has(id))) return null;
+            return [...new Set(value as string[])];
+          };
+          const missedIds = normalizeIdList(s.missedIds);
+          const flaggedIds = normalizeIdList(s.flaggedIds ?? []);
+          if (!missedIds || !flaggedIds) {
+            return { ok: false, error: "A saved session contains invalid question markers." };
+          }
+          const picks: Record<string, ChoicePick | null> = {};
+          for (const [qid, value] of Object.entries(s.picks)) {
+            if (!validIds.has(qid)) {
+              return { ok: false, error: "A saved session contains an unrelated answer." };
+            }
+            if (value === null) {
+              picks[qid] = null;
               continue;
             }
-            const questionIds = s.questionIds.filter(
-              (id): id is string => typeof id === "string" && Boolean(questionById(id)),
-            );
-            if (questionIds.length === 0) continue;
-            const missedIds = Array.isArray(s.missedIds)
-              ? s.missedIds.filter(
-                  (id): id is string => typeof id === "string" && Boolean(questionById(id)),
-                )
-              : [];
-            const flaggedIds = Array.isArray(s.flaggedIds)
-              ? s.flaggedIds.filter(
-                  (id): id is string => typeof id === "string" && Boolean(questionById(id)),
-                )
-              : [];
-            const picks: Record<string, ChoicePick | null> = {};
-            if (s.picks && typeof s.picks === "object" && !Array.isArray(s.picks)) {
-              for (const [qid, p] of Object.entries(s.picks as Record<string, unknown>)) {
-                if (!questionById(qid)) continue;
-                picks[qid] = normalizePick(p);
-              }
-            }
-            nextSessions.push({
-              id: s.id,
-              mode: s.mode as Mode,
-              domain:
-                typeof s.domain === "string" && VALID_DOMAINS.has(s.domain)
-                  ? (s.domain as DomainId)
-                  : undefined,
-              at: s.at,
-              correct: s.correct,
-              total: s.total,
-              durationMs: s.durationMs,
-              timedOut: Boolean(s.timedOut),
-              missedIds,
-              flaggedIds,
-              questionIds,
-              picks,
-            });
+            const question = questionById(qid);
+            const pick = question ? normalizeQuestionPick(question, value) : null;
+            if (pick === null) return { ok: false, error: `Saved answer for ${qid} is invalid.` };
+            picks[qid] = pick;
           }
+          const computedCorrect = (questionIds as string[]).filter((qid) => {
+            const question = questionById(qid);
+            return question && isCorrectPick(question, picks[qid]);
+          }).length;
+          const computedMissed = (questionIds as string[]).filter((qid) => {
+            const question = questionById(qid);
+            return !question || !isCorrectPick(question, picks[qid]);
+          });
+          if (
+            computedCorrect !== s.correct ||
+            computedMissed.length !== missedIds.length ||
+            computedMissed.some((id) => !missedIds.includes(id))
+          ) {
+            return { ok: false, error: "A saved session score does not match its answers." };
+          }
+          let domain: DomainId | undefined;
+          if (s.domain !== undefined) {
+            if (typeof s.domain !== "string" || !VALID_DOMAINS.has(s.domain)) {
+              return { ok: false, error: "A saved session has an invalid domain." };
+            }
+            domain = s.domain as DomainId;
+          }
+          nextSessions.push({
+            id: s.id,
+            mode: s.mode as Mode,
+            domain,
+            at: s.at,
+            correct: s.correct as number,
+            total: s.total as number,
+            durationMs: s.durationMs,
+            timedOut: s.timedOut,
+            missedIds,
+            flaggedIds,
+            questionIds: questionIds as string[],
+            picks,
+          });
         }
 
-        let nextStreak: Streak = { count: 0, lastDay: "" };
-        if (streakRaw && typeof streakRaw === "object") {
-          const st = streakRaw as Record<string, unknown>;
-          if (typeof st.count === "number" && typeof st.lastDay === "string") {
-            nextStreak = { count: Math.max(0, Math.floor(st.count)), lastDay: st.lastDay };
-          }
+        if (
+          !Number.isSafeInteger(streak.count) ||
+          (streak.count as number) < 0 ||
+          (streak.count as number) > 1_000_000 ||
+          typeof streak.lastDay !== "string" ||
+          !((streak.lastDay === "" && streak.count === 0) || isDayKey(streak.lastDay))
+        ) {
+          return { ok: false, error: "Study streak data is invalid." };
         }
+        const nextStreak = { count: streak.count as number, lastDay: streak.lastDay };
 
         set({
           lastByQuestion: nextLast,

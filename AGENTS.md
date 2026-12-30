@@ -12,11 +12,12 @@ Run commands from the repository root:
 - `npm run build` creates the production build using the Vercel Nitro preset.
 - `npm run preview` serves the built app locally on port 8081.
 - `npm test` runs Node's test runner against engine and study-store tests.
+- `npm run test:e2e` runs Playwright browser smoke tests against a local Vite server.
 - `npm run typecheck` runs strict TypeScript checking without emitting files.
 - `npm run lint` runs ESLint across the project.
 - `npm run format` formats files with Prettier.
 
-Tests live in `tests/*.test.ts` and use Node's built-in test runner with a small TypeScript loader. For code changes, run `npm test`, typecheck, lint, and build; manually verify affected study flows in the browser.
+Unit tests live in `tests/*.test.ts` and use Node's built-in test runner with a small TypeScript loader. Browser tests live in `tests/e2e/*.spec.ts`; install Chromium with `npx playwright install chromium` before running them locally. For code changes, run unit tests, UI tests, typecheck, lint, and build. Import validation must reject malformed progress without changing existing state.
 
 ## Coding Style & Naming Conventions
 
@@ -24,12 +25,12 @@ Use TypeScript and React function components. Follow Prettier: two-space indenta
 
 ## Testing Guidelines
 
-Tests use Node's built-in runner. Name test files `*.test.ts`; run `npm test`. Validate changes with `npm run typecheck`, `npm run lint`, and `npm run build`. For question or study changes, check the relevant in-app flow. The question module validates bank invariants with `assertBank()` at load time.
+Unit tests use Node's built-in runner and `*.test.ts` names. Browser tests use Playwright and `*.spec.ts` names. Run `npm test` and `npm run test:e2e`; the CI workflow installs Chromium for the browser suite. Also run typecheck, lint, and build. The question module validates bank invariants with `assertBank()` at load time.
 
 ## Commit & Pull Request Guidelines
 
-Git history is unavailable in this checkout, so no repository-specific commit pattern could be confirmed. Use concise imperative commit subjects, optionally scoped (for example, `fix(quiz): preserve answer mapping`). Pull requests should summarize changes, list validation results, link related issues when applicable, and include screenshots for UI changes.
+Recent history uses concise Conventional Commit-style subjects (for example, `ci: add GitHub Actions checks`). Keep subjects short and scoped when useful, such as `feat(study): add video resources`. Pull requests should summarize changes, list validation results, link related issues when applicable, and include screenshots for UI changes.
 
 ## Security & Configuration Tips
 
-Study progress is stored in browser `localStorage`; there is no backend database or authentication layer. Do not commit credentials, private configuration, generated output, or local environment files.
+Study progress is stored in browser `localStorage`; imports are limited to 2 MB and validated before applying. There is no backend database or authentication layer. Outbound video and AWS reference links open in a new tab with `rel="noreferrer noopener"`; do not embed third-party players. Do not commit credentials, private configuration, generated output, or local environment files.

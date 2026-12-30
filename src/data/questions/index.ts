@@ -1,4 +1,5 @@
 import { isMultiQuestion, type Question } from "../types";
+import { referencesForQuestion } from "../references";
 import { computeQuestions } from "./compute";
 import { costQuestions } from "./cost";
 import { dataQuestions } from "./data";
@@ -7,7 +8,7 @@ import { networkQuestions } from "./network";
 import { resilienceQuestions } from "./resilience";
 import { securityQuestions } from "./security";
 
-export const QUESTIONS: Question[] = [
+const questionBank: Question[] = [
   ...foundationQuestions,
   ...computeQuestions,
   ...networkQuestions,
@@ -17,12 +18,27 @@ export const QUESTIONS: Question[] = [
   ...costQuestions,
 ];
 
+export const QUESTIONS: Question[] = questionBank.map((question) => ({
+  ...question,
+  references: referencesForQuestion(question),
+}));
+
 export function assertBank(questions: Question[]) {
   const ids = new Set<string>();
   for (const q of questions) {
     if (ids.has(q.id)) throw new Error(`Duplicate question id ${q.id}`);
     ids.add(q.id);
     if (!q.stem.trim() || !q.explain.trim()) throw new Error(`Question ${q.id} is missing text`);
+    if (!q.references?.length) throw new Error(`Question ${q.id} is missing references`);
+    if (
+      q.references.some(
+        (reference) =>
+          !reference.title.trim() ||
+          !/^https:\/\/(docs\.aws\.amazon\.com|aws\.amazon\.com)\//.test(reference.url),
+      )
+    ) {
+      throw new Error(`Question ${q.id} has an invalid reference`);
+    }
     if (q.choices.length !== q.why.length) {
       throw new Error(`Question ${q.id} choices and why lengths must match`);
     }

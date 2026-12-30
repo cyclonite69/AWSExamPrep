@@ -8,7 +8,9 @@ Meridian is a browser-based study and practice exam app for AWS Cloud Practition
 - Review foundations, missed questions, or the full SAA question pool.
 - Take a 20-question mini exam or a 65-question full mock with timed sessions and weighted exam domains.
 - Practice both single-answer and multi-select questions with explanations for each option.
-- Track readiness and session history, and export or import browser progress as JSON.
+- Open official AWS references alongside explanations, and browse curated SAA-C03 study videos from the home screen.
+- Track readiness and session history, and safely export or import browser progress as JSON (imports are limited to 2 MB and validated before applying).
+- Use keyboard navigation and shortcuts throughout quiz sessions, with accessible answer controls and timed-exam status.
 
 ## Requirements
 
@@ -33,9 +35,12 @@ npm run preview
 
 ```bash
 npm test
+npm run test:e2e
 npm run typecheck
 npm run lint
 ```
+
+Playwright browser tests need Chromium installed locally (`npx playwright install chromium`). CI installs Chromium automatically.
 
 `npm run format` formats the project with Prettier.
 
@@ -45,7 +50,7 @@ npm run lint
 - `src/components/` — Home, quiz, and results views.
 - `src/data/` — Question types, study engine, and question bank grouped by domain.
 - `src/store/` — Zustand study state and persistence.
-- `tests/` — Node test runner coverage for the study engine and store.
+- `tests/` — Node unit tests and Playwright browser tests for study flows.
 - `public/` — Static assets.
 
 ## Data and Deployment

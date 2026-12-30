@@ -13,13 +13,28 @@ import {
 } from "@/data/engine";
 import { DOMAINS, PASS_BENCHMARK, type DomainId } from "@/data/types";
 import { QUESTIONS } from "@/data/questions";
-import { useStudy, type SessionResult } from "@/store/study";
+import { MAX_PROGRESS_IMPORT_BYTES, useStudy, type SessionResult } from "@/store/study";
 
 const STEPS = [
   "Cloud Practitioner foundations (CLF-C02)",
   "EC2, S3, EBS, VPC, security groups, IAM",
   "RDS, DynamoDB, high availability, and cost",
   "Timed mini exam, then a 65-question mock drawn from the SAA bank",
+];
+
+const STUDY_VIDEOS = [
+  {
+    title: "AWS Solutions Architect Associate (SAA-C03) full course",
+    creator: "Andrew Brown · freeCodeCamp",
+    detail: "A long-form course covering core AWS services and architecture topics.",
+    url: "https://www.youtube.com/watch?v=c3Cn4xYfxJY",
+  },
+  {
+    title: "50 SAA-C03 certification questions, solved",
+    creator: "KnowledgeCatch · 2025",
+    detail: "A shorter scenario walkthrough. Pause before each answer and reason it out.",
+    url: "https://www.youtube.com/watch?v=NryqdLtfGWg",
+  },
 ];
 
 function formatShortDate(ts: number) {
@@ -79,15 +94,22 @@ export function HomeView() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const text = await file.text();
-    const outcome = importProgress(text);
-    if (outcome.ok) {
-      setTransferMsg({
-        ok: true,
-        text: `Imported ${outcome.questions} questions and ${outcome.sessions} sittings.`,
-      });
-    } else {
-      setTransferMsg({ ok: false, text: outcome.error });
+    if (file.size > MAX_PROGRESS_IMPORT_BYTES) {
+      setTransferMsg({ ok: false, text: "Progress files must be 2 MB or smaller." });
+      return;
+    }
+    try {
+      const outcome = importProgress(await file.text());
+      if (outcome.ok) {
+        setTransferMsg({
+          ok: true,
+          text: `Imported ${outcome.questions} questions and ${outcome.sessions} sittings.`,
+        });
+      } else {
+        setTransferMsg({ ok: false, text: outcome.error });
+      }
+    } catch {
+      setTransferMsg({ ok: false, text: "Could not read this progress file." });
     }
   }
 
@@ -182,6 +204,7 @@ export function HomeView() {
               type="button"
               className="tap tap-ghost"
               onClick={() => setArmed(armed === "mini" ? null : "mini")}
+              aria-expanded={armed === "mini"}
             >
               Mini exam
             </button>
@@ -189,6 +212,7 @@ export function HomeView() {
               type="button"
               className="tap tap-ghost col-span-2"
               onClick={() => setArmed(armed === "full" ? null : "full")}
+              aria-expanded={armed === "full"}
             >
               Full mock · 65 of {saaCount} questions
             </button>
@@ -210,7 +234,10 @@ export function HomeView() {
             )}
           </div>
           {armed && (
-            <div className="rounded-lg border border-line bg-surface p-4">
+            <section
+              aria-label={`${armed === "mini" ? "Mini exam" : "Full mock"} start options`}
+              className="rounded-lg border border-line bg-surface p-4"
+            >
               <p className="leading-relaxed">
                 {armed === "mini"
                   ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
@@ -231,7 +258,7 @@ export function HomeView() {
                   Not now
                 </button>
               </div>
-            </div>
+            </section>
           )}
         </div>
 
@@ -352,6 +379,35 @@ export function HomeView() {
             })}
           </ul>
         )}
+        <section
+          aria-labelledby="study-videos-heading"
+          className="mt-8 rounded-lg border border-line bg-surface p-4"
+        >
+          <h2 id="study-videos-heading" className="font-display text-xl">
+            Study videos
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            Optional YouTube lessons to pair with practice. Videos can age; use the question
+            references and current AWS docs to check service details.
+          </p>
+          <ul className="mt-3 grid gap-3">
+            {STUDY_VIDEOS.map((video) => (
+              <li key={video.url} className="border-t border-line pt-3 first:border-0 first:pt-0">
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="min-h-11 font-medium text-brass underline decoration-brass/50 underline-offset-4 hover:decoration-brass"
+                >
+                  {video.title}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p className="mt-1 text-xs text-muted">{video.creator}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{video.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <footer className="text-sm leading-relaxed text-muted lg:col-span-2">
@@ -402,7 +458,10 @@ export function HomeView() {
             )}
           </div>
           {transferMsg && (
-            <p className={`mt-2 text-sm ${transferMsg.ok ? "text-brass" : "text-bad"}`}>
+            <p
+              role={transferMsg.ok ? "status" : "alert"}
+              className={`mt-2 text-sm ${transferMsg.ok ? "text-brass" : "text-bad"}`}
+            >
               {transferMsg.text}
             </p>
           )}

@@ -8,6 +8,7 @@ import {
   questionById,
 } from "@/data/engine";
 import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices } from "@/data/types";
+import { QuestionReferences } from "@/components/question-references";
 import { useStudy, type SessionResult } from "@/store/study";
 
 export function ResultsView() {
@@ -181,6 +182,7 @@ function QuestionDetailRow({
         </summary>
         <p className="mt-3 text-sm leading-relaxed text-muted">{question.topic}</p>
         <p className="mt-2 leading-relaxed">{question.explain}</p>
+        <QuestionReferences references={question.references} />
         <p className="mt-3 text-sm leading-relaxed">
           <span className="text-brass">Best: </span>
           {best.map((index) => question.choices[index]).join(" · ")}
