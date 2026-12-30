@@ -81,6 +81,22 @@ export function sessionExamId(session: SessionResult): ExamId {
   );
 }
 
+export function capSessions(sessions: SessionResult[]): SessionResult[] {
+  const ranked = sessions
+    .map((session, index) => ({ session, index }))
+    .sort((left, right) => right.session.at - left.session.at || left.index - right.index);
+  const counts = new Map<ExamId, number>();
+  const keep = new Set<number>();
+  for (const item of ranked) {
+    const examId = sessionExamId(item.session);
+    const count = counts.get(examId) ?? 0;
+    if (count >= MAX_SESSIONS) continue;
+    counts.set(examId, count + 1);
+    keep.add(item.index);
+  }
+  return sessions.filter((_, index) => keep.has(index));
+}
+
 export type ImportOutcome =
   { ok: true; questions: number; sessions: number } | { ok: false; error: string };
 
@@ -605,7 +621,7 @@ export function sanitizePersistedStudyState(value: unknown): PersistedStudyState
     selectedExam: isExamId(source.selectedExam) ? source.selectedExam : "saa-c03",
     lastByQuestion,
     notesByQuestion,
-    sessions: sessions.slice(0, MAX_SESSIONS),
+    sessions: capSessions(sessions),
     streak: streak.ok ? streak.value : { count: 0, lastDay: "" },
     active: sanitizeActiveSession(source.active),
   };
@@ -622,7 +638,7 @@ function newSession(
 ): ActiveSession {
   const timing = examLength(mode, examId);
   return {
-    id: `${mode}-${Date.now()}`,
+    id: `${mode}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     examId,
     mode,
     domain,
@@ -846,7 +862,7 @@ export const useStudy = create<StudyState>()(
         };
         set({
           lastByQuestion: last,
-          sessions: [result, ...get().sessions].slice(0, MAX_SESSIONS),
+          sessions: capSessions([result, ...get().sessions]),
           streak: touchStreak(get().streak, now),
           active: null,
           view: "results",
@@ -922,7 +938,7 @@ export const useStudy = create<StudyState>()(
           selectedExam,
           lastByQuestion: nextLast,
           notesByQuestion: nextNotes,
-          sessions: nextSessions.slice(0, MAX_SESSIONS),
+          sessions: capSessions(nextSessions),
           streak: nextStreak,
           active: null,
           view: "home",
@@ -931,7 +947,7 @@ export const useStudy = create<StudyState>()(
         return {
           ok: true,
           questions: Object.keys(nextLast).length,
-          sessions: Math.min(nextSessions.length, MAX_SESSIONS),
+          sessions: capSessions(nextSessions).length,
         };
       },
       resetProgress: () =>

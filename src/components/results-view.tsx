@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   PRACTICE_COUNT,
   benchmarkLabel,
+  examLength,
   formatClock,
   hasPick,
   isCorrectPick,
@@ -9,7 +10,7 @@ import {
   pickList,
   questionById,
 } from "@/data/engine";
-import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices } from "@/data/types";
+import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices, examModule } from "@/data/types";
 import { QuestionReferences } from "@/components/question-references";
 import { sessionExamId, useStudy, type SessionResult } from "@/store/study";
 
@@ -21,7 +22,9 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
   const sessions = useStudy((state) => state.sessions);
   const start = useStudy((state) => state.start);
   const openHome = useStudy((state) => state.openHome);
+  const notesByQuestion = useStudy((state) => state.notesByQuestion);
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
+  const [armedNewSet, setArmedNewSet] = useState(false);
   const result =
     sessions.find((item) => item.id === (sessionId ?? resultId)) ??
     (sessionId ? undefined : sessions[0]);
@@ -55,12 +58,30 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
     if (reviewFilter === "flagged") return flaggedSet.has(id);
     return true;
   });
+  const resultExamId = sessionExamId(result);
+  const timedNewSet = result.mode === "mini" || result.mode === "full" || result.mode === "timed";
+  const timedCopy =
+    result.mode === "mini"
+      ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
+      : result.mode === "full"
+        ? "65 questions drawn from the SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave."
+        : resultExamId === "scs-c02"
+          ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave."
+          : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full official mock. No answers until you submit. The clock keeps running if you leave.";
+  const timedLabel =
+    result.mode === "mini" ? "Mini exam" : result.mode === "full" ? "Full mock" : "Timed practice";
+
+  const currentResult = result;
+  function startNewSet() {
+    setArmedNewSet(false);
+    start(currentResult.mode, currentResult.domain, undefined, resultExamId, currentResult.topic);
+  }
 
   return (
     <div className="grid gap-8">
       <div>
         <p className="text-sm font-medium tracking-wide text-brass">
-          {modeLabel(result.mode, result.domain, sessionExamId(result), result.topic)}
+          {modeLabel(result.mode, result.domain, resultExamId, result.topic)}
         </p>
         <h1 className="mt-2 font-display text-5xl tabular-nums">{Math.round(score * 100)}%</h1>
         <p className="mt-2 text-lg">
@@ -79,9 +100,13 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
           <button
             type="button"
             className="tap tap-primary"
-            onClick={() =>
-              start(result.mode, result.domain, undefined, sessionExamId(result), result.topic)
-            }
+            onClick={() => {
+              if (timedNewSet) {
+                setArmedNewSet(true);
+                return;
+              }
+              startNewSet();
+            }}
           >
             New set
           </button>
@@ -90,7 +115,7 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, missedReviewIds, sessionExamId(result))}
+            onClick={() => start("review", result.domain, missedReviewIds, resultExamId)}
           >
             {result.missedIds.length > PRACTICE_COUNT
               ? `Review next ${PRACTICE_COUNT} missed`
@@ -101,7 +126,7 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
           <button
             type="button"
             className="tap tap-ghost"
-            onClick={() => start("review", result.domain, flaggedReviewIds, sessionExamId(result))}
+            onClick={() => start("review", result.domain, flaggedReviewIds, resultExamId)}
           >
             {flaggedIds.length > PRACTICE_COUNT
               ? `Review next ${PRACTICE_COUNT} flagged`
@@ -113,7 +138,28 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
         </button>
       </div>
 
-      {sessionExamId(result) === "saa-c03" &&
+      {armedNewSet && timedNewSet && (
+        <section
+          aria-label={`${timedLabel} start options`}
+          className="rounded-lg border border-line bg-surface p-4"
+        >
+          <p className="leading-relaxed">{timedCopy}</p>
+          <p className="mt-2 text-sm text-muted">
+            {examModule(resultExamId).code} · {examLength(result.mode, resultExamId).count}{" "}
+            questions
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="tap tap-primary" onClick={startNewSet}>
+              Start the clock
+            </button>
+            <button type="button" className="tap tap-ghost" onClick={() => setArmedNewSet(false)}>
+              Not now
+            </button>
+          </div>
+        </section>
+      )}
+
+      {resultExamId === "saa-c03" &&
         (result.mode === "mini" || result.mode === "full" || result.mode === "all-saa") && (
           <section>
             <h2 className="font-display text-2xl">
@@ -189,6 +235,7 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
                 result={result}
                 flagged={flaggedSet.has(id)}
                 missed={missedSet.has(id)}
+                note={notesByQuestion[id]}
               />
             ))}
           </ul>
@@ -226,11 +273,13 @@ function QuestionDetailRow({
   result,
   flagged,
   missed,
+  note,
 }: {
   id: string;
   result: SessionResult;
   flagged: boolean;
   missed: boolean;
+  note?: string;
 }) {
   const question = questionById(id);
   if (!question) return null;
@@ -269,6 +318,12 @@ function QuestionDetailRow({
           </p>
         )}
         {!hasPick(pick) && <p className="mt-2 text-sm text-muted">Left blank.</p>}
+        {note?.trim() && (
+          <p className="mt-3 text-sm leading-relaxed">
+            <span className="text-brass">Your note: </span>
+            {note}
+          </p>
+        )}
       </details>
     </li>
   );

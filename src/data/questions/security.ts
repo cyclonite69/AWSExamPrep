@@ -619,4 +619,28 @@ export const securityQuestions: Question[] = [
       "The root user should not be used by applications.",
     ],
   },
+  {
+    id: "s27",
+    examId: "saa-c03",
+    level: "exam",
+    domain: "security",
+    pillar: "secure",
+    topic: "Encryption",
+    stem: "A company stores application data on Amazon EBS and wants new volumes encrypted with a customer managed KMS key. Snapshots copied from those volumes should stay encrypted. Which approach meets that requirement?",
+    choices: [
+      "Enable EBS encryption by default with the customer managed key, and copy snapshots with encryption kept on",
+      "Leave volumes unencrypted and rely on security groups to protect data at rest",
+      "Store the KMS key material in the application source code",
+      "Make a snapshot public so other accounts can read it without encryption",
+    ],
+    answer: 0,
+    explain:
+      "EBS encryption by default encrypts new volumes with the chosen KMS key, and snapshots of encrypted volumes remain encrypted. Security groups do not encrypt data at rest. Keys in source code are not auditable key management. Public snapshots expose the data.",
+    why: [
+      "Correct. Default EBS encryption with a customer managed key keeps volumes and their snapshots encrypted.",
+      "Security groups filter traffic; they do not encrypt volume data at rest.",
+      "Key material in source code cannot be rotated or audited as a KMS key.",
+      "A public snapshot removes access control instead of protecting the data.",
+    ],
+  },
 ];

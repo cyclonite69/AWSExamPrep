@@ -238,7 +238,7 @@ test("exam modules own separate question pools and progress", () => {
   const cloudPractitioner = questionsForExam("clf-c02");
   const solutionsArchitect = questionsForExam("saa-c03");
   assert.equal(cloudPractitioner.length, 150);
-  assert.equal(solutionsArchitect.length, 156);
+  assert.equal(solutionsArchitect.length, 161);
   assert.ok(cloudPractitioner.every((question) => question.examId === "clf-c02"));
   assert.ok(solutionsArchitect.every((question) => question.examId === "saa-c03"));
   assert.equal(readiness({}, "clf-c02"), null);
@@ -291,6 +291,30 @@ test("topic drills return only questions from the selected topic", () => {
   );
   assert.ok(saaIds.length >= 2);
   assert.ok(saaIds.every((id) => QUESTION_MAP.get(id)?.topic === "Serverless and containers"));
+});
+
+test("every domain-scoped topic drill has at least two questions", () => {
+  const counts = new Map<string, number>();
+  for (const question of QUESTIONS) {
+    const key = `${question.examId}::${question.domain}::${question.topic}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  for (const [key, count] of counts) {
+    assert.ok(count >= 2, `${key} has ${count} question`);
+  }
+
+  for (const [topic, domain] of [
+    ["Auto Scaling", "compute"],
+    ["Compute pricing", "cost"],
+    ["Storage economics", "cost"],
+    ["Decoupling", "resilience"],
+    ["Encryption", "security"],
+  ] as const) {
+    const ids = drawTopic(topic, {}, mulberry32(41), "saa-c03", Date.now(), domain);
+    assert.ok(ids.length >= 2, `${topic} drill returned ${ids.length}`);
+    assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.topic === topic));
+    assert.ok(ids.every((id) => QUESTION_MAP.get(id)?.domain === domain));
+  }
 });
 
 test("Security Specialty (SCS-C02) owns a weighted practice pool and isolates progress", () => {
