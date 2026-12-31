@@ -8,23 +8,12 @@ import {
   isMultiQuestion,
   type DomainId,
   type ExamId,
+  type Mode,
   type Pillar,
   type Question,
 } from "./types";
 
-export type Mode =
-  | "climb"
-  | "foundation"
-  | "practice"
-  | "domain"
-  | "topic"
-  | "mini"
-  | "full"
-  | "timed"
-  | "all-saa"
-  | "review"
-  | "missed"
-  | "due";
+export type { Mode };
 
 export type Choice = number;
 
@@ -174,6 +163,28 @@ export function examLength(
   if (mode === "timed" && examId === "scs-c02")
     return { count: TIMED_COUNT, limitMs: SCS_TIMED_MS };
   return { count: 0, limitMs: null };
+}
+
+export function timedSetDescription(mode: Mode, examId: ExamId = "saa-c03"): string {
+  const { count, limitMs } = examLength(mode, examId);
+  if (!limitMs) return "";
+
+  const minutes = limitMs / 60_000;
+  const domains = examModule(examId).domainIds.length;
+  const code = examModule(examId).code;
+  const keepRunning = "The clock keeps running if you leave.";
+
+  if (mode === "mini") {
+    return `${count} questions, ${minutes} minutes, weighted toward the ${domains} ${code} domains. No answers until you submit. ${keepRunning}`;
+  }
+  if (mode === "timed") {
+    return `${count} questions, ${minutes} minutes, weighted toward the ${domains} ${code} domains. This is timed practice, not a full mock. No answers until you submit. ${keepRunning}`;
+  }
+
+  const bankCount = questionsForExam(examId).length;
+  const domainText = examId === "saa-c03" ? "exam domains" : "official domains";
+  const qualifier = examId === "saa-c03" ? "" : " Original study questions, not an AWS exam.";
+  return `${count} questions drawn from the ${bankCount}-question ${code} bank, weighted to the ${domainText}. ${minutes} minutes; answers appear after you submit. ${keepRunning}${qualifier}`;
 }
 
 export function mulberry32(seed: number) {

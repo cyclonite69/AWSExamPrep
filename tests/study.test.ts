@@ -433,3 +433,33 @@ test("saved sittings keep the latest 20 results for each exam", () => {
   assert.equal(saved.filter((session) => sessionExamId(session) === "clf-c02").length, 1);
   store.getState().resetProgress();
 });
+
+test("progress import rejects duplicate session IDs and oversized UTF-8 payloads", () => {
+  const store = useStudy;
+  store.getState().resetProgress();
+  store.getState().setNote("f01", "Keep existing note.");
+  store.getState().setExam("clf-c02");
+  store.getState().start("foundation");
+  store.getState().submit();
+
+  const payload = JSON.parse(store.getState().exportProgress()) as {
+    sessions: Array<{ id: string }>;
+  };
+  const duplicate = {
+    ...payload,
+    sessions: [payload.sessions[0]!, { ...payload.sessions[0]! }],
+  };
+  const outcome = store.getState().importProgress(JSON.stringify(duplicate));
+  assert.equal(outcome.ok, false);
+  assert.equal(store.getState().notesByQuestion.f01, "Keep existing note.");
+
+  const sanitized = sanitizePersistedStudyState({ sessions: duplicate.sessions });
+  assert.equal(sanitized.sessions.length, 1);
+
+  const oversizedUtf8 = "é".repeat(1_100_000);
+  assert.ok(oversizedUtf8.length < 2 * 1024 * 1024);
+  assert.ok(new TextEncoder().encode(oversizedUtf8).byteLength > 2 * 1024 * 1024);
+  assert.equal(store.getState().importProgress(oversizedUtf8).ok, false);
+  assert.equal(store.getState().notesByQuestion.f01, "Keep existing note.");
+  store.getState().resetProgress();
+});

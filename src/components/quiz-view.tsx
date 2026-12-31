@@ -426,6 +426,11 @@ export function QuizView() {
               <button type="button" className="tap tap-primary" onClick={askSubmit}>
                 {armSubmit ? `Submit ${unanswered} blank` : "Submit exam"}
               </button>
+              {armSubmit && (
+                <button type="button" className="tap tap-ghost" onClick={() => setArmSubmit(false)}>
+                  Cancel
+                </button>
+              )}
             </>
           )}
           <button
@@ -444,8 +449,10 @@ export function QuizView() {
         </div>
         <p className="mt-3 text-xs text-muted">
           Keys 1–{order.length} {isMulti ? "toggle an answer" : "select an answer"}. F flags it.
-          {active.learn ? " Enter checks or advances." : ""} Left and Right move between questions.
-          Focused answers also support arrows, Home, and End.
+          {active.learn
+            ? " Enter checks or advances (and finishes on the last question)."
+            : ""}{" "}
+          Left and Right move between questions. Focused answers also support arrows, Home, and End.
         </p>
       </div>
 

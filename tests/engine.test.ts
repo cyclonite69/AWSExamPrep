@@ -14,6 +14,7 @@ import {
   allocateDomainCounts,
   drawWeighted,
   examLength,
+  timedSetDescription,
   dueQuestionIds,
   isCorrectPick,
   isDueForReview,
@@ -470,4 +471,66 @@ test("full-length CLF and SCS mocks draw 65 weighted questions", () => {
     "scs-data": 12,
     "scs-governance": 9,
   });
+});
+
+test("CLF-C02 questions include specific AWS references without topic false matches", () => {
+  const clf = questionsForExam("clf-c02");
+  const withSpecific = clf.filter((question) => (question.references?.length ?? 0) >= 2);
+  assert.equal(withSpecific.length, clf.length);
+  for (const id of ["cs10", "cs11", "cs13", "cs14"]) {
+    const question = QUESTION_MAP.get(id);
+    assert.ok(question);
+    assert.ok(
+      !question.references?.some((ref) => ref.title === "Amazon Detective User Guide"),
+      `Question ${id} should not match Amazon Detective just from the topic name`,
+    );
+  }
+  const ct05 = QUESTION_MAP.get("ct05");
+  assert.ok(ct05?.references?.some((ref) => ref.title === "Amazon S3 User Guide"));
+  const cs03 = QUESTION_MAP.get("cs03");
+  assert.ok(
+    !cs03?.references?.some((ref) => ref.title === "AWS Billing and Cost Management User Guide"),
+  );
+  const ct10 = QUESTION_MAP.get("ct10");
+  assert.ok(ct10?.references?.some((ref) => ref.title === "Amazon DynamoDB Developer Guide"));
+  assert.ok(!ct10?.references?.some((ref) => ref.title === "Amazon Aurora User Guide"));
+  const expectedReferences: Record<string, string> = {
+    ct21: "AWS Elastic Beanstalk Developer Guide",
+    ct29: "Amazon Lightsail User Guide",
+    ct30: "AWS Batch User Guide",
+    ct35: "AWS CloudFormation User Guide",
+    ct38: "AWS Outposts User Guide",
+    ct39: "Amazon SageMaker AI Developer Guide",
+    ct40: "Amazon Rekognition Developer Guide",
+    ct41: "AWS Glue User Guide",
+    ct42: "Amazon Quick Sight documentation",
+    ct43: "Amazon API Gateway Developer Guide",
+    ct45: "AWS Snowball Edge Developer Guide",
+    ct46: "AWS Trusted Advisor User Guide",
+    cb08: "AWS Free Tier User Guide",
+  };
+  for (const [id, title] of Object.entries(expectedReferences)) {
+    const question = QUESTION_MAP.get(id);
+    assert.ok(question);
+    assert.ok(
+      question.references?.some((reference) => reference.title === title),
+      `Question ${id} should link to ${title}`,
+    );
+  }
+  const ct47 = QUESTION_MAP.get("ct47");
+  assert.ok(ct47?.references?.some((ref) => ref.title === "Amazon Rekognition Developer Guide"));
+  assert.ok(ct47?.references?.some((ref) => ref.title === "Amazon Quick Sight documentation"));
+});
+
+test("timed set descriptions match the exam count and timing settings", () => {
+  assert.match(timedSetDescription("mini"), /20 questions, 40 minutes/);
+  assert.match(timedSetDescription("timed", "clf-c02"), /20 questions, 30 minutes/);
+  assert.match(timedSetDescription("timed", "scs-c02"), /20 questions, 50 minutes/);
+  assert.ok(
+    timedSetDescription("full", "clf-c02").includes(
+      `${questionsForExam("clf-c02").length}-question CLF-C02 bank`,
+    ),
+  );
+  assert.match(timedSetDescription("full", "scs-c02"), /170 minutes/);
+  assert.match(timedSetDescription("full", "scs-c02"), /not an AWS exam/);
 });

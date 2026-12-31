@@ -1,4 +1,4 @@
-import type { DomainId, Question, QuestionReference } from "./types";
+import { answerIndices, type DomainId, type Question, type QuestionReference } from "./types";
 
 const guide = (title: string, url: string): QuestionReference => ({ title, url });
 
@@ -76,6 +76,58 @@ const references = {
   cloudfront: guide(
     "Amazon CloudFront Developer Guide",
     "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+  ),
+  elasticBeanstalk: guide(
+    "AWS Elastic Beanstalk Developer Guide",
+    "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+  ),
+  lightsail: guide(
+    "Amazon Lightsail User Guide",
+    "https://docs.aws.amazon.com/lightsail/latest/userguide/what-is-amazon-lightsail.html",
+  ),
+  batch: guide(
+    "AWS Batch User Guide",
+    "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html",
+  ),
+  cloudFormation: guide(
+    "AWS CloudFormation User Guide",
+    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+  ),
+  outposts: guide(
+    "AWS Outposts User Guide",
+    "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+  ),
+  sageMaker: guide(
+    "Amazon SageMaker AI Developer Guide",
+    "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+  ),
+  rekognition: guide(
+    "Amazon Rekognition Developer Guide",
+    "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html",
+  ),
+  glue: guide(
+    "AWS Glue User Guide",
+    "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+  ),
+  quickSight: guide(
+    "Amazon Quick Sight documentation",
+    "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+  ),
+  apiGateway: guide(
+    "Amazon API Gateway Developer Guide",
+    "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+  ),
+  snowball: guide(
+    "AWS Snowball Edge Developer Guide",
+    "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+  ),
+  trustedAdvisor: guide(
+    "AWS Trusted Advisor User Guide",
+    "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+  ),
+  freeTier: guide(
+    "AWS Free Tier User Guide",
+    "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html",
   ),
   loadBalancing: guide(
     "Elastic Load Balancing User Guide",
@@ -372,6 +424,133 @@ function serviceReference(topic: string, domain: DomainId): QuestionReference {
   return references.ec2;
 }
 
+function clfSpecificReference(question: Question): QuestionReference[] {
+  const answers = answerIndices(question)
+    .map((index) => question.choices[index] ?? "")
+    .join(" ");
+  const text = `${question.topic} ${answers}`;
+  const found: QuestionReference[] = [];
+  const add = (ref: QuestionReference) => {
+    if (!found.some((item) => item.url === ref.url)) found.push(ref);
+  };
+
+  if (
+    /shared responsibility|guest operating system|data ownership|customer's responsibility/i.test(
+      `${text} ${question.stem}`,
+    )
+  ) {
+    add(references.sharedResponsibility);
+  }
+  if (/well-architected/i.test(text)) add(references.wellArchitected);
+  if (/elastic beanstalk/i.test(text)) add(references.elasticBeanstalk);
+  if (/lightsail/i.test(text)) add(references.lightsail);
+  if (/aws batch/i.test(text)) add(references.batch);
+  if (/cloudformation/i.test(text)) add(references.cloudFormation);
+  if (/outposts/i.test(text)) add(references.outposts);
+  if (/sagemaker/i.test(text)) add(references.sageMaker);
+  if (/rekognition/i.test(text)) add(references.rekognition);
+  if (/aws glue/i.test(text)) add(references.glue);
+  if (/quicksight|quick sight/i.test(text)) add(references.quickSight);
+  if (/api gateway/i.test(text)) add(references.apiGateway);
+  if (/snowball/i.test(text)) add(references.snowball);
+  if (/trusted advisor/i.test(text)) add(references.trustedAdvisor);
+  if (/free tier/i.test(text)) add(references.freeTier);
+  if (/f06|global infrastructure/i.test(question.topic) && /route 53|\bdns\b/i.test(answers)) {
+    add(references.route53);
+  } else if (
+    /availability zone|region|edge location|global infrastructure|cloudfront/i.test(text)
+  ) {
+    if (/cloudfront/i.test(text)) add(references.cloudfront);
+    else add(references.globalInfrastructure);
+  }
+  if (
+    /support plan|enterprise support|business support|developer support|technical account manager|knowledge center|re:post/i.test(
+      text,
+    )
+  ) {
+    add(references.support);
+  }
+  if (/savings plan/i.test(text)) add(references.savingsPlans);
+  if (
+    /pricing calculator|cost explorer|budgets|cost allocation|data transfer|capex|opex|rightsizing|variable cost|total cost of ownership|on-demand|reserved instance|spot instance|consolidated billing|aws billing/i.test(
+      text,
+    ) ||
+    (question.domain === "clf-billing" && /billing/i.test(text))
+  ) {
+    add(references.costs);
+  }
+  if (/organizations|consolidated billing|service control/i.test(text))
+    add(references.organizations);
+  if (/control tower/i.test(text)) add(references.controlTower);
+  if (/artifact|compliance report/i.test(text)) add(references.artifact);
+  if (/audit manager/i.test(text)) add(references.auditManager);
+  if (/identity center|federat|saml|oidc|\bsts\b/i.test(text)) add(references.identityCenter);
+  if (/\biam\b|root user|mfa|least privilege|role/i.test(text)) add(references.iam);
+  if (/cloudtrail/i.test(text)) add(references.cloudtrail);
+  if (/\b(?:aws\s+)?config\b/i.test(text)) add(references.config);
+  if (/guardduty/i.test(text)) add(references.guardduty);
+  if (/inspector/i.test(text)) add(references.inspector);
+  if (/security hub/i.test(text)) add(references.securityHub);
+  if (/amazon detective/i.test(text)) add(references.detective);
+  if (/macie/i.test(text)) add(references.macie);
+  if (/\bwaf\b/i.test(text)) add(references.waf);
+  if (/shield|ddos/i.test(text)) add(references.shield);
+  if (/firewall manager/i.test(text)) add(references.firewallManager);
+  if (/network firewall|dns firewall/i.test(text)) add(references.networkFirewall);
+  if (/\bkms\b|encrypt/i.test(text)) add(references.kms);
+  if (/cloudhsm/i.test(text)) add(references.cloudhsm);
+  if (/secrets manager|parameter store/i.test(text)) add(references.secrets);
+  if (/\bacm\b|certificate manager|\btls\b/i.test(text)) add(references.acm);
+  if (/cognito/i.test(text)) add(references.cognito);
+  if (/\bram\b|resource access manager/i.test(text)) add(references.ram);
+  if (/route 53|\bdns\b/i.test(text)) add(references.route53);
+  if (/global accelerator/i.test(text)) add(references.globalAccelerator);
+  if (/direct connect/i.test(text)) add(references.directConnect);
+  if (/load balanc|\belb\b|\balb\b|\bnlb\b/i.test(text)) add(references.loadBalancing);
+  if (/\bvpc\b|security group|network acl|\bnacl\b|subnet|nat gateway/i.test(text)) {
+    add(references.vpc);
+  }
+  if (/glacier|\bs3\b|bucket/i.test(text)) add(references.s3);
+  if (/\bebs\b|block storage/i.test(text)) add(references.ebs);
+  if (/\befs\b/i.test(text)) add(references.efs);
+  if (/fsx for lustre/i.test(text)) add(references.fsxLustre);
+  else if (/\bfsx\b/i.test(text)) add(references.fsx);
+  if (/aws backup/i.test(text)) add(references.backup);
+  if (/auto scaling/i.test(text)) add(references.autoscaling);
+  if (/\bec2\b/i.test(text)) add(references.ec2);
+  if (/lambda/i.test(text)) add(references.lambda);
+  if (/\becs\b|fargate/i.test(text)) add(references.ecs);
+  if (/\becr\b/i.test(text)) add(references.ecr);
+  if (/systems manager|session manager/i.test(text)) add(references.ssm);
+  if (/aurora/i.test(text)) add(references.aurora);
+  if (/\brds\b|relational database/i.test(text)) add(references.rds);
+  if (/dynamodb/i.test(text)) add(references.dynamodb);
+  if (/elasticache/i.test(text)) add(references.elasticache);
+  if (/redshift/i.test(text)) add(references.redshift);
+  if (/athena/i.test(text)) add(references.athena);
+  if (/opensearch/i.test(text)) add(references.opensearch);
+  if (/\bdms\b|database migration/i.test(text)) add(references.dms);
+  if (/neptune/i.test(text)) add(references.neptune);
+  if (/documentdb/i.test(text)) add(references.documentdb);
+  if (/\bsqs\b|queue/i.test(text)) add(references.sqs);
+  if (/\bsns\b/i.test(text)) add(references.sns);
+  if (/eventbridge/i.test(text)) add(references.eventbridge);
+  if (/step functions/i.test(text)) add(references.stepFunctions);
+  if (/kinesis/i.test(text)) add(references.kinesis);
+  if (/cloudwatch logs/i.test(text)) add(references.cloudwatchLogs);
+  if (/cloudwatch/i.test(text)) add(references.cloudwatchLogs);
+
+  if (found.length === 0) {
+    if (/database services/i.test(question.topic)) add(references.databaseChoice);
+    else if (
+      /migration and adoption|cloud value and agility|cloud economics/i.test(question.topic)
+    ) {
+      add(references.wellArchitected);
+    }
+  }
+  return found.slice(0, 2);
+}
+
 export function referencesForQuestion(question: Question): QuestionReference[] {
   const clfDomainReference = {
     "clf-concepts": references.clfConcepts,
@@ -380,11 +559,11 @@ export function referencesForQuestion(question: Question): QuestionReference[] {
     "clf-billing": references.clfBilling,
   }[question.domain as "clf-concepts" | "clf-security" | "clf-services" | "clf-billing"];
   const specific = clfDomainReference
-    ? [clfDomainReference]
+    ? [...clfSpecificReference(question), clfDomainReference]
     : question.domain === "foundations"
       ? [foundationReference(question.topic)]
       : [serviceReference(question.topic, question.domain)];
-  if (/rds and aurora|database services/i.test(question.topic)) {
+  if (!clfDomainReference && /rds and aurora|database services/i.test(question.topic)) {
     specific.push(references.rds, references.aurora);
   }
   if (/dynamodb/i.test(`${question.topic} ${question.stem}`)) {

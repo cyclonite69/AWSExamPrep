@@ -24,6 +24,23 @@ export const EXAM_IDS = ["clf-c02", "saa-c03", "scs-c02"] as const;
 
 export type ExamId = (typeof EXAM_IDS)[number];
 
+export const MODES = [
+  "climb",
+  "foundation",
+  "practice",
+  "domain",
+  "topic",
+  "mini",
+  "full",
+  "timed",
+  "all-saa",
+  "review",
+  "missed",
+  "due",
+] as const;
+
+export type Mode = (typeof MODES)[number];
+
 export type Level = "foundation" | "associate" | "exam";
 
 /** Official SAA-C03 content domains, used to weight timed exams. */
@@ -241,7 +258,7 @@ export type ExamModuleMeta = {
   description: string;
   domainIds: DomainId[];
   timedExams: boolean;
-  modes: string[];
+  modes: Mode[];
 };
 
 export const EXAM_MODULES: ExamModuleMeta[] = [
@@ -253,7 +270,7 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
       "Start with cloud concepts, AWS services, security, pricing, and support fundamentals.",
     domainIds: ["clf-concepts", "clf-security", "clf-services", "clf-billing"],
     timedExams: true,
-    modes: ["practice", "domain", "timed", "full", "due", "missed", "review"],
+    modes: ["foundation", "domain", "topic", "timed", "full", "due", "missed", "review"],
   },
   {
     id: "saa-c03",
@@ -263,7 +280,7 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
       "Practice secure, resilient, high-performing, and cost-optimized architecture decisions.",
     domainIds: ["compute", "network", "security", "data", "resilience", "cost"],
     timedExams: true,
-    modes: ["climb", "domain", "mini", "full", "all-saa", "due", "missed", "review"],
+    modes: ["climb", "domain", "topic", "mini", "full", "all-saa", "due", "missed", "review"],
   },
   {
     id: "scs-c02",
@@ -280,7 +297,7 @@ export const EXAM_MODULES: ExamModuleMeta[] = [
       "scs-governance",
     ],
     timedExams: true,
-    modes: ["practice", "domain", "timed", "full", "due", "missed", "review"],
+    modes: ["practice", "domain", "topic", "timed", "full", "due", "missed", "review"],
   },
 ];
 

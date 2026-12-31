@@ -9,6 +9,7 @@ import {
   modeLabel,
   pickList,
   questionById,
+  timedSetDescription,
 } from "@/data/engine";
 import { DOMAINS, PASS_BENCHMARK, PILLARS, answerIndices, examModule } from "@/data/types";
 import { QuestionReferences } from "@/components/question-references";
@@ -60,18 +61,7 @@ export function ResultsView({ sessionId }: { sessionId?: string }) {
   });
   const resultExamId = sessionExamId(result);
   const timedNewSet = result.mode === "mini" || result.mode === "full" || result.mode === "timed";
-  const timedCopy =
-    result.mode === "mini"
-      ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
-      : result.mode === "full"
-        ? resultExamId === "scs-c02"
-          ? "65 questions drawn from the SCS-C02 bank, weighted to the official domains. 170 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam."
-          : resultExamId === "clf-c02"
-            ? "65 questions drawn from the CLF-C02 bank, weighted to the official domains. 90 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam."
-            : "65 questions drawn from the SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave."
-        : resultExamId === "scs-c02"
-          ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave."
-          : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave.";
+  const timedCopy = timedSetDescription(result.mode, resultExamId);
   const timedLabel =
     result.mode === "mini" ? "Mini exam" : result.mode === "full" ? "Full mock" : "Timed practice";
 
