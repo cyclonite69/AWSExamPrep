@@ -77,6 +77,58 @@ const references = {
     "Amazon CloudFront Developer Guide",
     "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
   ),
+  elasticBeanstalk: guide(
+    "AWS Elastic Beanstalk Developer Guide",
+    "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html",
+  ),
+  lightsail: guide(
+    "Amazon Lightsail User Guide",
+    "https://docs.aws.amazon.com/lightsail/latest/userguide/what-is-amazon-lightsail.html",
+  ),
+  batch: guide(
+    "AWS Batch User Guide",
+    "https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html",
+  ),
+  cloudFormation: guide(
+    "AWS CloudFormation User Guide",
+    "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+  ),
+  outposts: guide(
+    "AWS Outposts User Guide",
+    "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+  ),
+  sageMaker: guide(
+    "Amazon SageMaker AI Developer Guide",
+    "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+  ),
+  rekognition: guide(
+    "Amazon Rekognition Developer Guide",
+    "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html",
+  ),
+  glue: guide(
+    "AWS Glue User Guide",
+    "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+  ),
+  quickSight: guide(
+    "Amazon Quick Sight documentation",
+    "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+  ),
+  apiGateway: guide(
+    "Amazon API Gateway Developer Guide",
+    "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+  ),
+  snowball: guide(
+    "AWS Snowball Edge Developer Guide",
+    "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+  ),
+  trustedAdvisor: guide(
+    "AWS Trusted Advisor User Guide",
+    "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+  ),
+  freeTier: guide(
+    "AWS Free Tier User Guide",
+    "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html",
+  ),
   loadBalancing: guide(
     "Elastic Load Balancing User Guide",
     "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
@@ -390,6 +442,19 @@ function clfSpecificReference(question: Question): QuestionReference[] {
     add(references.sharedResponsibility);
   }
   if (/well-architected/i.test(text)) add(references.wellArchitected);
+  if (/elastic beanstalk/i.test(text)) add(references.elasticBeanstalk);
+  if (/lightsail/i.test(text)) add(references.lightsail);
+  if (/aws batch/i.test(text)) add(references.batch);
+  if (/cloudformation/i.test(text)) add(references.cloudFormation);
+  if (/outposts/i.test(text)) add(references.outposts);
+  if (/sagemaker/i.test(text)) add(references.sageMaker);
+  if (/rekognition/i.test(text)) add(references.rekognition);
+  if (/aws glue/i.test(text)) add(references.glue);
+  if (/quicksight|quick sight/i.test(text)) add(references.quickSight);
+  if (/api gateway/i.test(text)) add(references.apiGateway);
+  if (/snowball/i.test(text)) add(references.snowball);
+  if (/trusted advisor/i.test(text)) add(references.trustedAdvisor);
+  if (/free tier/i.test(text)) add(references.freeTier);
   if (/f06|global infrastructure/i.test(question.topic) && /route 53|\bdns\b/i.test(answers)) {
     add(references.route53);
   } else if (
