@@ -119,10 +119,16 @@ test("quiz and results routes follow the active sitting", async ({ page }) => {
   await page.goto("/results/missing-session");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await page.goto("/results/%25");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
 
   await page.getByRole("button", { name: "Mini exam" }).click();
   await page.getByRole("button", { name: "Start the clock" }).click();
   await expect(page).toHaveURL(/\/quiz$/);
+  await page.getByRole("button", { name: "Submit exam" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("button", { name: "Submit exam" })).toBeVisible();
   await page.getByRole("button", { name: "Submit exam" }).click();
   await page.getByRole("button", { name: "Submit 20 blank" }).click();
   await expect(page).toHaveURL(/\/results\/.+/);
@@ -289,6 +295,13 @@ test("malformed saved progress is sanitized instead of crashing home", async ({ 
   await expect(page.getByRole("button", { name: "Start the climb" })).toBeVisible();
   await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
   await expect(page.getByText("Kept note.")).toBeVisible();
+});
+
+test("exam module switch clears topic search query", async ({ page }) => {
+  await page.getByLabel("Search domains and topics").fill("DynamoDB");
+  await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
+  await expect(page.getByLabel("Search domains and topics")).toHaveValue("");
+  await expect(page.getByText("Threat Detection and Incident Response")).toBeVisible();
 });
 
 test("keyboard shortcut help is visible on a small screen", async ({ page }) => {

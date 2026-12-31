@@ -17,6 +17,22 @@ export const Route = createRootRoute({
         content:
           "Choose an AWS certification module, study with practice questions, and review exam results.",
       },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content:
+          "Choose an AWS certification module, study with practice questions, and review exam results.",
+      },
+      { property: "og:image", content: "/og.jpg" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: APP_NAME },
+      {
+        name: "twitter:description",
+        content:
+          "Choose an AWS certification module, study with practice questions, and review exam results.",
+      },
+      { name: "twitter:image", content: "/og.jpg" },
       { name: "theme-color", content: "#10161c" },
     ],
     links: [

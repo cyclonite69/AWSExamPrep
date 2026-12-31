@@ -8,23 +8,12 @@ import {
   isMultiQuestion,
   type DomainId,
   type ExamId,
+  type Mode,
   type Pillar,
   type Question,
 } from "./types";
 
-export type Mode =
-  | "climb"
-  | "foundation"
-  | "practice"
-  | "domain"
-  | "topic"
-  | "mini"
-  | "full"
-  | "timed"
-  | "all-saa"
-  | "review"
-  | "missed"
-  | "due";
+export type { Mode };
 
 export type Choice = number;
 

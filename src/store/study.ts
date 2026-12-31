@@ -31,6 +31,8 @@ import {
 } from "@/data/engine";
 import {
   DOMAIN_IDS,
+  MODES,
+  examModule,
   isExamId,
   isMultiQuestion,
   type DomainId,
@@ -40,20 +42,7 @@ import {
 
 const MAX_SESSIONS = 20;
 export const MAX_PROGRESS_IMPORT_BYTES = 2 * 1024 * 1024;
-const VALID_MODES = new Set<Mode>([
-  "climb",
-  "foundation",
-  "practice",
-  "domain",
-  "topic",
-  "mini",
-  "full",
-  "timed",
-  "all-saa",
-  "review",
-  "missed",
-  "due",
-]);
+const VALID_MODES = new Set<Mode>(MODES);
 const VALID_DOMAINS = new Set<string>(DOMAIN_IDS);
 
 export type SessionResult = {
@@ -161,8 +150,13 @@ let persistWritesEnabled = false;
 
 const storage = {
   getItem: (key: string) => {
+    if (memory.has(key)) return memory.get(key) ?? null;
     if (typeof window === "undefined") return memory.get(key) ?? null;
-    return window.localStorage.getItem(key);
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return memory.get(key) ?? null;
+    }
   },
   setItem: (key: string, value: string) => {
     if (typeof window === "undefined") {
@@ -170,14 +164,24 @@ const storage = {
       return;
     }
     if (!persistWritesEnabled) return;
-    window.localStorage.setItem(key, value);
+    try {
+      window.localStorage.setItem(key, value);
+      memory.delete(key);
+    } catch {
+      memory.set(key, value);
+    }
   },
   removeItem: (key: string) => {
     if (typeof window === "undefined") {
       memory.delete(key);
       return;
     }
-    window.localStorage.removeItem(key);
+    memory.delete(key);
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Ignore storage access errors in restricted browser contexts.
+    }
   },
 };
 
@@ -460,9 +464,14 @@ function parseSessions(value: unknown): ParseResult<SessionResult[]> {
     return { ok: false, error: "Progress export contains too many session records." };
   }
   const nextSessions: SessionResult[] = [];
+  const seenIds = new Set<string>();
   for (const item of value) {
     const parsed = parseSession(item);
     if (!parsed.ok) return parsed;
+    if (seenIds.has(parsed.value.id)) {
+      return { ok: false, error: "Progress export contains duplicate session IDs." };
+    }
+    seenIds.add(parsed.value.id);
     nextSessions.push(parsed.value);
   }
   return { ok: true, value: nextSessions };
@@ -553,12 +562,7 @@ function sanitizeActiveSession(value: unknown): ActiveSession | null {
   const examId =
     (isExamId(value.examId) ? value.examId : undefined) ??
     (mode === "climb" ? "saa-c03" : (examIdForQuestionIds(questionIds) ?? "saa-c03"));
-  if ((mode === "mini" || mode === "all-saa" || mode === "climb") && examId !== "saa-c03") {
-    return null;
-  }
-  if (mode === "timed" && examId !== "clf-c02" && examId !== "scs-c02") return null;
-  if (mode === "foundation" && examId !== "clf-c02") return null;
-  if (mode === "practice" && examId !== "scs-c02") return null;
+  if (!examModule(examId).modes.includes(mode)) return null;
   const examMode = mode === "mini" || mode === "full" || mode === "timed";
   const learn = typeof value.learn === "boolean" ? value.learn : !examMode;
   const timing = examLength(mode, examId);
@@ -608,10 +612,14 @@ export function sanitizePersistedStudyState(value: unknown): PersistedStudyState
     }
   }
   const sessions: SessionResult[] = [];
+  const seenSessionIds = new Set<string>();
   if (Array.isArray(source.sessions)) {
     for (const item of source.sessions) {
       const parsed = parseSession(item);
-      if (parsed.ok) sessions.push(parsed.value);
+      if (parsed.ok && !seenSessionIds.has(parsed.value.id)) {
+        seenSessionIds.add(parsed.value.id);
+        sessions.push(parsed.value);
+      }
     }
   }
   const streak = parseStreak(source.streak);
@@ -889,7 +897,7 @@ export const useStudy = create<StudyState>()(
         );
       },
       importProgress: (raw) => {
-        if (raw.length > MAX_PROGRESS_IMPORT_BYTES) {
+        if (new TextEncoder().encode(raw).byteLength > MAX_PROGRESS_IMPORT_BYTES) {
           return { ok: false, error: "Progress files must be 2 MB or smaller." };
         }
         let parsed: unknown;

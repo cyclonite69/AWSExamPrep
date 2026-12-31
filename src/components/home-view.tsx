@@ -94,8 +94,12 @@ export function HomeView() {
     return () => window.clearInterval(timer);
   }, [active?.id, active?.limitMs]);
 
+  function launchKey(mode: Mode, domain?: DomainId, topic?: string, reviewIds?: string[]) {
+    return `${mode}:${domain ?? ""}:${topic ?? ""}:${reviewIds?.join(",") ?? ""}`;
+  }
+
   function launch(mode: Mode, domain?: DomainId, topic?: string, reviewIds?: string[]) {
-    const key = `${mode}:${domain ?? ""}:${topic ?? ""}:${reviewIds?.join(",") ?? ""}`;
+    const key = launchKey(mode, domain, topic, reviewIds);
     if (active?.limitMs != null && hold !== key) {
       setHold(key);
       return;
@@ -261,6 +265,7 @@ export function HomeView() {
                     setArmed(null);
                     setHold(null);
                     setTrendChoice(null);
+                    setDomainQuery("");
                   }}
                   className={`rounded-lg border px-3 py-3 text-left last:odd:sm:col-span-2 ${selectedExam === item.id ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
                 >
@@ -376,8 +381,8 @@ export function HomeView() {
               </div>
             </>
           )}
-          {hold && (
-            <p className="text-sm leading-relaxed text-bad">
+          {hold && !/^(?:domain|topic|review):/.test(hold) && (
+            <p role="alert" className="text-sm leading-relaxed text-bad">
               A timed exam is still running. Choose the same set again to abandon it.
             </p>
           )}
@@ -576,6 +581,11 @@ export function HomeView() {
                         {` · ${Math.min(PRACTICE_COUNT, stat.total)}-question drill`}
                       </span>
                     </button>
+                    {hold === launchKey("domain", domain.id) && (
+                      <p role="alert" className="mt-2 text-xs leading-relaxed text-bad">
+                        A timed exam is still running. Select this domain again to abandon it.
+                      </p>
+                    )}
                     {matchingTopics.length > 0 && (
                       <div className="mt-3 border-t border-line pt-2">
                         <p className="text-xs text-muted">Matching topics</p>
@@ -591,6 +601,13 @@ export function HomeView() {
                             </button>
                           ))}
                         </div>
+                        {matchingTopics.some(
+                          (topic) => hold === launchKey("topic", domain.id, topic),
+                        ) && (
+                          <p role="alert" className="mt-2 text-xs leading-relaxed text-bad">
+                            A timed exam is still running. Select the topic again to abandon it.
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
@@ -621,6 +638,11 @@ export function HomeView() {
                     </span>
                     <span className="mt-1 block text-xs text-brass">Open this question</span>
                   </button>
+                  {hold === launchKey("review", question.domain, undefined, [id]) && (
+                    <p role="alert" className="pb-3 text-xs leading-relaxed text-bad">
+                      A timed exam is still running. Select this note again to abandon it.
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>

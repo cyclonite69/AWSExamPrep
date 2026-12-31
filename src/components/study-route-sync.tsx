@@ -1,10 +1,7 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { sessionIdFromPath } from "@/lib/result-route";
 import { useStudy } from "@/store/study";
-
-function sessionIdFromPath(pathname: string) {
-  return decodeURIComponent(pathname.slice("/results/".length));
-}
 
 export function StudyRouteSync() {
   const navigate = useNavigate();
@@ -37,8 +34,11 @@ export function StudyRouteSync() {
       }
       if (pathname.startsWith("/results/")) {
         const sessionId = sessionIdFromPath(pathname);
-        if (study.sessions.some((session) => session.id === sessionId)) study.openResult(sessionId);
-        else void navigate({ to: "/", replace: true });
+        if (sessionId && study.sessions.some((session) => session.id === sessionId)) {
+          study.openResult(sessionId);
+        } else {
+          void navigate({ to: "/", replace: true });
+        }
         return;
       }
       if (study.view !== "home") study.openHome();
@@ -50,7 +50,7 @@ export function StudyRouteSync() {
       void navigate({ to: "/quiz" });
       return;
     }
-    if (view === "results" && resultId && pathname !== `/results/${resultId}`) {
+    if (view === "results" && resultId && sessionIdFromPath(pathname) !== resultId) {
       void navigate({ to: "/results/$sessionId", params: { sessionId: resultId } });
       return;
     }

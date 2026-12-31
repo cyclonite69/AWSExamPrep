@@ -471,3 +471,26 @@ test("full-length CLF and SCS mocks draw 65 weighted questions", () => {
     "scs-governance": 9,
   });
 });
+
+test("CLF-C02 questions include specific AWS references without topic false matches", () => {
+  const clf = questionsForExam("clf-c02");
+  const withSpecific = clf.filter((question) => (question.references?.length ?? 0) >= 2);
+  assert.ok(withSpecific.length >= 135);
+  for (const id of ["cs10", "cs11", "cs13", "cs14"]) {
+    const question = QUESTION_MAP.get(id);
+    assert.ok(question);
+    assert.ok(
+      !question.references?.some((ref) => ref.title === "Amazon Detective User Guide"),
+      `Question ${id} should not match Amazon Detective just from the topic name`,
+    );
+  }
+  const ct05 = QUESTION_MAP.get("ct05");
+  assert.ok(ct05?.references?.some((ref) => ref.title === "Amazon S3 User Guide"));
+  const cs03 = QUESTION_MAP.get("cs03");
+  assert.ok(
+    !cs03?.references?.some((ref) => ref.title === "AWS Billing and Cost Management User Guide"),
+  );
+  const ct10 = QUESTION_MAP.get("ct10");
+  assert.ok(ct10?.references?.some((ref) => ref.title === "Amazon DynamoDB Developer Guide"));
+  assert.ok(!ct10?.references?.some((ref) => ref.title === "Amazon Aurora User Guide"));
+});

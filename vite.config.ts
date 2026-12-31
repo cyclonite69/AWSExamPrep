@@ -22,6 +22,24 @@ export default defineConfig(({ command, isPreview, mode }) => ({
       // does not use React Server Components, so Rolldown's directive warning
       // is noise for this app's Vite and Nitro bundles.
       checks: { moduleLevelDirective: false },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "questions-clf",
+              test: /src\/data\/questions\/(?:foundations|cloud-concepts|security-compliance|technology-services|billing-support)\.ts$/,
+            },
+            {
+              name: "questions-saa",
+              test: /src\/data\/questions\/(?:compute|network|security|data|resilience|cost)\.ts$/,
+            },
+            {
+              name: "questions-scs",
+              test: /src\/data\/questions\/scs-.*\.ts$/,
+            },
+          ],
+        },
+      },
     },
   },
   plugins: [
