@@ -12,6 +12,7 @@ import {
   questionById,
   readiness,
   saaPool,
+  timedSetDescription,
   type Mode,
 } from "@/data/engine";
 import { DOMAINS, EXAM_MODULES, PASS_BENCHMARK, examModule, type DomainId } from "@/data/types";
@@ -407,19 +408,7 @@ export function HomeView() {
               } start options`}
               className="rounded-lg border border-line bg-surface p-4"
             >
-              <p className="leading-relaxed">
-                {armed === "mini"
-                  ? "20 questions, 40 minutes, weighted toward the four SAA-C03 domains. No answers until you submit. The clock keeps running if you leave."
-                  : armed === "full"
-                    ? isSaa
-                      ? `65 questions drawn from the ${saaCount}-question SAA-C03 bank, weighted to the exam domains. 130 minutes; answers appear after you submit. The clock keeps running if you leave.`
-                      : isScs
-                        ? `65 questions drawn from the ${examQuestions.length}-question SCS-C02 bank, weighted to the official domains. 170 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam.`
-                        : `65 questions drawn from the ${examQuestions.length}-question CLF-C02 bank, weighted to the official domains. 90 minutes; answers appear after you submit. The clock keeps running if you leave. Original study questions, not an AWS exam.`
-                    : isScs
-                      ? "20 questions, 50 minutes, weighted toward the six SCS-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave."
-                      : "20 questions, 30 minutes, weighted toward the four CLF-C02 domains. This is timed practice, not a full mock. No answers until you submit. The clock keeps running if you leave."}
-              </p>
+              <p className="leading-relaxed">{timedSetDescription(armed, selectedExam)}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"

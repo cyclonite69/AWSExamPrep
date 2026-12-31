@@ -14,6 +14,7 @@ import {
   allocateDomainCounts,
   drawWeighted,
   examLength,
+  timedSetDescription,
   dueQuestionIds,
   isCorrectPick,
   isDueForReview,
@@ -493,4 +494,17 @@ test("CLF-C02 questions include specific AWS references without topic false matc
   const ct10 = QUESTION_MAP.get("ct10");
   assert.ok(ct10?.references?.some((ref) => ref.title === "Amazon DynamoDB Developer Guide"));
   assert.ok(!ct10?.references?.some((ref) => ref.title === "Amazon Aurora User Guide"));
+});
+
+test("timed set descriptions match the exam count and timing settings", () => {
+  assert.match(timedSetDescription("mini"), /20 questions, 40 minutes/);
+  assert.match(timedSetDescription("timed", "clf-c02"), /20 questions, 30 minutes/);
+  assert.match(timedSetDescription("timed", "scs-c02"), /20 questions, 50 minutes/);
+  assert.ok(
+    timedSetDescription("full", "clf-c02").includes(
+      `${questionsForExam("clf-c02").length}-question CLF-C02 bank`,
+    ),
+  );
+  assert.match(timedSetDescription("full", "scs-c02"), /170 minutes/);
+  assert.match(timedSetDescription("full", "scs-c02"), /not an AWS exam/);
 });

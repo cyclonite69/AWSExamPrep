@@ -12,7 +12,7 @@
     "build:dev": "vite build --mode development",
     "serve:local": "npm run build -- --mode local-production && node .output/server/index.mjs",
     "preview": "vite preview",
-    "test": "node --experimental-loader ./tests/typescript-loader.mjs --test tests/*.test.ts",
+    "test": "node --import ./tests/register-loader.mjs --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
