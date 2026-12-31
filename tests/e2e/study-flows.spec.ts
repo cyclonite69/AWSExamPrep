@@ -321,6 +321,11 @@ test("study videos follow the selected exam module", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
+    page.getByRole("link", {
+      name: "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02)",
+    }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("link", { name: "AWS Solutions Architect Associate (SAA-C03) full course" }),
   ).toHaveCount(0);
 
@@ -328,6 +333,11 @@ test("study videos follow the selected exam module", async ({ page }) => {
   await expect(
     page.getByRole("link", {
       name: "How to Prepare for AWS Certified Security Specialty (Part 1)",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: "AWS re:Inforce | AWS On Air: Security Specialty Exam Prep",
     }),
   ).toBeVisible();
 });
