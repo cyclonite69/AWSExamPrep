@@ -304,6 +304,34 @@ test("exam module switch clears topic search query", async ({ page }) => {
   await expect(page.getByText("Threat Detection and Incident Response")).toBeVisible();
 });
 
+test("study videos follow the selected exam module", async ({ page }) => {
+  await expect(
+    page.getByRole("link", { name: "AWS Solutions Architect Associate (SAA-C03) full course" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: "AWS Certified Cloud Practitioner Certification Course (CLF-C02)",
+    }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: /Cloud Practitioner.*CLF-C02/ }).click();
+  await expect(
+    page.getByRole("link", {
+      name: "AWS Certified Cloud Practitioner Certification Course (CLF-C02)",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "AWS Solutions Architect Associate (SAA-C03) full course" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("button", { name: /Security – Specialty.*SCS-C02/ }).click();
+  await expect(
+    page.getByRole("link", {
+      name: "How to Prepare for AWS Certified Security Specialty (Part 1)",
+    }),
+  ).toBeVisible();
+});
+
 test("keyboard shortcut help is visible on a small screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Start the climb" }).click();

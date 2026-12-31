@@ -46,16 +46,34 @@ const SCS_STEPS = [
 
 const STUDY_VIDEOS = [
   {
+    examId: "saa-c03",
     title: "AWS Solutions Architect Associate (SAA-C03) full course",
     creator: "Andrew Brown · freeCodeCamp",
     detail: "A long-form course covering core AWS services and architecture topics.",
     url: "https://www.youtube.com/watch?v=c3Cn4xYfxJY",
   },
   {
+    examId: "saa-c03",
     title: "50 SAA-C03 certification questions, solved",
     creator: "KnowledgeCatch · 2025",
     detail: "A shorter scenario walkthrough. Pause before each answer and reason it out.",
     url: "https://www.youtube.com/watch?v=NryqdLtfGWg",
+  },
+  {
+    examId: "clf-c02",
+    title: "AWS Certified Cloud Practitioner Certification Course (CLF-C02)",
+    creator: "Andrew Brown · freeCodeCamp",
+    detail:
+      "A long-form CLF-C02 course. Cross-check service details against the current exam guide.",
+    url: "https://www.youtube.com/watch?v=NhDYbskXRgc",
+  },
+  {
+    examId: "scs-c02",
+    title: "How to Prepare for AWS Certified Security Specialty (Part 1)",
+    creator: "AWS Events · re:Inforce 2024",
+    detail:
+      "An AWS-led exam-prep session covering the certification, preparation resources, and a security concept.",
+    url: "https://www.youtube.com/watch?v=wWg2qILZkhk",
   },
 ];
 
@@ -637,37 +655,35 @@ export function HomeView() {
             </ul>
           </section>
         )}
-        {isSaa && (
-          <section
-            aria-labelledby="study-videos-heading"
-            className="mt-8 rounded-lg border border-line bg-surface p-4"
-          >
-            <h2 id="study-videos-heading" className="font-display text-xl">
-              Study videos
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              Optional YouTube lessons to pair with practice. Videos can age; use the question
-              references and current AWS docs to check service details.
-            </p>
-            <ul className="mt-3 grid gap-3">
-              {STUDY_VIDEOS.map((video) => (
-                <li key={video.url} className="border-t border-line pt-3 first:border-0 first:pt-0">
-                  <a
-                    href={video.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="min-h-11 font-medium text-brass underline decoration-brass/50 underline-offset-4 hover:decoration-brass"
-                  >
-                    {video.title}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                  <p className="mt-1 text-xs text-muted">{video.creator}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{video.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <section
+          aria-labelledby="study-videos-heading"
+          className="mt-8 rounded-lg border border-line bg-surface p-4"
+        >
+          <h2 id="study-videos-heading" className="font-display text-xl">
+            Study videos
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            Optional YouTube lessons to pair with practice. Videos can age; use the question
+            references and current AWS docs to check service details.
+          </p>
+          <ul className="mt-3 grid gap-3">
+            {STUDY_VIDEOS.filter((video) => video.examId === selectedExam).map((video) => (
+              <li key={video.url} className="border-t border-line pt-3 first:border-0 first:pt-0">
+                <a
+                  href={video.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="min-h-11 font-medium text-brass underline decoration-brass/50 underline-offset-4 hover:decoration-brass"
+                >
+                  {video.title}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p className="mt-1 text-xs text-muted">{video.creator}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{video.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <footer className="text-sm leading-relaxed text-muted lg:col-span-2">
